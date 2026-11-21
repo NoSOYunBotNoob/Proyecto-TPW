@@ -1,0 +1,2 @@
+spring.application.name=eventoitch-usuarios
+server.port=${SERVER_PORT:7071}

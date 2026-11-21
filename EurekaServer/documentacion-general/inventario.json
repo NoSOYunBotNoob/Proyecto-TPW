@@ -1,0 +1,2056 @@
+[
+  {
+    "id": "agenda",
+    "root": "C:\\Users\\JONATHAN\\Documents\\workspace-spring-tools-for-eclipse-5.3.0.RELEASE\\eventoitchAgenda2",
+    "package": "com.eventoitchagenda",
+    "name": "eventoitchAgenda2",
+    "port": "${SERVER_PORT:9092}",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/agenda/qr/pendientes",
+        "signature": "java.util.List<com.eventoitchagenda.entity.SolicitudQr> pendientes()",
+        "name": "pendientes",
+        "annotation": "(\"/qr/pendientes\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 23,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agenda",
+        "signature": "List<AgendaDto> listar(@ModelAttribute AgendaFiltroDto filtros)",
+        "name": "listar",
+        "annotation": "",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 26,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agenda/evento/{idEvento}",
+        "signature": "List<AgendaAsistencia> porEventoParaAsistencia(@PathVariable(\"idEvento\") Long eventoId)",
+        "name": "porEventoParaAsistencia",
+        "annotation": "(\"/evento/{idEvento}\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 31,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/agenda/evento/{idEvento}/cancelar",
+        "signature": "ResponseEntity<Void> cancelarPorEvento(@PathVariable(\"idEvento\") Long eventoId)",
+        "name": "cancelarPorEvento",
+        "annotation": "(\"/evento/{idEvento}/cancelar\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 44,
+        "status": "204"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agenda/{id}",
+        "signature": "AgendaDto obtener(@PathVariable(\"id\") Long id)",
+        "name": "obtener",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 50,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/agenda",
+        "signature": "ResponseEntity<AgendaDto> crear(@Valid @RequestBody AgendaDto dto)",
+        "name": "crear",
+        "annotation": "",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 53,
+        "status": "201"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/agenda/{id}",
+        "signature": "AgendaDto actualizar(@PathVariable(\"id\") Long id, @Valid @RequestBody AgendaDto dto)",
+        "name": "actualizar",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 59,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/agenda/{id}",
+        "signature": "ResponseEntity<Void> eliminar(@PathVariable(\"id\") Long id)",
+        "name": "eliminar",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 64,
+        "status": "204"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agenda/disponibilidad",
+        "signature": "DisponibilidadDto disponibilidad(@RequestParam(\"espacioId\") Long espacioId, @RequestParam(\"fecha\") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha, @RequestParam(\"horaInicio\") @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaInicio, @RequestParam(\"horaFin\") @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime horaFin)",
+        "name": "disponibilidad",
+        "annotation": "(\"/disponibilidad\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 70,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agenda/sesiones",
+        "signature": "List<SesionAgendaDto> efectivas(@RequestParam(\"eventoId\")Long eventoId, @RequestParam(value=\"fecha\",required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate fecha)",
+        "name": "efectivas",
+        "annotation": "(\"/sesiones\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 78,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agenda/{id}/sesiones/historial",
+        "signature": "List<SesionAgendaDto> historial(@PathVariable(\"id\") Long id)",
+        "name": "historial",
+        "annotation": "(\"/{id}/sesiones/historial\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 81,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agenda/{id}/sesiones",
+        "signature": "List<SesionAgendaDto> sesiones(@PathVariable(\"id\")Long id)",
+        "name": "sesiones",
+        "annotation": "(\"/{id}/sesiones\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 86,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/agenda/{id}/sesiones/{fechaOriginal}",
+        "signature": "SesionAgendaDto mover(@PathVariable(\"id\")Long id, @PathVariable(\"fechaOriginal\") @DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate original, @Valid @RequestBody SesionAgendaRequestDto dto)",
+        "name": "mover",
+        "annotation": "(\"/{id}/sesiones/{fechaOriginal}\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 88,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/agenda/{id}/sesiones/{fechaOriginal}",
+        "signature": "ResponseEntity<Void> suspender(@PathVariable(\"id\")Long id, @PathVariable(\"fechaOriginal\") @DateTimeFormat(iso=DateTimeFormat.ISO.DATE)LocalDate original)",
+        "name": "suspender",
+        "annotation": "(\"/{id}/sesiones/{fechaOriginal}\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaController.java",
+        "line": 92,
+        "status": "204"
+      },
+      {
+        "method": "PUT",
+        "path": "/interno/agenda/{id}",
+        "signature": "AgendaDto actualizar(@RequestHeader(\"X-Coordinacion\") String recibido, @PathVariable(\"id\") Long id, @RequestBody AgendaDto dto)",
+        "name": "actualizar",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaCoordinadaController.java",
+        "line": 28,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/interno/agenda/{id}",
+        "signature": "void eliminar(@RequestHeader(\"X-Coordinacion\") String recibido, @PathVariable(\"id\") Long id)",
+        "name": "eliminar",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaCoordinadaController.java",
+        "line": 35,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/interno/agenda/evento/{id}/cancelar",
+        "signature": "void cancelarEvento(@RequestHeader(\"X-Coordinacion\") String recibido, @PathVariable(\"id\") Long id)",
+        "name": "cancelarEvento",
+        "annotation": "(\"/evento/{id}/cancelar\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaCoordinadaController.java",
+        "line": 41,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/interno/agenda/{id}/sesiones/{original}",
+        "signature": "SesionAgendaDto reprogramar(@RequestHeader(\"X-Coordinacion\") String recibido, @PathVariable(\"id\") Long id, @PathVariable(\"original\") String original, @RequestBody SesionAgendaRequestDto dto)",
+        "name": "reprogramar",
+        "annotation": "(\"/{id}/sesiones/{original}\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaCoordinadaController.java",
+        "line": 47,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/interno/agenda/{id}/sesiones/{original}",
+        "signature": "void cancelarSesion(@RequestHeader(\"X-Coordinacion\") String recibido, @PathVariable(\"id\") Long id, @PathVariable(\"original\") String original)",
+        "name": "cancelarSesion",
+        "annotation": "(\"/{id}/sesiones/{original}\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/AgendaCoordinadaController.java",
+        "line": 55,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/agenda/espacios/{id}/ubicacion-clima",
+        "signature": "UbicacionClima configurar(@PathVariable(\"id\") Long id,@Valid @RequestBody Coordenadas dto)",
+        "name": "configurar",
+        "annotation": "(\"/espacios/{id}/ubicacion-clima\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/ClimaAgendaController.java",
+        "line": 31,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/agenda/sesiones/{id}/evaluar-clima",
+        "signature": "EvaluacionAgenda evaluar(@PathVariable(\"id\") Long id)",
+        "name": "evaluar",
+        "annotation": "(\"/sesiones/{id}/evaluar-clima\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/ClimaAgendaController.java",
+        "line": 39,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agenda/evaluaciones-clima",
+        "signature": "List<EvaluacionAgenda> evaluaciones(@RequestParam(value=\"page\",defaultValue=\"0\") int page)",
+        "name": "evaluaciones",
+        "annotation": "(\"/evaluaciones-clima\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/ClimaAgendaController.java",
+        "line": 42,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/agenda/avisos",
+        "signature": "List<AvisoAgenda> avisos(@RequestParam(value=\"page\",defaultValue=\"0\") int page)",
+        "name": "avisos",
+        "annotation": "(\"/avisos\")",
+        "file": "src/main/java/com/eventoitchagenda/controller/ClimaAgendaController.java",
+        "line": 47,
+        "status": "200"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/com/eventoitchagenda/dto/AgendaDto.java",
+        "text": "package com.eventoitchagenda.dto;\n\n\n\n\n\n\n\npublic class AgendaDto {\n @Null private Long id;\n @NotNull @Positive private Long eventoId;\n private Long espacioId;\n private LocalDate fechaInicio;\n private LocalDate fechaFin;\n @Null private LocalDate fechaInicioEfectiva;\n @Null private LocalDate fechaFinEfectiva;\n /** Entrada antigua equivalente a un rango de un dia. */\n @JsonProperty(access=JsonProperty.Access.WRITE_ONLY) private LocalDate fecha;\n @NotNull private LocalTime horaInicio;\n @NotNull private LocalTime horaFin;\n private EstadoDisponibilidad estadoDisponibilidad;\n private Boolean publicada;\n private LocalDateTime inscripcionInicio;\n private LocalDateTime inscripcionFin;\n @Null private Boolean eliminado;\n @Null private LocalDateTime fechaEliminacion;\n @Null private List<SesionAgendaDto> sesiones;\n public LocalDate getFechaInicio(){return fechaInicio==null?fecha:fechaInicio;}\n public LocalDate getFechaFin(){return fechaFin==null?fecha:fechaFin;}\n @JsonIgnore @AssertTrue(message=\"fechaInicio y fechaFin son obligatorias y fechaFin no puede ser anterior\")\n public boolean isFechasValidas(){return getFechaInicio()!=null && getFechaFin()!=null && !getFechaFin().isBefore(getFechaInicio());}\n @JsonIgnore @AssertTrue(message=\"horaFin debe ser posterior a horaInicio\")\n public boolean isHorarioValido(){return horaInicio==null||horaFin==null||horaFin.isAfter(horaInicio);}\n @JsonIgnore @AssertTrue(message=\"Las horas no admiten fracciones de segundo\")\n public boolean isPrecisionValida(){return(horaInicio==null||horaInicio.getNano()==0)&&(horaFin==null||horaFin.getNano()==0);}\n @JsonIgnore @AssertTrue(message=\"No mezcle fecha antigua con fechaInicio/fechaFin\")\n public boolean isFormatoFechaValido(){return fecha==null||(fechaInicio==null&&fechaFin==null);}\n}"
+      },
+      {
+        "file": "src/main/java/com/eventoitchagenda/dto/AgendaFiltroDto.java",
+        "text": "package com.eventoitchagenda.dto;\n\n\n\n\n\n\n\npublic class AgendaFiltroDto {\n    private Long eventoId;\n    private Long espacioId;\n    @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) private LocalDate fecha;\n    @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) private LocalDate fechaInicio;\n    @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) private LocalDate fechaFin;\n    @DateTimeFormat(iso=DateTimeFormat.ISO.TIME) private LocalTime hora;\n    @DateTimeFormat(iso=DateTimeFormat.ISO.TIME) private LocalTime horaInicio;\n    @DateTimeFormat(iso=DateTimeFormat.ISO.TIME) private LocalTime horaFin;\n    private String nombreEvento;\n    private String nombreEspacio;\n    private Boolean publicada;\n    private Boolean inscripcionAbierta;\n    private EstadoDisponibilidad estadoDisponibilidad;\n    private EstadoDisponibilidad estadoSesion;\n    private Integer page;\n    private Integer size;\n}"
+      },
+      {
+        "file": "src/main/java/com/eventoitchagenda/dto/DisponibilidadDto.java",
+        "text": "package com.eventoitchagenda.dto;\n\n\n\n\npublic record DisponibilidadDto(Long espacioId, LocalDate fecha, LocalTime horaInicio,\n                                LocalTime horaFin, boolean disponible) {}"
+      },
+      {
+        "file": "src/main/java/com/eventoitchagenda/dto/SesionAgendaDto.java",
+        "text": "package com.eventoitchagenda.dto;\n\n\npublic record SesionAgendaDto(Long id,Long agendaId,Long eventoId,Long espacioId,LocalDate fechaOriginal,LocalDate fecha,\n        LocalTime horaInicio,LocalTime horaFin,EstadoDisponibilidad estadoDisponibilidad,boolean modificada,Long revision) {\n    public SesionAgendaDto(Long id,Long agendaId,Long eventoId,Long espacioId,LocalDate fechaOriginal,LocalDate fecha,\n            LocalTime horaInicio,LocalTime horaFin,EstadoDisponibilidad estadoDisponibilidad,boolean modificada) {\n        this(id,agendaId,eventoId,espacioId,fechaOriginal,fecha,horaInicio,horaFin,estadoDisponibilidad,modificada,null);\n    }\n}"
+      },
+      {
+        "file": "src/main/java/com/eventoitchagenda/dto/SesionAgendaRequestDto.java",
+        "text": "package com.eventoitchagenda.dto;\n\n\n\n\npublic record SesionAgendaRequestDto(@NotNull LocalDate fecha,@NotNull LocalTime horaInicio,@NotNull LocalTime horaFin,\n EstadoDisponibilidad estadoDisponibilidad, @PositiveOrZero Long revisionEsperada,\n @Size(max=500) String motivo, @Positive Long consultaClimaId) {\n public SesionAgendaRequestDto(LocalDate fecha,LocalTime horaInicio,LocalTime horaFin,EstadoDisponibilidad estadoDisponibilidad) {\n  this(fecha,horaInicio,horaFin,estadoDisponibilidad,null,null,null);\n }\n @JsonIgnore @AssertTrue(message=\"Horario invalido: fin posterior al inicio y sin fracciones\")\n public boolean isHorarioValido(){return horaInicio==null||horaFin==null||(horaFin.isAfter(horaInicio)&&horaInicio.getNano()==0&&horaFin.getNano()==0);}\n}"
+      },
+      {
+        "file": "src/main/java/com/eventoitchagenda/entity/EstadoDisponibilidad.java",
+        "text": "package com.eventoitchagenda.entity;\n\n/** #Pendiente: confirmar los estados y el significado de BLOQUEADO con el equipo. */\npublic enum EstadoDisponibilidad {\n    RESERVADO, CANCELADO, BLOQUEADO, POSPUESTO\n}"
+      }
+    ]
+  },
+  {
+    "id": "inscripciones",
+    "root": "C:\\Users\\JONATHAN\\Documents\\workspace-spring-tools-for-eclipse-5.3.0.RELEASE\\eventoitchInscripciones2",
+    "package": "com.eventoitch",
+    "name": "eventoitchInscripciones2",
+    "port": "${SERVER_PORT:9091}",
+    "endpoints": [
+      {
+        "method": "PUT",
+        "path": "/api/inscripciones/coordinacion/agendas/{id}",
+        "signature": "Map<String,Object> actualizar(@PathVariable(\"id\") Long id, @RequestBody Map<String,Object> dto)",
+        "name": "actualizar",
+        "annotation": "(\"/agendas/{id}\")",
+        "file": "src/main/java/com/eventoitch/controller/CoordinacionAgendaController.java",
+        "line": 49,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/inscripciones/coordinacion/agendas/{id}",
+        "signature": "void eliminar(@PathVariable(\"id\") Long id)",
+        "name": "eliminar",
+        "annotation": "(\"/agendas/{id}\")",
+        "file": "src/main/java/com/eventoitch/controller/CoordinacionAgendaController.java",
+        "line": 55,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/inscripciones/coordinacion/eventos/{id}/cancelar",
+        "signature": "void cancelarEvento(@PathVariable(\"id\") Long id)",
+        "name": "cancelarEvento",
+        "annotation": "(\"/eventos/{id}/cancelar\")",
+        "file": "src/main/java/com/eventoitch/controller/CoordinacionAgendaController.java",
+        "line": 61,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/inscripciones/coordinacion/agendas/{id}/sesiones/{original}",
+        "signature": "Map<String,Object> reprogramar(@PathVariable(\"id\") Long id, @PathVariable(\"original\") String original, @RequestBody AgendaCoordinadaApi.CambioSesion dto)",
+        "name": "reprogramar",
+        "annotation": "(\"/agendas/{id}/sesiones/{original}\")",
+        "file": "src/main/java/com/eventoitch/controller/CoordinacionAgendaController.java",
+        "line": 67,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/inscripciones/coordinacion/agendas/{id}/sesiones/{original}",
+        "signature": "void cancelarSesion(@PathVariable(\"id\") Long id, @PathVariable(\"original\") String original)",
+        "name": "cancelarSesion",
+        "annotation": "(\"/agendas/{id}/sesiones/{original}\")",
+        "file": "src/main/java/com/eventoitch/controller/CoordinacionAgendaController.java",
+        "line": 99,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/inscripcion/{id}",
+        "signature": "InscripcionAsistencia obtener(@PathVariable(\"id\") Long id)",
+        "name": "obtener",
+        "annotation": "(\"/api/inscripcion/{id}\")",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionAsistenciaController.java",
+        "line": 18,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/inscripciones/historial/{id}",
+        "signature": "InscripcionHistorica historica(@PathVariable(\"id\") Long id)",
+        "name": "historica",
+        "annotation": "(\"/api/inscripciones/historial/{id}\")",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionAsistenciaController.java",
+        "line": 28,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/inscripciones/agendas/{agendaId}/activas",
+        "signature": "boolean tieneActivas(@PathVariable(\"agendaId\") Long agendaId)",
+        "name": "tieneActivas",
+        "annotation": "(\"/agendas/{agendaId}/activas\")",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionController.java",
+        "line": 19,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/inscripciones/buscar",
+        "signature": "InscripcionDto buscar(@RequestParam(\"eventoId\")Long eventoId,@RequestParam(\"estudianteId\")Long estudianteId)",
+        "name": "buscar",
+        "annotation": "(\"/buscar\")",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionController.java",
+        "line": 27,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/inscripciones",
+        "signature": "List<InscripcionDto> listar( @RequestParam(value=\"eventoId\",required=false) Long eventoId, @RequestParam(value=\"estudianteId\",required=false) Long estudianteId, @RequestParam(value=\"estado\",required=false) com.eventoitch.entity.EstadoInscripcion estado, @RequestParam(required=false) Long agendaId, @RequestParam(required=false) Integer page, @RequestParam(required=false) Integer size)",
+        "name": "listar",
+        "annotation": "",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionController.java",
+        "line": 31,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/inscripciones/estudiante/{estudianteId}",
+        "signature": "List<InscripcionDto> estudiante(@PathVariable(\"estudianteId\") Long id)",
+        "name": "estudiante",
+        "annotation": "(\"/estudiante/{estudianteId}\")",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionController.java",
+        "line": 45,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/inscripciones/evento/{eventoId}",
+        "signature": "List<InscripcionDto> evento(@PathVariable(\"eventoId\") Long id)",
+        "name": "evento",
+        "annotation": "(\"/evento/{eventoId}\")",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionController.java",
+        "line": 47,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/inscripciones/estado/{estado}",
+        "signature": "List<InscripcionDto> estado(@PathVariable(\"estado\") com.eventoitch.entity.EstadoInscripcion estado)",
+        "name": "estado",
+        "annotation": "(\"/estado/{estado}\")",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionController.java",
+        "line": 49,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/inscripciones/{id}",
+        "signature": "InscripcionDto obtener(@PathVariable(\"id\") Long id)",
+        "name": "obtener",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionController.java",
+        "line": 51,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/inscripciones",
+        "signature": "ResponseEntity<InscripcionDto> crear(@Valid @RequestBody InscripcionDto dto)",
+        "name": "crear",
+        "annotation": "",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionController.java",
+        "line": 52,
+        "status": "201"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/inscripciones/{id}",
+        "signature": "InscripcionDto actualizar(@PathVariable(\"id\") Long id, @Valid @RequestBody InscripcionDto dto)",
+        "name": "actualizar",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionController.java",
+        "line": 56,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/inscripciones/{id}",
+        "signature": "ResponseEntity<Void> eliminar(@PathVariable(\"id\") Long id)",
+        "name": "eliminar",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitch/controller/InscripcionController.java",
+        "line": 57,
+        "status": "204"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/com/eventoitch/dto/InscripcionDto.java",
+        "text": "package com.eventoitch.dto;\n\n\n\n\n\npublic class InscripcionDto {\n    @Null(message = \"El id se genera en el servidor\") private Long id;\n    @Positive private Long eventoId;\n    @Positive private Long agendaId;\n    @NotNull @Positive private Long estudianteId;\n    @Null(message = \"La fecha se genera en el servidor\") private LocalDateTime fechaInscripcion;\n    private EstadoInscripcion estado;\n    @Null(message = \"La posicion se calcula en el servidor\") private Long posicionEspera;\n    @Null(message = \"El borrado se administra mediante DELETE\") private Boolean eliminado;\n    @Null(message = \"La fecha se genera en el servidor\") private LocalDateTime fechaEliminacion;\n}"
+      },
+      {
+        "file": "src/main/java/com/eventoitch/entity/EstadoInscripcion.java",
+        "text": "package com.eventoitch.entity;\n\npublic enum EstadoInscripcion {\n\n    INSCRITO,\n    CANCELADO,\n    EN_LISTA_ESPERA\n}"
+      }
+    ]
+  },
+  {
+    "id": "qr",
+    "root": "C:\\Users\\JONATHAN\\Documents\\workspace-spring-tools-for-eclipse-5.3.0.RELEASE\\eventoitchQr2",
+    "package": "com.eventoitchqr",
+    "name": "eventoitchQr2",
+    "port": "${SERVER_PORT:9093}",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/qr",
+        "signature": "List<CodigoQrResumenDto> listar( @RequestParam(required=false) Long eventoId, @RequestParam(required=false) Long agendaId, @RequestParam(required=false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaEvento, @RequestParam(required=false) Integer page, @RequestParam(required=false) Integer size)",
+        "name": "listar",
+        "annotation": "",
+        "file": "src/main/java/com/eventoitchqr/controller/QrController.java",
+        "line": 30,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/qr/{id}",
+        "signature": "CodigoQrDto obtener(@PathVariable(\"id\") Long id)",
+        "name": "obtener",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitchqr/controller/QrController.java",
+        "line": 44,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/qr/eventos/{eventoId}",
+        "signature": "List<CodigoQrDto> evento(@PathVariable(\"eventoId\")Long id)",
+        "name": "evento",
+        "annotation": "(\"/eventos/{eventoId}\")",
+        "file": "src/main/java/com/eventoitchqr/controller/QrController.java",
+        "line": 47,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/qr/agendas/{agendaId}",
+        "signature": "List<CodigoQrDto> agenda(@PathVariable(\"agendaId\") Long id)",
+        "name": "agenda",
+        "annotation": "(\"/agendas/{agendaId}\")",
+        "file": "src/main/java/com/eventoitchqr/controller/QrController.java",
+        "line": 49,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/qr/eventos/{eventoId}/generar",
+        "signature": "List<CodigoQrDto> generar(@PathVariable(\"eventoId\")Long id)",
+        "name": "generar",
+        "annotation": "(\"/eventos/{eventoId}/generar\")",
+        "file": "src/main/java/com/eventoitchqr/controller/QrController.java",
+        "line": 54,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/qr",
+        "signature": "ResponseEntity<CodigoQrGeneradoDto> crear(@Valid @RequestBody CodigoQrRequestDto dto)",
+        "name": "crear",
+        "annotation": "",
+        "file": "src/main/java/com/eventoitchqr/controller/QrController.java",
+        "line": 57,
+        "status": "201"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/qr/{id}",
+        "signature": "CodigoQrGeneradoDto actualizar(@PathVariable(\"id\") Long id, @Valid @RequestBody CodigoQrRequestDto dto)",
+        "name": "actualizar",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitchqr/controller/QrController.java",
+        "line": 63,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/qr/{id}",
+        "signature": "ResponseEntity<Void> eliminar(@PathVariable(\"id\") Long id)",
+        "name": "eliminar",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitchqr/controller/QrController.java",
+        "line": 68,
+        "status": "204"
+      },
+      {
+        "method": "POST",
+        "path": "/api/qr/validar",
+        "signature": "UsoQrDto validar(@Valid @RequestBody ValidarQrRequestDto dto)",
+        "name": "validar",
+        "annotation": "(\"/validar\")",
+        "file": "src/main/java/com/eventoitchqr/controller/QrController.java",
+        "line": 74,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/qr/escanear",
+        "signature": "UsoQrDto escanear(@RequestParam(\"imagen\") org.springframework.web.multipart.MultipartFile imagen, @RequestParam(\"estudianteId\") Long estudianteId)",
+        "name": "escanear",
+        "annotation": "(value=\"/escanear\",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)",
+        "file": "src/main/java/com/eventoitchqr/controller/QrController.java",
+        "line": 79,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/qr/{id}/imagen",
+        "signature": "ResponseEntity<byte[]> imagen(@PathVariable(\"id\") Long id)",
+        "name": "imagen",
+        "annotation": "(value = \"/{id}/imagen\", produces = MediaType.IMAGE_PNG_VALUE)",
+        "file": "src/main/java/com/eventoitchqr/controller/QrController.java",
+        "line": 87,
+        "status": "200"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/com/eventoitchqr/dto/CodigoQrDto.java",
+        "text": "package com.eventoitchqr.dto;\n\n\n\npublic class CodigoQrDto {\n private Long agendaId;\n private Long id;private Long eventoId;private LocalDate fechaEvento;private String codigoHash;\n private String qrImagenBase64Url;private LocalDateTime fechaGeneracion;private LocalDateTime fechaExpiracion;\n private Boolean eliminado;private LocalDateTime fechaEliminacion;\n}"
+      },
+      {
+        "file": "src/main/java/com/eventoitchqr/dto/CodigoQrGeneradoDto.java",
+        "text": "package com.eventoitchqr.dto;\n\n/** El token se entrega al generar; no se almacena como columna adicional. */\npublic record CodigoQrGeneradoDto(CodigoQrDto codigoQr, String token) {}"
+      },
+      {
+        "file": "src/main/java/com/eventoitchqr/dto/CodigoQrRequestDto.java",
+        "text": "package com.eventoitchqr.dto;\n\n\n\n\npublic class CodigoQrRequestDto {\n @Positive private Long eventoId;\n @NotNull @Positive private Long agendaId;\n @NotNull private LocalDate fechaEvento;\n}"
+      },
+      {
+        "file": "src/main/java/com/eventoitchqr/dto/CodigoQrResumenDto.java",
+        "text": "package com.eventoitchqr.dto;\n\n\n\n\npublic record CodigoQrResumenDto(Long id, Long eventoId, Long agendaId, LocalDate fechaEvento,\n                                 LocalDateTime fechaGeneracion, LocalDateTime fechaExpiracion) {\n}"
+      },
+      {
+        "file": "src/main/java/com/eventoitchqr/dto/UsoQrDto.java",
+        "text": "package com.eventoitchqr.dto;\n\npublic record UsoQrDto(Long asistenciaId,Long inscripcionId,Long eventoId,Long estudianteId,\n LocalDate fechaEvento,LocalDateTime fechaHoraEntrada,boolean asistio,boolean registradaAhora,Long sesionId) {}"
+      },
+      {
+        "file": "src/main/java/com/eventoitchqr/dto/ValidarQrRequestDto.java",
+        "text": "package com.eventoitchqr.dto;\n\n\n\npublic class ValidarQrRequestDto {\n @NotBlank @Pattern(regexp=\"[A-Za-z0-9_-]{43}\") private String token;\n @NotNull @Positive private Long estudianteId;\n}"
+      }
+    ]
+  },
+  {
+    "id": "eventos",
+    "root": "C:\\Proyecto TPW\\eventoitch-eventos\\eventoitch-eventos",
+    "package": "itch.tpw",
+    "name": "eventoitch-eventos",
+    "port": "${SERVER_PORT:8083}",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/evento",
+        "signature": "ResponseEntity<EventoResponseDto> createEvento( @RequestBody EventoRequestDto dto)",
+        "name": "createEvento",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/EventoController.java",
+        "line": 25,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evento/{id}",
+        "signature": "ResponseEntity<EventoResponseDto> getEventoById( @PathVariable(\"id\") Long eventoId)",
+        "name": "getEventoById",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/EventoController.java",
+        "line": 36,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evento/{id}/historial",
+        "signature": "EventoResponseDto historial(@PathVariable(\"id\") Long id)",
+        "name": "historial",
+        "annotation": "(\"/{id}/historial\")",
+        "file": "src/main/java/itch/tpw/controller/EventoController.java",
+        "line": 44,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evento",
+        "signature": "ResponseEntity<List<EventoResponseDto>> getAllEventos()",
+        "name": "getAllEventos",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/EventoController.java",
+        "line": 51,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evento/buscar",
+        "signature": "ResponseEntity<List<EventoResponseDto>> getEventosByTitulo( @RequestParam(\"titulo\") String titulo)",
+        "name": "getEventosByTitulo",
+        "annotation": "(\"/buscar\")",
+        "file": "src/main/java/itch/tpw/controller/EventoController.java",
+        "line": 58,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evento/buscar/espacio",
+        "signature": "ResponseEntity<List<EventoResponseDto>> getEventosByNombreEspacio( @RequestParam(\"nombre\") String nombreEspacio)",
+        "name": "getEventosByNombreEspacio",
+        "annotation": "(\"/buscar/espacio\")",
+        "file": "src/main/java/itch/tpw/controller/EventoController.java",
+        "line": 66,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/evento/{id}/espacio",
+        "signature": "ResponseEntity<EspacioClientDto> getEspacioByEventoId( @PathVariable(\"id\") Long eventoId)",
+        "name": "getEspacioByEventoId",
+        "annotation": "(\"/{id}/espacio\")",
+        "file": "src/main/java/itch/tpw/controller/EventoController.java",
+        "line": 76,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/evento/{id}",
+        "signature": "ResponseEntity<EventoResponseDto> updateEvento( @PathVariable(\"id\") Long eventoId, @RequestBody EventoUpdateDto dto)",
+        "name": "updateEvento",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/EventoController.java",
+        "line": 84,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/evento/{id}/estado",
+        "signature": "EventoResponseDto actualizarEstado(@PathVariable(\"id\") Long eventoId, @RequestBody CambioEstado cambio)",
+        "name": "actualizarEstado",
+        "annotation": "(\"/{id}/estado\")",
+        "file": "src/main/java/itch/tpw/controller/EventoController.java",
+        "line": 93,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/evento/{id}",
+        "signature": "ResponseEntity<String> deleteEvento( @PathVariable(\"id\") Long eventoId)",
+        "name": "deleteEvento",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/EventoController.java",
+        "line": 101,
+        "status": "200"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/itch/tpw/dto/client/CategoriaClientDto.java",
+        "text": "package itch.tpw.dto.client;\n\n\n\n\n\n\npublic class CategoriaClientDto {\n\n    private Long id;\n    private String nombre;\n    private Boolean estatus;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/client/EspacioClientDto.java",
+        "text": "package itch.tpw.dto.client;\n\n\n\n\n\n\npublic class EspacioClientDto {\n\n    private Long id;\n    private String nombre;\n    private Integer capacidad;\n    private Boolean esAlAireLibre;\n    private String estado;\n    private Boolean estatus;\n    \n    private String ubicacionFisica;\n    private String fotoLugar;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/client/UsuarioClientDto.java",
+        "text": "package itch.tpw.dto.client;\n\n\n\n\n\n\n@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown=true)\n\n\n\n\npublic class UsuarioClientDto {\n\n    private Long usuarioId;\n    private String nombre;\n    private String apellidos;\n    private String email;\n    private String telefono;\n    private Boolean estatus;\n    private String categoriaUsuario;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/request/EventoRequestDto.java",
+        "text": "package itch.tpw.dto.request;\n\n\n\n\n\n\n\n\n\n\npublic class EventoRequestDto {\n\n    private String titulo;\n    private String descripcion;\n    private Long categoriaId;\n    private Long espacioId;\n    private Long organizadorId;\n    private Integer cupoMaximo;\n    private Boolean esAlAireLibre;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/request/EventoUpdateDto.java",
+        "text": "package itch.tpw.dto.request;\n\n\n\n\n\n\n\n\n\n\n\npublic class EventoUpdateDto {\n\n    private String titulo;\n    private String descripcion;\n    private Long categoriaId;\n    private Long espacioId;\n    private Long organizadorId;\n    private Integer cupoMaximo;\n    private Boolean esAlAireLibre;\n    private EstadoEvento estado;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/response/EventoResponseDto.java",
+        "text": "package itch.tpw.dto.response;\n\n\n\n\n\n\n\n\n\n\n\npublic class EventoResponseDto {\n\n    private Long id;\n    private String titulo;\n    private String descripcion;\n    private Long categoriaId;\n    private Long espacioId;\n    private Long organizadorId;\n    private Integer cupoMaximo;\n    private Boolean esAlAireLibre;\n    private EstadoEvento estado;\n    private Boolean estatus;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/enums/EstadoEvento.java",
+        "text": "package itch.tpw.enums;\n\npublic enum EstadoEvento {\n    PROGRAMADO,\n    EN_RIESGO,\n    MANTENIDO,\n    REPROGRAMADO,\n    CAMBIO_UBICACION,\n    CANCELADO,\n    FINALIZADO\n}"
+      }
+    ]
+  },
+  {
+    "id": "espacios",
+    "root": "C:\\Proyecto TPW\\eventoitch-espacios\\eventoitch-espacios",
+    "package": "itch.tpw",
+    "name": "eventoitch-espacios",
+    "port": "${SERVER_PORT:8082}",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/espacio",
+        "signature": "ResponseEntity<EspacioResponseDto> createEspacio( @RequestBody EspacioRequestDto espacioRequestDto)",
+        "name": "createEspacio",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/EspacioController.java",
+        "line": 36,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/espacio/{id}",
+        "signature": "ResponseEntity<EspacioResponseDto> getEspacioById( @PathVariable(\"id\") Long espacioId)",
+        "name": "getEspacioById",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/EspacioController.java",
+        "line": 48,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/espacio",
+        "signature": "ResponseEntity<List<EspacioResponseDto>> getAllEspacios()",
+        "name": "getAllEspacios",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/EspacioController.java",
+        "line": 58,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/espacio/buscar",
+        "signature": "ResponseEntity<List<EspacioResponseDto>> getEspaciosByNombre( @RequestParam(\"nombre\") String nombre)",
+        "name": "getEspaciosByNombre",
+        "annotation": "(\"/buscar\")",
+        "file": "src/main/java/itch/tpw/controller/EspacioController.java",
+        "line": 67,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/espacio/buscar/tipo",
+        "signature": "ResponseEntity<List<EspacioResponseDto>> getEspaciosByTipo( @RequestParam(\"nombre\") String nombreTipo)",
+        "name": "getEspaciosByTipo",
+        "annotation": "(\"/buscar/tipo\")",
+        "file": "src/main/java/itch/tpw/controller/EspacioController.java",
+        "line": 77,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/espacio/buscar/estatus",
+        "signature": "ResponseEntity<List<EspacioResponseDto>> getEspaciosByEstatus( @RequestParam(\"activo\") Boolean activo)",
+        "name": "getEspaciosByEstatus",
+        "annotation": "(\"/buscar/estatus\")",
+        "file": "src/main/java/itch/tpw/controller/EspacioController.java",
+        "line": 85,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/espacio/buscar/estado",
+        "signature": "ResponseEntity<List<EspacioResponseDto>> getEspaciosByEstado( @RequestParam(\"estado\") String estado)",
+        "name": "getEspaciosByEstado",
+        "annotation": "(\"/buscar/estado\")",
+        "file": "src/main/java/itch/tpw/controller/EspacioController.java",
+        "line": 93,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/espacio/{id}",
+        "signature": "ResponseEntity<EspacioResponseDto> updateEspacio( @PathVariable(\"id\") Long espacioId, @RequestBody EspacioUpdateDto espacioUpdateDto)",
+        "name": "updateEspacio",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/EspacioController.java",
+        "line": 101,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/espacio/{id}",
+        "signature": "ResponseEntity<String> deleteEspacio( @PathVariable(\"id\") Long espacioId)",
+        "name": "deleteEspacio",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/EspacioController.java",
+        "line": 113,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/espacio/{id}/foto",
+        "signature": "ResponseEntity<EspacioResponseDto> actualizarFotoEspacio( @PathVariable(\"id\") Long espacioId, @RequestPart(\"fotoLugar\") MultipartFile fotoLugar)",
+        "name": "actualizarFotoEspacio",
+        "annotation": "(\n            value = \"/{id}/foto\",\n            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)",
+        "file": "src/main/java/itch/tpw/controller/EspacioController.java",
+        "line": 124,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/espacio/{id}/foto",
+        "signature": "ResponseEntity<byte[]> getFotoEspacio( @PathVariable(\"id\") Long espacioId)",
+        "name": "getFotoEspacio",
+        "annotation": "(\"/{id}/foto\")",
+        "file": "src/main/java/itch/tpw/controller/EspacioController.java",
+        "line": 140,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/tipoEspacio",
+        "signature": "ResponseEntity<TipoEspacioResponseDto> createTipoEspacio( @RequestBody TipoEspacioRequestDto dto)",
+        "name": "createTipoEspacio",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/TipoEspacioController.java",
+        "line": 23,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/tipoEspacio",
+        "signature": "ResponseEntity<List<TipoEspacioResponseDto>> getAllTiposEspacio()",
+        "name": "getAllTiposEspacio",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/TipoEspacioController.java",
+        "line": 33,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/tipoEspacio/buscar",
+        "signature": "ResponseEntity<List<TipoEspacioResponseDto>> getTiposByNombre( @RequestParam(\"nombre\") String nombre)",
+        "name": "getTiposByNombre",
+        "annotation": "(\"/buscar\")",
+        "file": "src/main/java/itch/tpw/controller/TipoEspacioController.java",
+        "line": 41,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/tipoEspacio/{id}",
+        "signature": "ResponseEntity<TipoEspacioResponseDto> getTipoEspacioById( @PathVariable Long id)",
+        "name": "getTipoEspacioById",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/TipoEspacioController.java",
+        "line": 49,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/tipoEspacio/{id}",
+        "signature": "ResponseEntity<TipoEspacioResponseDto> updateTipoEspacio( @PathVariable Long id, @RequestBody TipoEspacioUpdateDto dto)",
+        "name": "updateTipoEspacio",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/TipoEspacioController.java",
+        "line": 57,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/tipoEspacio/{id}",
+        "signature": "ResponseEntity<String> deleteTipoEspacio( @PathVariable Long id)",
+        "name": "deleteTipoEspacio",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/TipoEspacioController.java",
+        "line": 66,
+        "status": "200"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/itch/tpw/dto/request/EspacioRequestDto.java",
+        "text": "package itch.tpw.dto.request;\n\n\n\n\n\n\n\n\n\n\n\n\npublic class EspacioRequestDto {\n\n    private String nombre;\n    private Long tipoId;\n    private Integer capacidad;\n    private Boolean esAlAireLibre;\n    private String ubicacionFisica;\n    private EstadoEspacio estado;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/request/EspacioUpdateDto.java",
+        "text": "package itch.tpw.dto.request;\n\n\n\n\n\n\n\n\n\n\n\n\npublic class EspacioUpdateDto {\n\n    private String nombre;\n    private Long tipoId;\n    private Integer capacidad;\n    private Boolean esAlAireLibre;\n    private String ubicacionFisica;\n    private EstadoEspacio estado;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/request/TipoEspacioRequestDto.java",
+        "text": "package itch.tpw.dto.request;\n\n\n\n\n\n\n\n\n\n\npublic class TipoEspacioRequestDto {\n\n    private String nombre;\n    private String descripcion;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/request/TipoEspacioUpdateDto.java",
+        "text": "package itch.tpw.dto.request;\n\n\n\n\n\n\n\n\n\n\npublic class TipoEspacioUpdateDto {\n\n    private String nombre;\n    private String descripcion;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/response/EspacioResponseDto.java",
+        "text": "package itch.tpw.dto.response;\n\n\n\n\n\n\n\n\n\n\n\n\npublic class EspacioResponseDto {\n\n    private Long id;\n    private String nombre;\n    private String fotoLugar;\n    private Long tipoId;\n    private String tipo;\n    private Integer capacidad;\n    private Boolean esAlAireLibre;\n    private String ubicacionFisica;\n    private EstadoEspacio estado;\n    private Boolean estatus;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/response/TipoEspacioResponseDto.java",
+        "text": "package itch.tpw.dto.response;\n\n\n\n\n\n\n\n\n\n\npublic class TipoEspacioResponseDto {\n\n    private Long id;\n    private String nombre;\n    private String descripcion;\n    private Boolean estatus;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/enums/EstadoEspacio.java",
+        "text": "package itch.tpw.enums;\n\npublic enum EstadoEspacio {\n\n    DISPONIBLE,\n    NO_DISPONIBLE,\n    MANTENIMIENTO\n\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/enums/TipoEspacio.java",
+        "text": "package itch.tpw.enums;\n\npublic enum TipoEspacio {\n\n    AULA,\n    AUDITORIO,\n    CANCHA,\n    LABORATORIO,\n    EXPLANADA,\n    VIDEO_WALL,\n    SALA_AUDIOVISUAL\n\n}"
+      }
+    ]
+  },
+  {
+    "id": "categorias",
+    "root": "C:\\Proyecto TPW\\eventoitch-categorias\\eventoitch-categorias",
+    "package": "itch.tpw",
+    "name": "eventoitch-categorias",
+    "port": "${SERVER_PORT:8081}",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/categoria",
+        "signature": "ResponseEntity<CategoriaResponseDto> createCategoria( @RequestBody CategoriaRequestDto categoriaRequestDto)",
+        "name": "createCategoria",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/CategoriaController.java",
+        "line": 32,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/categoria/{id}",
+        "signature": "ResponseEntity<CategoriaResponseDto> getCategoriaById( @PathVariable(\"id\") Long categoriaId)",
+        "name": "getCategoriaById",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/CategoriaController.java",
+        "line": 44,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/categoria/buscar",
+        "signature": "ResponseEntity<List<CategoriaResponseDto>> getCategoriasByNombre( @RequestParam(\"nombre\") String nombre)",
+        "name": "getCategoriasByNombre",
+        "annotation": "(\"/buscar\")",
+        "file": "src/main/java/itch/tpw/controller/CategoriaController.java",
+        "line": 56,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/categoria",
+        "signature": "ResponseEntity<List<CategoriaResponseDto>> getAllCategorias()",
+        "name": "getAllCategorias",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/CategoriaController.java",
+        "line": 66,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/categoria/{id}",
+        "signature": "ResponseEntity<CategoriaResponseDto> updateCategoria( @PathVariable(\"id\") Long categoriaId, @RequestBody CategoriaUpdateDto categoriaUpdateDto)",
+        "name": "updateCategoria",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/CategoriaController.java",
+        "line": 75,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/categoria/{id}",
+        "signature": "ResponseEntity<String> deleteCategoria( @PathVariable(\"id\") Long categoriaId)",
+        "name": "deleteCategoria",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/CategoriaController.java",
+        "line": 88,
+        "status": "200"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/itch/tpw/dto/request/CategoriaRequestDto.java",
+        "text": "package itch.tpw.dto.request;\n\n\n\n\n\n\n\n\n\n\npublic class CategoriaRequestDto {\n\n\tprivate String nombre;\n\tprivate String descripcion;\n\tprivate String colorIdentificador;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/request/CategoriaUpdateDto.java",
+        "text": "package itch.tpw.dto.request;\n\n\n\n\n\n\n\n\n\n\npublic class CategoriaUpdateDto {\n\t\n\tprivate String nombre;\n\tprivate String descripcion;\n\tprivate String colorIdentificador;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/response/CategoriaResponseDto.java",
+        "text": "package itch.tpw.dto.response;\n\n\n\n\n\n\n\n\n\n\npublic class CategoriaResponseDto {\n\n\tprivate Long id;\n\tprivate String nombre;\n\tprivate String descripcion;\n\tprivate String colorIdentificador;\n\tprivate Boolean estatus;\n}"
+      }
+    ]
+  },
+  {
+    "id": "asistencia",
+    "root": "C:\\Proyecto TPW\\asistencia\\asistencia",
+    "package": "itch.tpw",
+    "name": "asistencia",
+    "port": "${SERVER_PORT:8088}",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/asistencia",
+        "signature": "ResponseEntity<AsistenciaDto> createAsistencia( @RequestBody AsistenciaDto dto)",
+        "name": "createAsistencia",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/AsistenciaController.java",
+        "line": 21,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/asistencia/{id}",
+        "signature": "ResponseEntity<AsistenciaDto> getAsistenciaById( @PathVariable(\"id\") Long id)",
+        "name": "getAsistenciaById",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/AsistenciaController.java",
+        "line": 29,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/asistencia",
+        "signature": "ResponseEntity<List<AsistenciaDto>> getAllAsistencias()",
+        "name": "getAllAsistencias",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/AsistenciaController.java",
+        "line": 36,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/asistencia/{id}",
+        "signature": "ResponseEntity<AsistenciaDto> updateAsistencia( @PathVariable(\"id\") Long id, @RequestBody AsistenciaDto dto)",
+        "name": "updateAsistencia",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/AsistenciaController.java",
+        "line": 42,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/asistencia/{id}",
+        "signature": "ResponseEntity<String> deleteAsistencia( @PathVariable(\"id\") Long id)",
+        "name": "deleteAsistencia",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/AsistenciaController.java",
+        "line": 50,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/asistencia/evento/{idEvento}",
+        "signature": "ResponseEntity<List<AsistenciaDto>> getAsistenciasByEvento( @PathVariable(\"idEvento\") Long idEvento)",
+        "name": "getAsistenciasByEvento",
+        "annotation": "(\"/evento/{idEvento}\")",
+        "file": "src/main/java/itch/tpw/controller/AsistenciaController.java",
+        "line": 59,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/asistencia/evento/{idEvento}/conteo",
+        "signature": "ResponseEntity<ConteoAsistenciaDto> getConteo( @PathVariable(\"idEvento\") Long idEvento)",
+        "name": "getConteo",
+        "annotation": "(\"/evento/{idEvento}/conteo\")",
+        "file": "src/main/java/itch/tpw/controller/AsistenciaController.java",
+        "line": 66,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/asistencia/evento/{idEvento}/estudiante/{idEstudiante}/resumen",
+        "signature": "ResponseEntity<ResumenAsistenciaDto> getResumen( @PathVariable(\"idEvento\") Long idEvento, @PathVariable(\"idEstudiante\") Long idEstudiante)",
+        "name": "getResumen",
+        "annotation": "(\"/evento/{idEvento}/estudiante/{idEstudiante}/resumen\")",
+        "file": "src/main/java/itch/tpw/controller/AsistenciaController.java",
+        "line": 73,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/asistencia/evento/{idEvento}/estudiante/{idEstudiante}",
+        "signature": "ResponseEntity<List<AsistenciaDto>> getAsistenciasByEventoYEstudiante( @PathVariable(\"idEvento\") Long idEvento, @PathVariable(\"idEstudiante\") Long idEstudiante)",
+        "name": "getAsistenciasByEventoYEstudiante",
+        "annotation": "(\"/evento/{idEvento}/estudiante/{idEstudiante}\")",
+        "file": "src/main/java/itch/tpw/controller/AsistenciaController.java",
+        "line": 81,
+        "status": "200"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/itch/tpw/dto/AgendaClienteDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class AgendaClienteDto {\n    private Long id;\n    private Long idEvento;\n    private Long idEspacio;\n    private String fechaInicio;\n    private String fechaFin;\n    private Integer totalDias;\n    private String horaInicio;\n    private String horaFin;\n    private String estadoDisponibilidad;\n    private Integer estatus;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/AsistenciaDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\n\n\n\n\npublic class AsistenciaDto {\n    private Long id;\n    private Long idInscripcion;\n    private Long idEvento;\n    private Long idEstudiante;\n    private LocalDate fechaAsistencia;\n    private LocalDateTime fechaHoraEntrada;\n    private MetodoValidacion metodoValidacion;\n    private Boolean asistio;\n    private Integer estatus;\n    private Long sesionId;\n    private Boolean registradaAhora;\n    private String motivoCorreccion;\n\n    public AsistenciaDto(Long id, Long idInscripcion, Long idEvento, Long idEstudiante,\n            LocalDate fechaAsistencia, LocalDateTime fechaHoraEntrada, MetodoValidacion metodoValidacion,\n            Boolean asistio, Integer estatus) {\n        this.id=id;\n        this.idInscripcion=idInscripcion;\n        this.idEvento=idEvento;\n        this.idEstudiante=idEstudiante;\n        this.fechaAsistencia=fechaAsistencia;\n        this.fechaHoraEntrada=fechaHoraEntrada;\n        this.metodoValidacion=metodoValidacion;\n        this.asistio=asistio;\n        this.estatus=estatus;\n    }\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/ConteoAsistenciaDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class ConteoAsistenciaDto {\n    private Long idEvento;\n    private Long asistentes;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/ConteoInscripcionClienteDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class ConteoInscripcionClienteDto {\n    private Long idEvento;\n    private Long inscritos;\n    private Long listaEspera;\n    private Long cancelados;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/InscripcionClienteDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class InscripcionClienteDto {\n    private Long id;\n    private Long idEvento;\n    private Long idEstudiante;\n    private String fechaInscripcion;\n    private String estado;\n    private Integer estatus;\n    private Long agendaId;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/QrClienteDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class QrClienteDto {\n    private Long id;\n    private Long idInscripcion;\n    private String codigoHash;\n    private String qrImagenBase64;\n    private String fechaGeneracion;\n    private String fechaExpiracion;\n    private Boolean fueUsado;\n    private Integer estatus;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/QrVerificacionClienteDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class QrVerificacionClienteDto {\n    private Boolean valido;\n    private String motivo;\n    private Long idInscripcion;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/RegistroQrDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class RegistroQrDto {\n    private String codigoHash;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/ResumenAsistenciaDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class ResumenAsistenciaDto {\n    private Long idEvento;\n    private Long idEstudiante;\n    private Integer totalDias;\n    private Integer diasAsistidos;\n    private Double porcentaje;\n    // true solo si porcentaje == 100\n    private Boolean cumple;\n    private Integer totalSesiones;\n    private Integer sesionesAsistidas;\n    private Integer registrosPorRevisar;\n    private String huella;\n\n    public ResumenAsistenciaDto(Long idEvento,Long idEstudiante,Integer totalDias,Integer diasAsistidos,\n            Double porcentaje,Boolean cumple) {\n        this.idEvento=idEvento;\n        this.idEstudiante=idEstudiante;\n        this.totalDias=totalDias;\n        this.diasAsistidos=diasAsistidos;\n        this.porcentaje=porcentaje;\n        this.cumple=cumple;\n        this.totalSesiones=totalDias;\n        this.sesionesAsistidas=diasAsistidos;\n        this.registrosPorRevisar=0;\n    }\n}"
+      }
+    ]
+  },
+  {
+    "id": "constancias",
+    "root": "C:\\Proyecto TPW\\constancias\\constancias",
+    "package": "itch.tpw",
+    "name": "constancias",
+    "port": "${SERVER_PORT:8090}",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/constancia",
+        "signature": "ResponseEntity<ConstanciaDto> createConstancia(@RequestBody ConstanciaDto dto)",
+        "name": "createConstancia",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/ConstanciaController.java",
+        "line": 24,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/constancia/{id}",
+        "signature": "ResponseEntity<ConstanciaDto> getConstanciaById(@PathVariable(\"id\") Long id)",
+        "name": "getConstanciaById",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/ConstanciaController.java",
+        "line": 29,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/constancia",
+        "signature": "ResponseEntity<List<ConstanciaDto>> getAllConstancias()",
+        "name": "getAllConstancias",
+        "annotation": "",
+        "file": "src/main/java/itch/tpw/controller/ConstanciaController.java",
+        "line": 34,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/constancia/{id}",
+        "signature": "ResponseEntity<ConstanciaDto> updateConstancia(@PathVariable(\"id\") Long id, @RequestBody ConstanciaDto dto)",
+        "name": "updateConstancia",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/ConstanciaController.java",
+        "line": 39,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/constancia/{id}",
+        "signature": "ResponseEntity<String> deleteConstancia(@PathVariable(\"id\") Long id)",
+        "name": "deleteConstancia",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/itch/tpw/controller/ConstanciaController.java",
+        "line": 44,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/constancia/estudiante/{idEstudiante}",
+        "signature": "ResponseEntity<List<ConstanciaDto>> getConstanciasByEstudiante(@PathVariable(\"idEstudiante\") Long idEstudiante)",
+        "name": "getConstanciasByEstudiante",
+        "annotation": "(\"/estudiante/{idEstudiante}\")",
+        "file": "src/main/java/itch/tpw/controller/ConstanciaController.java",
+        "line": 50,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/constancia/{id}/pdf",
+        "signature": "ResponseEntity<byte[]> getPdf(@PathVariable(\"id\") Long id)",
+        "name": "getPdf",
+        "annotation": "(value = \"/{id}/pdf\", produces = MediaType.APPLICATION_PDF_VALUE)",
+        "file": "src/main/java/itch/tpw/controller/ConstanciaController.java",
+        "line": 55,
+        "status": "200"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/itch/tpw/dto/AsistenciaClienteDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class AsistenciaClienteDto {\n    private Long id;\n    private Long idInscripcion;\n    private Long idEvento;\n    private Long idEstudiante;\n    private String fechaHoraEntrada;\n    private String metodoValidacion;\n    private Boolean asistio;\n    private Integer estatus;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/ConstanciaDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\n\n\npublic class ConstanciaDto {\n    private Long id;\n    private Long idEstudiante;\n    private Long idEvento;\n    private String folioUnico;\n    private LocalDateTime fechaEmision;\n    private String urlDocumentoPdf;\n    private String plantillaUsada;\n    private String nombreEstudiante;\n    private String tituloEvento;\n    private Integer estatus;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/ConteoAsistenciaClienteDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class ConteoAsistenciaClienteDto {\n    private Long idEvento;\n    private Long asistentes;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/EstadoEventoClienteDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class EstadoEventoClienteDto {\n    private String estado;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/EventoClienteDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\n@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown=true)\npublic class EventoClienteDto {\n    private Long id;\n    private String titulo;\n    private String descripcion;\n    @com.fasterxml.jackson.annotation.JsonAlias(\"categoriaId\") private Long idCategoria;\n    @com.fasterxml.jackson.annotation.JsonAlias(\"espacioId\") private Long idEspacio;\n    @com.fasterxml.jackson.annotation.JsonAlias(\"organizadorId\") private Long idOrganizador;\n    private Integer cupoMaximo;\n    private Boolean esAlAireLibre;\n    private String estado;\n    private String fecha;\n    private String horaInicio;\n    private String horaFin;\n    private Boolean estatus;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/ResumenAsistenciaClienteDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\n@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown=true)\npublic class ResumenAsistenciaClienteDto {\n    private Long idEvento;\n    private Long idEstudiante;\n    private Integer totalDias;\n    private Integer diasAsistidos;\n    private Double porcentaje;\n    private Boolean cumple;\n    private String huella;\n}"
+      },
+      {
+        "file": "src/main/java/itch/tpw/dto/UsuarioClienteDto.java",
+        "text": "package itch.tpw.dto;\n\n\n\n\n\n\n\n\n\n\npublic class UsuarioClienteDto {\n    private Long id;\n    private String nombre;\n    private String apellidos;\n    private String numeroControlRfc;\n    private String email;\n    private String telefono;\n    private String fotografia;\n    private String tipoUsuario;\n    private Integer estado;\n}"
+      }
+    ]
+  },
+  {
+    "id": "clima",
+    "root": "C:\\Proyecto TPW\\eventoitch-clima",
+    "package": "com.eventoitch.clima",
+    "name": "eventoitch-clima",
+    "port": "${SERVER_PORT:8095}",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/clima/consultar",
+        "signature": "ResponseEntity<?> consultar( @Valid @RequestBody ConsultaClimaRequest request)",
+        "name": "consultar",
+        "annotation": "(\"/consultar\")",
+        "file": "src/main/java/com/eventoitch/clima/controller/ClimaController.java",
+        "line": 27,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/clima/historial",
+        "signature": "ResponseEntity<List<ConsultaClima>> historial()",
+        "name": "historial",
+        "annotation": "(\"/historial\")",
+        "file": "src/main/java/com/eventoitch/clima/controller/ClimaController.java",
+        "line": 49,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/clima/evento/{eventoId}",
+        "signature": "ResponseEntity<List<ConsultaClima>> porEvento( @PathVariable Long eventoId)",
+        "name": "porEvento",
+        "annotation": "(\"/evento/{eventoId}\")",
+        "file": "src/main/java/com/eventoitch/clima/controller/ClimaController.java",
+        "line": 54,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/clima/alertas",
+        "signature": "ResponseEntity<List<ConsultaClima>> alertas()",
+        "name": "alertas",
+        "annotation": "(\"/alertas\")",
+        "file": "src/main/java/com/eventoitch/clima/controller/ClimaController.java",
+        "line": 62,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/clima/{id}",
+        "signature": "ResponseEntity<?> obtenerPorId(@PathVariable Long id)",
+        "name": "obtenerPorId",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitch/clima/controller/ClimaController.java",
+        "line": 67,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/clima/{id}",
+        "signature": "ResponseEntity<?> eliminar(@PathVariable Long id)",
+        "name": "eliminar",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitch/clima/controller/ClimaController.java",
+        "line": 79,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/clima/evaluaciones",
+        "signature": "EvaluacionSesion evaluar(@Valid @RequestBody EvaluarSesionRequest solicitud)",
+        "name": "evaluar",
+        "annotation": "",
+        "file": "src/main/java/com/eventoitch/clima/controller/EvaluacionSesionController.java",
+        "line": 18,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/clima/evaluaciones/{id}",
+        "signature": "EvaluacionSesion obtener(@PathVariable(\"id\") Long id)",
+        "name": "obtener",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitch/clima/controller/EvaluacionSesionController.java",
+        "line": 20,
+        "status": "200"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/com/eventoitch/clima/dto/ConsultaClimaRequest.java",
+        "text": "package com.eventoitch.clima.dto;\n\n\n\n\n\npublic class ConsultaClimaRequest {\n\n    @NotNull(message = \"El ID del evento es obligatorio\")\n    @Positive(message = \"El ID del evento debe ser mayor a cero\")\n    private Long eventoId;\n\n    @NotBlank(message = \"La ciudad es obligatoria\")\n    private String ciudad;\n\n    public ConsultaClimaRequest() {\n    }\n\n    public Long getEventoId() {\n        return eventoId;\n    }\n\n    public void setEventoId(Long eventoId) {\n        this.eventoId = eventoId;\n    }\n\n    public String getCiudad() {\n        return ciudad;\n    }\n\n    public void setCiudad(String ciudad) {\n        this.ciudad = ciudad;\n    }\n}"
+      },
+      {
+        "file": "src/main/java/com/eventoitch/clima/dto/EvaluarSesionRequest.java",
+        "text": "package com.eventoitch.clima.dto;\n\n\n\n\n\npublic record EvaluarSesionRequest(\n    @NotBlank @Size(max=160) String clave,\n    @NotNull @Positive Long eventoId,\n    @NotNull @Positive Long sesionId,\n    @NotNull @PositiveOrZero Long revision,\n    @NotNull LocalDateTime inicio,\n    @NotNull LocalDateTime fin,\n    @NotBlank String zonaHoraria,\n    @NotNull @DecimalMin(\"-90\") @DecimalMax(\"90\") BigDecimal latitud,\n    @NotNull @DecimalMin(\"-180\") @DecimalMax(\"180\") BigDecimal longitud) {}"
+      }
+    ]
+  },
+  {
+    "id": "notificaciones",
+    "root": "C:\\Proyecto TPW\\eventoitch-notificaciones",
+    "package": "com.eventoitch.notificaciones",
+    "name": "eventoitch-notificaciones",
+    "port": "${SERVER_PORT:8094}",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/notificaciones/entregas",
+        "signature": "Notificacion entregar(@Valid @RequestBody EntregaRequest request)",
+        "name": "entregar",
+        "annotation": "(\"/entregas\")",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/EntregaController.java",
+        "line": 17,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notificaciones/tipos",
+        "signature": "List<TipoNotificacion> tipos()",
+        "name": "tipos",
+        "annotation": "(\"/tipos\")",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/EntregaController.java",
+        "line": 19,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/notificaciones/{id}/reintentar-correo",
+        "signature": "Notificacion reintentar(@PathVariable(\"id\") Long id)",
+        "name": "reintentar",
+        "annotation": "(\"/{id}/reintentar-correo\")",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/EntregaController.java",
+        "line": 21,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/notificaciones",
+        "signature": "ResponseEntity<?> crear( @Valid @RequestBody NotificacionRequest request)",
+        "name": "crear",
+        "annotation": "",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/NotificacionController.java",
+        "line": 34,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notificaciones",
+        "signature": "ResponseEntity<List<Notificacion>> obtenerTodas()",
+        "name": "obtenerTodas",
+        "annotation": "",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/NotificacionController.java",
+        "line": 49,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notificaciones/usuario/{usuarioId}",
+        "signature": "ResponseEntity<List<Notificacion>> obtenerPorUsuario( @PathVariable Long usuarioId)",
+        "name": "obtenerPorUsuario",
+        "annotation": "(\"/usuario/{usuarioId}\")",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/NotificacionController.java",
+        "line": 54,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notificaciones/no-leidas",
+        "signature": "ResponseEntity<List<Notificacion>> obtenerNoLeidas()",
+        "name": "obtenerNoLeidas",
+        "annotation": "(\"/no-leidas\")",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/NotificacionController.java",
+        "line": 62,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notificaciones/usuario/{usuarioId}/no-leidas",
+        "signature": "ResponseEntity<List<Notificacion>> obtenerNoLeidasPorUsuario( @PathVariable Long usuarioId)",
+        "name": "obtenerNoLeidasPorUsuario",
+        "annotation": "(\"/usuario/{usuarioId}/no-leidas\")",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/NotificacionController.java",
+        "line": 67,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/notificaciones/{id}",
+        "signature": "ResponseEntity<?> obtenerPorId(@PathVariable Long id)",
+        "name": "obtenerPorId",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/NotificacionController.java",
+        "line": 75,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/notificaciones/{id}/leer",
+        "signature": "ResponseEntity<?> marcarComoLeida(@PathVariable Long id)",
+        "name": "marcarComoLeida",
+        "annotation": "(\"/{id}/leer\")",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/NotificacionController.java",
+        "line": 87,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/notificaciones/{id}/enviar-correo",
+        "signature": "ResponseEntity<?> enviarCorreo( @PathVariable Long id, @Valid @RequestBody EnviarCorreoRequest request)",
+        "name": "enviarCorreo",
+        "annotation": "(\"/{id}/enviar-correo\")",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/NotificacionController.java",
+        "line": 100,
+        "status": "202"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/notificaciones/{id}",
+        "signature": "ResponseEntity<?> eliminar(@PathVariable Long id)",
+        "name": "eliminar",
+        "annotation": "(\"/{id}\")",
+        "file": "src/main/java/com/eventoitch/notificaciones/controller/NotificacionController.java",
+        "line": 122,
+        "status": "200"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/com/eventoitch/notificaciones/dto/EntregaRequest.java",
+        "text": "package com.eventoitch.notificaciones.dto;\n\npublic record EntregaRequest(\n    @NotBlank @Size(max=180) String clave,\n    @NotNull @Positive Long usuarioId,\n    @NotBlank @Size(max=150) String titulo,\n    @NotBlank @Size(max=10000) String mensaje,\n    @NotBlank String tipoCodigo,\n    @NotNull @Positive Long eventoId,\n    @Positive Long agendaId,\n    @Positive Long sesionId,\n    boolean correo) {}"
+      },
+      {
+        "file": "src/main/java/com/eventoitch/notificaciones/dto/EnviarCorreoRequest.java",
+        "text": "package com.eventoitch.notificaciones.dto;\n\n\n\n\npublic class EnviarCorreoRequest {\n\n    @NotBlank(message = \"El correo destinatario es obligatorio\")\n    @Email(message = \"El correo electrónico no es válido\")\n    private String correoDestinatario;\n\n    public EnviarCorreoRequest() {\n    }\n\n    public String getCorreoDestinatario() {\n        return correoDestinatario;\n    }\n\n    public void setCorreoDestinatario(String correoDestinatario) {\n        this.correoDestinatario = correoDestinatario;\n    }\n}"
+      },
+      {
+        "file": "src/main/java/com/eventoitch/notificaciones/dto/NotificacionRequest.java",
+        "text": "package com.eventoitch.notificaciones.dto;\n\n\n\n\n\npublic class NotificacionRequest {\n\n    @NotNull(message = \"El ID del usuario es obligatorio\")\n    @Positive(message = \"El ID del usuario debe ser mayor a cero\")\n    private Long usuarioId;\n\n    @NotBlank(message = \"El título es obligatorio\")\n    private String titulo;\n\n    @NotBlank(message = \"El mensaje es obligatorio\")\n    private String mensaje;\n\n    @NotNull(message = \"El ID del tipo de notificación es obligatorio\")\n    @Positive(message = \"El ID del tipo debe ser mayor a cero\")\n    private Long tipoNotificacionId;\n\n    public NotificacionRequest() {\n    }\n\n    public Long getUsuarioId() {\n        return usuarioId;\n    }\n\n    public void setUsuarioId(Long usuarioId) {\n        this.usuarioId = usuarioId;\n    }\n\n    public String getTitulo() {\n        return titulo;\n    }\n\n    public void setTitulo(String titulo) {\n        this.titulo = titulo;\n    }\n\n    public String getMensaje() {\n        return mensaje;\n    }\n\n    public void setMensaje(String mensaje) {\n        this.mensaje = mensaje;\n    }\n\n    public Long getTipoNotificacionId() {\n        return tipoNotificacionId;\n    }\n\n    public void setTipoNotificacionId(Long tipoNotificacionId) {\n        this.tipoNotificacionId = tipoNotificacionId;\n    }\n}"
+      }
+    ]
+  },
+  {
+    "id": "usuarios",
+    "root": "C:\\Proyecto TPW\\eventoitch-usuarios",
+    "package": "eventoitch.usuarios",
+    "name": "eventoitch-usuarios",
+    "port": "${SERVER_PORT:7071}",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/docentes",
+        "signature": "ResponseEntity<DocenteRequestDto> crearDocente( @Valid @RequestBody DocenteRequestDto dto)",
+        "name": "crearDocente",
+        "annotation": "",
+        "file": "src/main/java/eventoitch/usuarios/controller/DocenteController.java",
+        "line": 32,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/docentes",
+        "signature": "ResponseEntity<List<DocenteResponseDto>> listarTodosDocentes ()",
+        "name": "listarTodosDocentes",
+        "annotation": "",
+        "file": "src/main/java/eventoitch/usuarios/controller/DocenteController.java",
+        "line": 39,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/docentes/{id}",
+        "signature": "ResponseEntity<DocenteResponseDto> buscarDocentePorId( @PathVariable @Positive(message = \"El id no es valido\") Long id)",
+        "name": "buscarDocentePorId",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/DocenteController.java",
+        "line": 45,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/docentes/me",
+        "signature": "ResponseEntity<DocenteResponseDto> buscarMiPerfil( @AuthenticationPrincipal Jwt jwt)",
+        "name": "buscarMiPerfil",
+        "annotation": "(\"/me\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/DocenteController.java",
+        "line": 52,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/docentes/activos",
+        "signature": "ResponseEntity<List<DocenteResponseDto>> listarDocentesActivos ()",
+        "name": "listarDocentesActivos",
+        "annotation": "(\"/activos\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/DocenteController.java",
+        "line": 60,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/docentes/{id}",
+        "signature": "ResponseEntity<DocenteRequestDto> modificarDocente( @PathVariable @Positive(message = \"El id no es valido\") Long id, @Valid @RequestBody DocenteRequestDto dto)",
+        "name": "modificarDocente",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/DocenteController.java",
+        "line": 66,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/docentes/{id}",
+        "signature": "ResponseEntity<String> eliminarDocente( @PathVariable @Positive(message = \"El id no es valido\") Long id)",
+        "name": "eliminarDocente",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/DocenteController.java",
+        "line": 74,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/estudiantes",
+        "signature": "ResponseEntity<EstudianteRequestDto> crearEstudiante( @Valid @RequestBody EstudianteRequestDto dto)",
+        "name": "crearEstudiante",
+        "annotation": "",
+        "file": "src/main/java/eventoitch/usuarios/controller/EstudianteController.java",
+        "line": 32,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/estudiantes",
+        "signature": "ResponseEntity<List<EstudianteResponseDto>> listarTodosEstudiantes ()",
+        "name": "listarTodosEstudiantes",
+        "annotation": "",
+        "file": "src/main/java/eventoitch/usuarios/controller/EstudianteController.java",
+        "line": 39,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/estudiantes/{id}",
+        "signature": "ResponseEntity<EstudianteResponseDto> buscarEstudiantePorId( @PathVariable @Positive(message = \"El id no es valido\") Long id)",
+        "name": "buscarEstudiantePorId",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/EstudianteController.java",
+        "line": 45,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/estudiantes/me",
+        "signature": "ResponseEntity<EstudianteResponseDto> buscarMiPerfil( @AuthenticationPrincipal Jwt jwt)",
+        "name": "buscarMiPerfil",
+        "annotation": "(\"/me\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/EstudianteController.java",
+        "line": 52,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/estudiantes/activos",
+        "signature": "ResponseEntity<List<EstudianteResponseDto>> listarEstudiantesActivos ()",
+        "name": "listarEstudiantesActivos",
+        "annotation": "(\"/activos\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/EstudianteController.java",
+        "line": 60,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/estudiantes/{id}",
+        "signature": "ResponseEntity<EstudianteRequestDto> modificarEstudiante( @PathVariable @Positive(message = \"El id no es valido\") Long id, @Valid @RequestBody EstudianteRequestDto dto)",
+        "name": "modificarEstudiante",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/EstudianteController.java",
+        "line": 66,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/estudiantes/{id}",
+        "signature": "ResponseEntity<String> eliminarEstudiante( @PathVariable @Positive(message = \"El id no es valido\") Long id)",
+        "name": "eliminarEstudiante",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/EstudianteController.java",
+        "line": 74,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/usuarios",
+        "signature": "ResponseEntity<UsuarioRequestDto> crearUsuario( @Valid @RequestBody UsuarioRequestDto dto)",
+        "name": "crearUsuario",
+        "annotation": "",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 36,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/usuarios",
+        "signature": "ResponseEntity<List<UsuarioResponseDto>> listarTodosUsuarios ()",
+        "name": "listarTodosUsuarios",
+        "annotation": "",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 43,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/usuarios/{id}",
+        "signature": "ResponseEntity<UsuarioResponseDto> buscarUsuarioPorId( @PathVariable @Positive(message = \"El id no es valido\") Long id)",
+        "name": "buscarUsuarioPorId",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 49,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/usuarios/me",
+        "signature": "ResponseEntity<UsuarioResponseDto> buscarMiPerfil( @AuthenticationPrincipal Jwt jwt)",
+        "name": "buscarMiPerfil",
+        "annotation": "(\"/me\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 56,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/usuarios/internal/{id}",
+        "signature": "ResponseEntity<UsuarioResponseDto> buscarUsuarioInternoPorId( @PathVariable @Positive(message = \"El id no es valido\") Long id)",
+        "name": "buscarUsuarioInternoPorId",
+        "annotation": "(\"/internal/{id}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 64,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/usuarios/admin-base",
+        "signature": "ResponseEntity<UsuarioResponseDto> buscarAdministradorBase()",
+        "name": "buscarAdministradorBase",
+        "annotation": "(\"/admin-base\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 70,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/usuarios/nombre/{nombre}",
+        "signature": "ResponseEntity<List<UsuarioResponseDto>> buscarPorNombre( @PathVariable @NotBlank @Size(max = 100) String nombre)",
+        "name": "buscarPorNombre",
+        "annotation": "(\"/nombre/{nombre}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 75,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/usuarios/email/{email}",
+        "signature": "ResponseEntity<List<UsuarioResponseDto>> buscarPorEmail( @PathVariable @Email String email)",
+        "name": "buscarPorEmail",
+        "annotation": "(\"/email/{email}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 82,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/usuarios/telefono/{telefono}",
+        "signature": "ResponseEntity<List<UsuarioResponseDto>> buscarPorTelefono( @PathVariable @Pattern(regexp = \"^[0-9]{10}$\") String telefono)",
+        "name": "buscarPorTelefono",
+        "annotation": "(\"/telefono/{telefono}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 89,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/usuarios/activos",
+        "signature": "ResponseEntity<List<UsuarioResponseDto>> listarUsuariosActivos ()",
+        "name": "listarUsuariosActivos",
+        "annotation": "(\"/activos\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 96,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/usuarios/{id}",
+        "signature": "ResponseEntity<UsuarioRequestDto> modificarUsuario( @PathVariable @Positive(message = \"El id no es valido\") Long id, @Valid @RequestBody UsuarioRequestDto dto)",
+        "name": "modificarUsuario",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 102,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/usuarios/{id}",
+        "signature": "ResponseEntity<String> eliminarUsuario( @PathVariable @Positive(message = \"El id no es valido\") Long id)",
+        "name": "eliminarUsuario",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/usuarios/controller/UsuarioController.java",
+        "line": 110,
+        "status": "200"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/eventoitch/usuarios/dto/request/DocenteRequestDto.java",
+        "text": "package eventoitch.usuarios.dto.request;\n\n\n\n\n\n\n\n\n\n\n\n\n\n\npublic class DocenteRequestDto {\n\t\n\t@NotBlank(message = \"El RFC es obligatorio\")\n\t@Pattern(regexp = \"^[A-Z0-9]{13}$\", message = \"El RFC debe contener 13 caracteres alfanumericos\")\n\tprivate String rfc;\n\t@Valid\n\t@NotNull(message = \"Los datos del usuario son obligatorios\")\n\tprivate UsuarioRequestDto usuario;\n\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/usuarios/dto/request/EstudianteRequestDto.java",
+        "text": "package eventoitch.usuarios.dto.request;\n\n\n\n\n\n\n\n\n\n\n\n\n\n\npublic class EstudianteRequestDto {\n\t\n\t@NotBlank(message = \"El numero de control es obligatorio\")\n\t@Pattern(regexp = \"^[0-9]{8}$\", message = \"El numero de control debe contener exactamente 8 digitos\")\n\tprivate String numeroControl;\n\t@Valid\n\t@NotNull(message = \"Los datos del usuario son obligatorios\")\n\tprivate UsuarioRequestDto usuario;\n\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/usuarios/dto/request/UsuarioRequestDto.java",
+        "text": "package eventoitch.usuarios.dto.request;\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\npublic class UsuarioRequestDto {\n\t//usuarioId se genera automaticamente\n\t@jakarta.validation.constraints.Null(message = \"El id se genera en el servidor\")\n\tprivate Long usuarioId;\n\t@NotBlank(message = \"El nombre es obligatorio\")\n\t@Size(max = 100, message = \"El nombre no puede exceder 100 caracteres\")\n\tprivate String nombre;\n\t@NotBlank(message = \"Los apellidos son obligatorios\")\n\t@Size(max = 150, message = \"Los apellidos no pueden exceder 150 caracteres\")\n\tprivate String apellidos;\n\t@NotBlank(message = \"El correo electronico es obligatorio\")\n\t@Email(message = \"El correo electronico no tiene un formato valido\")\n\t@Size(max = 254, message = \"El correo electronico no puede exceder 254 caracteres\")\n\tprivate String email;\n\t@Pattern(regexp = \"^[0-9]{10}$\", message = \"El telefono debe contener exactamente 10 digitos\")\n\tprivate String telefono;\n\t@Size(max = 255, message = \"La fotografia no puede exceder 255 caracteres\")\n\tprivate String fotografia;\n\t@JsonProperty(access = JsonProperty.Access.READ_ONLY)\n\tprivate Boolean estatus;\n\t@JsonProperty(access = JsonProperty.Access.READ_ONLY)\n\tprivate CategoriaUsuario categoriaUsuario;\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/usuarios/dto/response/DocenteResponseDto.java",
+        "text": "package eventoitch.usuarios.dto.response;\n\n\n\n\n\n\n\n\n\n\npublic class DocenteResponseDto {\n\t\n\tprivate String rfc;\n\tprivate UsuarioResponseDto usuario;\n\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/usuarios/dto/response/EstudianteResponseDto.java",
+        "text": "package eventoitch.usuarios.dto.response;\n\n\n\n\n\n\n\n\n\n\npublic class EstudianteResponseDto {\n\t\n\tprivate String numeroControl;\n\tprivate UsuarioResponseDto usuario;\n\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/usuarios/dto/response/UsuarioResponseDto.java",
+        "text": "package eventoitch.usuarios.dto.response;\n\n\n\n\n\n\n\n\n\n\npublic class UsuarioResponseDto {\n\t\n\tprivate Long usuarioId;\n\tprivate String nombre;\n\tprivate String apellidos;\n\tprivate String email;\n\tprivate String telefono;\n\tprivate Boolean estatus;\n\tprivate String categoriaUsuario;\n\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/usuarios/enums/CategoriaUsuario.java",
+        "text": "package eventoitch.usuarios.enums;\n\npublic enum CategoriaUsuario {\n\tDocente,\n\tEstudiante,\n\tInvitado,\n\tAdministrador,\n\tOrganizador,\n\tGeneral\n}"
+      }
+    ]
+  },
+  {
+    "id": "autenticacion",
+    "root": "C:\\Proyecto TPW\\eventoitch-autenticacion",
+    "package": "eventoitch.autenticacion",
+    "name": "eventoitch-autenticacion",
+    "port": "${SERVER_PORT:7072}",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/autenticaciones",
+        "signature": "ResponseEntity<AutenticacionResponseDto> crearAutenticacion( @Valid @RequestBody AutenticacionRequestDto dto)",
+        "name": "crearAutenticacion",
+        "annotation": "",
+        "file": "src/main/java/eventoitch/autenticacion/controller/AutenticacionController.java",
+        "line": 35,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/autenticaciones",
+        "signature": "ResponseEntity<List<AutenticacionResponseDto>> listarTodasAutenticaciones ()",
+        "name": "listarTodasAutenticaciones",
+        "annotation": "",
+        "file": "src/main/java/eventoitch/autenticacion/controller/AutenticacionController.java",
+        "line": 43,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/autenticaciones/{id}",
+        "signature": "ResponseEntity<AutenticacionResponseDto> buscarAutenticacionPorId( @PathVariable @Positive(message = \"El id no es valido\") Long id)",
+        "name": "buscarAutenticacionPorId",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/AutenticacionController.java",
+        "line": 51,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/autenticaciones/me",
+        "signature": "ResponseEntity<AutenticacionResponseDto> buscarMiAutenticacion( @AuthenticationPrincipal Jwt jwt)",
+        "name": "buscarMiAutenticacion",
+        "annotation": "(\"/me\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/AutenticacionController.java",
+        "line": 59,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/autenticaciones/{id}",
+        "signature": "ResponseEntity<AutenticacionResponseDto> modificarAutenticacion( @PathVariable @Positive(message = \"El id no es valido\") Long id, @Valid @RequestBody AutenticacionRequestDto dto)",
+        "name": "modificarAutenticacion",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/AutenticacionController.java",
+        "line": 67,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/autenticaciones/me",
+        "signature": "ResponseEntity<AutenticacionResponseDto> modificarMiAutenticacion( @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody CredencialesRequestDto dto)",
+        "name": "modificarMiAutenticacion",
+        "annotation": "(\"/me\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/AutenticacionController.java",
+        "line": 76,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/autenticaciones/{id}",
+        "signature": "ResponseEntity<String> eliminarAutenticacion( @PathVariable @Positive(message = \"El id no es valido\") Long id)",
+        "name": "eliminarAutenticacion",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/AutenticacionController.java",
+        "line": 85,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/autenticaciones/login",
+        "signature": "ResponseEntity<LoginResponseDto> iniciarSesion( @Valid @RequestBody LoginRequestDto dto)",
+        "name": "iniciarSesion",
+        "annotation": "(\"/login\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/AutenticacionController.java",
+        "line": 92,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/autenticaciones/{id}/roles/{rolId}",
+        "signature": "ResponseEntity<AutenticacionResponseDto> asignarRol( @PathVariable @Positive(message = \"El id no es valido\") Long id, @PathVariable @Positive(message = \"El id del rol no es valido\") Long rolId)",
+        "name": "asignarRol",
+        "annotation": "(\"{id}/roles/{rolId}\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/AutenticacionController.java",
+        "line": 99,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/autenticaciones/{id}/roles/{rolId}",
+        "signature": "ResponseEntity<AutenticacionResponseDto> eliminarRol( @PathVariable @Positive(message = \"El id no es valido\") Long id, @PathVariable @Positive(message = \"El id del rol no es valido\") Long rolId)",
+        "name": "eliminarRol",
+        "annotation": "(\"{id}/roles/{rolId}\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/AutenticacionController.java",
+        "line": 108,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/.well-known/jwks.json",
+        "signature": "Map<String, Object> obtenerClavesPublicas()",
+        "name": "obtenerClavesPublicas",
+        "annotation": "(\"/.well-known/jwks.json\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/JwkSetController.java",
+        "line": 20,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/autenticaciones/internal/usuarios/{id}/roles",
+        "signature": "Permisos permisos(@PathVariable(\"id\")Long id)",
+        "name": "permisos",
+        "annotation": "(\"/api/autenticaciones/internal/usuarios/{id}/roles\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/PermisosInternosController.java",
+        "line": 9,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/roles",
+        "signature": "ResponseEntity<RolResponseDto> crearRol( @Valid @RequestBody RolRequestDto dto)",
+        "name": "crearRol",
+        "annotation": "",
+        "file": "src/main/java/eventoitch/autenticacion/controller/RolController.java",
+        "line": 30,
+        "status": "201"
+      },
+      {
+        "method": "GET",
+        "path": "/api/roles",
+        "signature": "ResponseEntity<List<RolResponseDto>> listarTodosRoles ()",
+        "name": "listarTodosRoles",
+        "annotation": "",
+        "file": "src/main/java/eventoitch/autenticacion/controller/RolController.java",
+        "line": 37,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/roles/{id}",
+        "signature": "ResponseEntity<RolResponseDto> buscarRolPorId( @PathVariable @Positive(message = \"El id no es valido\") Long id)",
+        "name": "buscarRolPorId",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/RolController.java",
+        "line": 43,
+        "status": "200"
+      },
+      {
+        "method": "GET",
+        "path": "/api/roles/activos",
+        "signature": "ResponseEntity<List<RolResponseDto>> listarRolesActivos ()",
+        "name": "listarRolesActivos",
+        "annotation": "(\"/activos\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/RolController.java",
+        "line": 50,
+        "status": "200"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/roles/{id}",
+        "signature": "ResponseEntity<RolResponseDto> modificarRol( @PathVariable @Positive(message = \"El id no es valido\") Long id, @Valid @RequestBody RolRequestDto dto)",
+        "name": "modificarRol",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/RolController.java",
+        "line": 56,
+        "status": "200"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/roles/{id}",
+        "signature": "ResponseEntity<String> eliminarRol( @PathVariable @Positive(message = \"El id no es valido\") Long id)",
+        "name": "eliminarRol",
+        "annotation": "(\"{id}\")",
+        "file": "src/main/java/eventoitch/autenticacion/controller/RolController.java",
+        "line": 64,
+        "status": "200"
+      },
+      {
+        "method": "POST",
+        "path": "/api/autenticaciones/servicios/token",
+        "signature": "ResponseEntity<Map<String,Object>> token(@RequestHeader(value=\"Authorization\",required=false)String auth, @RequestParam(\"grant_type\")String grant)",
+        "name": "token",
+        "annotation": "(value=\"/api/autenticaciones/servicios/token\",consumes=MediaType.APPLICATION_FORM_URLENCODED_VALUE)",
+        "file": "src/main/java/eventoitch/autenticacion/controller/ServicioTokenController.java",
+        "line": 14,
+        "status": "200"
+      }
+    ],
+    "dtos": [
+      {
+        "file": "src/main/java/eventoitch/autenticacion/dto/request/AutenticacionRequestDto.java",
+        "text": "package eventoitch.autenticacion.dto.request;\n\n\n\n\n\n\n\n\n\n\n\n\n\n\npublic class AutenticacionRequestDto {\n\t//id se genera automaticamente\n\t@Positive(message = \"El id de la autenticacion no es valido\")\n\tprivate Long id;\n\t@NotNull(message = \"El id del usuario es obligatorio\")\n\t@Positive(message = \"El id del usuario no es valido\")\n\tprivate Long usuarioId;\n\t@NotBlank(message = \"El username es obligatorio\")\n\t@Size(max = 100, message = \"El username no puede exceder 100 caracteres\")\n\tprivate String username;\n\t@NotBlank(message = \"La contrasena es obligatoria\")\n\t@Size(min = 8, max = 72, message = \"La contrasena debe contener entre 8 y 72 caracteres\")\n\tprivate String password;\n\t\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/autenticacion/dto/request/CredencialesRequestDto.java",
+        "text": "package eventoitch.autenticacion.dto.request;\n\n\n\n\n\n\n\n\n\n\n\n\npublic class CredencialesRequestDto {\n\n\t@NotBlank(message = \"El username es obligatorio\")\n\t@Size(max = 100, message = \"El username no puede exceder 100 caracteres\")\n\tprivate String username;\n\t@NotBlank(message = \"La contrasena actual es obligatoria\")\n\t@Size(min = 8, max = 72,\n\t\t\tmessage = \"La contrasena actual debe contener entre 8 y 72 caracteres\")\n\tprivate String passwordActual;\n\t@Size(min = 8, max = 72,\n\t\t\tmessage = \"La nueva contrasena debe contener entre 8 y 72 caracteres\")\n\tprivate String passwordNueva;\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/autenticacion/dto/request/LoginRequestDto.java",
+        "text": "package eventoitch.autenticacion.dto.request;\n\n\n\n\n\n\n\n\n\n\n\n\npublic class LoginRequestDto {\n\t\n\t@NotBlank(message = \"El username es obligatorio\")\n\t@Size(max = 100, message = \"El username no puede exceder 100 caracteres\")\n\tprivate String username;\n\t@NotBlank(message = \"La contrasena es obligatoria\")\n\t@Size(min = 8, max = 72, message = \"La contrasena debe contener entre 8 y 72 caracteres\")\n\tprivate String password;\n\t\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/autenticacion/dto/request/RolRequestDto.java",
+        "text": "package eventoitch.autenticacion.dto.request;\n\n\n\n\n\n\n\n\n\n\n\n\n\n\npublic class RolRequestDto {\n\t//id se genera automaticamente\n\t@Positive(message = \"El id del rol no es valido\")\n\tprivate Long id;\n\t@NotBlank(message = \"El nombre del rol es obligatorio\")\n\t@Size(max = 100, message = \"El nombre del rol no puede exceder 100 caracteres\")\n\tprivate String nombre;\n\t@Size(max = 255, message = \"La descripcion no puede exceder 255 caracteres\")\n\tprivate String descripcion;\n\t@NotNull(message = \"El estado del rol es obligatorio\")\n\tprivate Boolean activo;\n\t\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/autenticacion/dto/response/AutenticacionResponseDto.java",
+        "text": "package eventoitch.autenticacion.dto.response;\n\n\n\n\n\n\n\n\n\n\n\n\n\npublic class AutenticacionResponseDto {\n\t\n\tprivate Long id;\n\tprivate Long usuarioId;\n\tprivate String username;\n\tprivate LocalDateTime ultimoAcceso;\n\tprivate List<String> roles;\n\t\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/autenticacion/dto/response/LoginResponseDto.java",
+        "text": "package eventoitch.autenticacion.dto.response;\n\n\n\n\n\n\n\n\n\n\n\n\npublic class LoginResponseDto {\n\t\n\tprivate String token;\n\tprivate String tipo;\n\tprivate Instant expiraEn;\nprivate Long usuarioId;\nprivate java.util.List<String> roles;\n\t\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/autenticacion/dto/response/RolResponseDto.java",
+        "text": "package eventoitch.autenticacion.dto.response;\n\n\n\n\n\n\n\n\n\n\npublic class RolResponseDto {\n\t\n\tprivate Long id;\n\tprivate String nombre;\n\tprivate String descripcion;\n\tprivate Boolean activo;\n\t\n}"
+      },
+      {
+        "file": "src/main/java/eventoitch/autenticacion/dto/response/UsuarioResponseDto.java",
+        "text": "package eventoitch.autenticacion.dto.response;\n\n\n\n\n\n\n\n\n\n\npublic class UsuarioResponseDto {\n\t\n\tprivate Long usuarioId;\n\tprivate String nombre;\n\tprivate String apellidos;\n\tprivate String email;\n\tprivate String telefono;\n\tprivate Boolean estatus;\n\tprivate String categoriaUsuario;\n\t\n}"
+      }
+    ]
+  }
+]

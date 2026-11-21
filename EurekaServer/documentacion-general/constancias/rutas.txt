@@ -1,0 +1,7 @@
+POST /api/constancia | createConstancia | ResponseEntity<ConstanciaDto> createConstancia(@RequestBody ConstanciaDto dto)
+GET /api/constancia/{id} | getConstanciaById | ResponseEntity<ConstanciaDto> getConstanciaById(@PathVariable("id") Long id)
+GET /api/constancia | getAllConstancias | ResponseEntity<List<ConstanciaDto>> getAllConstancias()
+PUT /api/constancia/{id} | updateConstancia | ResponseEntity<ConstanciaDto> updateConstancia(@PathVariable("id") Long id, @RequestBody ConstanciaDto dto)
+DELETE /api/constancia/{id} | deleteConstancia | ResponseEntity<String> deleteConstancia(@PathVariable("id") Long id)
+GET /api/constancia/estudiante/{idEstudiante} | getConstanciasByEstudiante | ResponseEntity<List<ConstanciaDto>> getConstanciasByEstudiante(@PathVariable("idEstudiante") Long idEstudiante)
+GET /api/constancia/{id}/pdf | getPdf | ResponseEntity<byte[]> getPdf(@PathVariable("id") Long id)

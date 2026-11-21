@@ -1,0 +1,170 @@
+{
+  "info": {
+    "name": "Agenda2 por rangos y convocatoria",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Fechas se inicializan al dia actual en Mexico. Horario de prueba todo el dia. Cambie variables si ya tiene reservas. Espere la generacion automatica antes de consultar QR."
+  },
+  "variable": [
+    {
+      "key": "agendaUrl",
+      "value": "http://localhost:9092"
+    },
+    {
+      "key": "qrUrl",
+      "value": "http://localhost:9093"
+    },
+    {
+      "key": "inscripcionesUrl",
+      "value": "http://localhost:9091"
+    },
+    {
+      "key": "eventoId",
+      "value": "1"
+    },
+    {
+      "key": "espacioId",
+      "value": "3"
+    },
+    {
+      "key": "estudianteId",
+      "value": "2"
+    },
+    {
+      "key": "agendaId",
+      "value": "1"
+    },
+    {
+      "key": "qrId",
+      "value": "1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "fechaInicio",
+      "value": ""
+    },
+    {
+      "key": "fechaFin",
+      "value": ""
+    },
+    {
+      "key": "fechaOriginal",
+      "value": ""
+    },
+    {
+      "key": "fechaNueva",
+      "value": ""
+    },
+    {
+      "key": "fechaEvento",
+      "value": ""
+    },
+    {
+      "key": "horaInicio",
+      "value": "00:00:00"
+    },
+    {
+      "key": "horaFin",
+      "value": "23:59:59"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const parts = Object.fromEntries(new Intl.DateTimeFormat(\"en-CA\",{timeZone:\"America/Mexico_City\",year:\"numeric\",month:\"2-digit\",day:\"2-digit\"}).formatToParts(new Date()).filter(p=>[\"year\",\"month\",\"day\"].includes(p.type)).map(p=>[p.type,p.value]));",
+          "const hoy = parts.year+\"-\"+parts.month+\"-\"+parts.day;",
+          "if(!pm.collectionVariables.get(\"fechaInicio\"))pm.collectionVariables.set(\"fechaInicio\",hoy);",
+          "const sumar=(d,n)=>{const x=new Date(d+\"T12:00:00Z\");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};",
+          "const inicio=pm.collectionVariables.get(\"fechaInicio\");",
+          "for(const [key,value] of Object.entries({fechaFin:sumar(inicio,4),fechaOriginal:sumar(inicio,3),fechaNueva:sumar(inicio,5),fechaEvento:inicio})){if(!pm.collectionVariables.get(key))pm.collectionVariables.set(key,value);}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Programar rango",
+      "request": {
+        "method": "POST",
+        "url": "{{agendaUrl}}/api/agenda",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventoId\": {{eventoId}},\n  \"fechaInicio\": \"{{fechaInicio}}\",\n  \"fechaFin\": \"{{fechaFin}}\",\n  \"horaInicio\": \"{{horaInicio}}\",\n  \"horaFin\": \"{{horaFin}}\",\n  \"estadoDisponibilidad\": \"RESERVADO\",\n  \"publicada\": true,\n  \"inscripcionInicio\": \"{{fechaInicio}}T00:00:00\",\n  \"inscripcionFin\": \"{{fechaFin}}T23:59:59\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if(pm.response.code===201)pm.collectionVariables.set(\"agendaId\",pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sesiones efectivas",
+      "request": {
+        "method": "GET",
+        "url": "{{agendaUrl}}/api/agenda/sesiones?eventoId={{eventoId}}",
+        "header": []
+      }
+    },
+    {
+      "name": "Mover solo el cuarto dia al sexto",
+      "request": {
+        "method": "PUT",
+        "url": "{{agendaUrl}}/api/agenda/{{agendaId}}/sesiones/{{fechaOriginal}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fecha\": \"{{fechaNueva}}\",\n  \"horaInicio\": \"{{horaInicio}}\",\n  \"horaFin\": \"{{horaFin}}\",\n  \"estadoDisponibilidad\": \"RESERVADO\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Suspender sesion por fecha original",
+      "request": {
+        "method": "DELETE",
+        "url": "{{agendaUrl}}/api/agenda/{{agendaId}}/sesiones/{{fechaOriginal}}",
+        "header": []
+      }
+    },
+    {
+      "name": "Solicitudes QR pendientes",
+      "request": {
+        "method": "GET",
+        "url": "{{agendaUrl}}/api/agenda/qr/pendientes",
+        "header": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+POST /api/categoria | createCategoria | ResponseEntity<CategoriaResponseDto> createCategoria( @RequestBody CategoriaRequestDto categoriaRequestDto)
+GET /api/categoria/{id} | getCategoriaById | ResponseEntity<CategoriaResponseDto> getCategoriaById( @PathVariable("id") Long categoriaId)
+GET /api/categoria/buscar | getCategoriasByNombre | ResponseEntity<List<CategoriaResponseDto>> getCategoriasByNombre( @RequestParam("nombre") String nombre)
+GET /api/categoria | getAllCategorias | ResponseEntity<List<CategoriaResponseDto>> getAllCategorias()
+PUT /api/categoria/{id} | updateCategoria | ResponseEntity<CategoriaResponseDto> updateCategoria( @PathVariable("id") Long categoriaId, @RequestBody CategoriaUpdateDto categoriaUpdateDto)
+DELETE /api/categoria/{id} | deleteCategoria | ResponseEntity<String> deleteCategoria( @PathVariable("id") Long categoriaId)

@@ -1,0 +1,237 @@
+ARCHIVO C:\Proyecto TPW\eventoitch-clima\src\main\java\com\eventoitch\clima\controller\ClimaController.java 
+package com.eventoitch.clima.controller;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.eventoitch.clima.dto.ConsultaClimaRequest;
+import com.eventoitch.clima.model.ConsultaClima;
+import com.eventoitch.clima.service.ClimaService;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/clima")
+public class ClimaController {
+
+    private final ClimaService climaService;
+
+    public ClimaController(ClimaService climaService) {
+        this.climaService = climaService;
+    }
+
+    @PostMapping("/consultar")
+    public ResponseEntity<?> consultar(
+            @Valid @RequestBody ConsultaClimaRequest request) {
+
+        try {
+            ConsultaClima resultado = climaService.consultarYGuardar(
+                    request.getEventoId(),
+                    request.getCiudad()
+            );
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(resultado);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", e.getMessage()));
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/historial")
+    public ResponseEntity<List<ConsultaClima>> historial() {
+        return ResponseEntity.ok(climaService.obtenerHistorial());
+    }
+
+    @GetMapping("/evento/{eventoId}")
+    public ResponseEntity<List<ConsultaClima>> porEvento(
+            @PathVariable Long eventoId) {
+
+        return ResponseEntity.ok(
+                climaService.obtenerPorEvento(eventoId));
+    }
+
+    @GetMapping("/alertas")
+    public ResponseEntity<List<ConsultaClima>> alertas() {
+        return ResponseEntity.ok(climaService.obtenerAlertas());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<?> obtenerPorId(@PathVariable Long id) {
+
+        try {
+            return ResponseEntity.ok(climaService.obtenerPorId(id));
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> eliminar(@PathVariable Long id) {
+
+        try {
+            climaService.eliminar(id);
+
+            return ResponseEntity.ok(
+                    Map.of("mensaje", "Consulta climática eliminada correctamente"));
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+}
+
+
+
+ARCHIVO C:\Proyecto TPW\eventoitch-clima\src\main\java\com\eventoitch\clima\controller\EvaluacionSesionController.java package com.eventoitch.clima.controller;
+import com.eventoitch.clima.dto.EvaluarSesionRequest;
+import com.eventoitch.clima.model.EvaluacionSesion;
+import com.eventoitch.clima.repository.EvaluacionSesionRepository;
+import com.eventoitch.clima.service.EvaluacionSesionService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+@RestController
+@RequestMapping("/api/clima/evaluaciones")
+public class EvaluacionSesionController {
+    private final EvaluacionSesionService service;
+    private final EvaluacionSesionRepository repository;
+    public EvaluacionSesionController(EvaluacionSesionService service,EvaluacionSesionRepository repository) {
+        this.service=service;this.repository=repository;
+    }
+    @PostMapping
+    public EvaluacionSesion evaluar(@Valid @RequestBody EvaluarSesionRequest solicitud) { return service.evaluar(solicitud); }
+    @GetMapping("/{id}")
+    public EvaluacionSesion obtener(@PathVariable("id") Long id) {
+        return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Evaluacion inexistente"));
+    }
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-clima\src\main\java\com\eventoitch\clima\dto\ConsultaClimaRequest.java 
+package com.eventoitch.clima.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
+public class ConsultaClimaRequest {
+
+    @NotNull(message = "El ID del evento es obligatorio")
+    @Positive(message = "El ID del evento debe ser mayor a cero")
+    private Long eventoId;
+
+    @NotBlank(message = "La ciudad es obligatoria")
+    private String ciudad;
+
+    public ConsultaClimaRequest() {
+    }
+
+    public Long getEventoId() {
+        return eventoId;
+    }
+
+    public void setEventoId(Long eventoId) {
+        this.eventoId = eventoId;
+    }
+
+    public String getCiudad() {
+        return ciudad;
+    }
+
+    public void setCiudad(String ciudad) {
+        this.ciudad = ciudad;
+    }
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-clima\src\main\java\com\eventoitch\clima\dto\EvaluarSesionRequest.java package com.eventoitch.clima.dto;
+
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+public record EvaluarSesionRequest(
+    @NotBlank @Size(max=160) String clave,
+    @NotNull @Positive Long eventoId,
+    @NotNull @Positive Long sesionId,
+    @NotNull @PositiveOrZero Long revision,
+    @NotNull LocalDateTime inicio,
+    @NotNull LocalDateTime fin,
+    @NotBlank String zonaHoraria,
+    @NotNull @DecimalMin("-90") @DecimalMax("90") BigDecimal latitud,
+    @NotNull @DecimalMin("-180") @DecimalMax("180") BigDecimal longitud) {}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-clima\src\main\java\com\eventoitch\clima\seguridad\PoliticaAcceso.java package com.eventoitch.clima.seguridad;
+import java.util.Set;
+import org.springframework.security.core.Authentication;
+import jakarta.servlet.http.HttpServletRequest;
+/** Denegacion por defecto; identidades de servicio independientes de roles humanos. */
+public final class PoliticaAcceso {
+ private PoliticaAcceso(){}
+ public static boolean permite(String s,Authentication a,HttpServletRequest q){
+  if(a==null || !a.isAuthenticated())return false;
+  Set<String> r=a.getAuthorities().stream().map(x->x.getAuthority()).collect(java.util.stream.Collectors.toSet());
+  String p=q.getRequestURI().substring(q.getContextPath().length()),m=q.getMethod();boolean get=m.equals("GET");
+  if(r.stream().anyMatch(x->x.startsWith("SERVICE_")))return servicio(s,r,m,p);
+  if(!p.startsWith("/api/"))return false;
+  if(p.startsWith("/api/usuarios/internal/") || p.equals("/api/usuarios/admin-base") || p.startsWith("/api/inscripciones/coordinacion/"))return false;
+if(r.contains("ROLE_ADMIN"))return true;
+  boolean staff=r.contains("ROLE_ORGANIZADOR") || r.contains("ROLE_DOCENTE"),alumno=r.contains("ROLE_ESTUDIANTE"),
+   usuario=r.stream().anyMatch(x->Set.of("ROLE_USUARIO","ROLE_ESTUDIANTE","ROLE_DOCENTE","ROLE_INVITADO","ROLE_ORGANIZADOR","ROLE_ADMIN").contains(x));
+  return switch(s){
+   case "usuarios" -> get && usuario && Set.of("/api/usuarios/me","/api/estudiantes/me","/api/docentes/me").contains(p) ||
+    get && staff && (p.startsWith("/api/estudiantes") || p.startsWith("/api/docentes"));
+   case "agenda" -> staff || get && usuario && !p.endsWith("/avisos") && !p.endsWith("/evaluaciones-clima") && !p.contains("/qr/");
+   case "eventos" -> staff || get && usuario && !p.endsWith("/historial");
+case "espacios","categorias" -> get && usuario;
+   case "inscripciones" -> staff || alumno && (get || m.equals("POST") && p.matches("/api/inscripciones/?") ||
+    m.equals("DELETE") && p.matches("/api/inscripciones/[0-9]+"));
+   case "qr" -> staff || alumno && m.equals("POST") && Set.of("/api/qr/validar","/api/qr/escanear").contains(p);
+   case "asistencia" -> staff || alumno && get && p.matches("/api/asistencia/evento/[0-9]+/estudiante/[0-9]+(/resumen)?");
+   case "constancias" -> staff || alumno && get && (p.matches("/api/constancia/estudiante/[0-9]+") || p.matches("/api/constancia/[0-9]+(/pdf)?"));
+   case "clima" -> staff;
+   case "notificaciones" -> usuario && (get && p.matches("/api/notificaciones/usuario/[0-9]+(/no-leidas)?") ||
+    m.equals("PUT") && p.matches("/api/notificaciones/[0-9]+/leer") || m.equals("DELETE") && p.matches("/api/notificaciones/[0-9]+"));
+   default -> false;
+  };
+ }
+ private static boolean tiene(Set<String> r,String... ids){for(String id:ids)if(r.contains("SERVICE_"+id))return true;return false;}
+ private static boolean servicio(String s,Set<String> r,String m,String p){
+  boolean get=m.equals("GET");
+  return switch(s){
+   case "usuarios" -> get && ((p.matches("/api/usuarios/internal/[0-9]+") && tiene(r,"AUTH","INSCRIPCIONES","QR","EVENTOS","CONSTANCIAS","NOTIFICACIONES")) ||
+    p.equals("/api/usuarios/admin-base") && tiene(r,"AUTH"));
+   case "agenda" -> p.startsWith("/interno/agenda/")?tiene(r,"INSCRIPCIONES"):
+    get && tiene(r,"INSCRIPCIONES","QR","ASISTENCIA","EVENTOS","CONSTANCIAS") ||
+    m.equals("PUT") && p.matches("/api/agenda/evento/[0-9]+/cancelar") && tiene(r,"EVENTOS");
+   case "inscripciones" -> p.startsWith("/api/inscripciones/coordinacion/")?tiene(r,"AGENDA"):
+    get && tiene(r,"AGENDA","QR","ASISTENCIA","CONSTANCIAS");
+   case "qr" -> m.equals("POST") && p.matches("/api/qr/eventos/[0-9]+/generar") && tiene(r,"AGENDA");
+   case "eventos" -> get && tiene(r,"AGENDA","INSCRIPCIONES","QR","ASISTENCIA","CONSTANCIAS") ||
+    m.equals("PUT") && p.matches("/api/evento/[0-9]+/estado") && tiene(r,"CONSTANCIAS");
+   case "espacios" -> get && tiene(r,"AGENDA","INSCRIPCIONES","EVENTOS");
+   case "categorias" -> get && tiene(r,"EVENTOS");
+   case "asistencia" -> get && tiene(r,"QR","CONSTANCIAS") || m.equals("POST") && p.matches("/api/asistencia/?") && tiene(r,"QR");
+   case "constancias" -> false;
+   case "clima" -> (m.equals("POST") && p.equals("/api/clima/evaluaciones") || get && p.matches("/api/clima/evaluaciones/[0-9]+")) && tiene(r,"AGENDA");
+   case "notificaciones" -> m.equals("POST") && p.equals("/api/notificaciones/entregas") && tiene(r,"AGENDA","INSCRIPCIONES");
+   default -> false;
+  };
+ }
+}
+
+
+
+
+

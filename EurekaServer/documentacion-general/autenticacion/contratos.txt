@@ -1,0 +1,611 @@
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\controller\AutenticacionController.java package eventoitch.autenticacion.controller;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import eventoitch.autenticacion.dto.request.AutenticacionRequestDto;
+import eventoitch.autenticacion.dto.request.CredencialesRequestDto;
+import eventoitch.autenticacion.dto.request.LoginRequestDto;
+import eventoitch.autenticacion.dto.response.AutenticacionResponseDto;
+import eventoitch.autenticacion.dto.response.LoginResponseDto;
+import eventoitch.autenticacion.service.AutenticacionService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import lombok.AllArgsConstructor;
+
+@RestController
+@RequestMapping("/api/autenticaciones")
+@AllArgsConstructor
+public class AutenticacionController {
+	
+	private AutenticacionService autenticacionService;
+	
+	//Crear autenticacion
+	@PostMapping
+	public ResponseEntity<AutenticacionResponseDto> crearAutenticacion(
+			@Valid @RequestBody AutenticacionRequestDto dto){
+		AutenticacionResponseDto nuevaAutenticacion =
+				autenticacionService.crearAutenticacion(dto);
+		return new ResponseEntity<>(nuevaAutenticacion, HttpStatus.CREATED);
+	}
+	
+	//Listar/Buscar autenticaciones
+	@GetMapping
+	public ResponseEntity<List<AutenticacionResponseDto>>
+			listarTodasAutenticaciones (){
+		List<AutenticacionResponseDto> autenticaciones =
+				autenticacionService.listarTodasAutenticaciones();
+		return ResponseEntity.ok(autenticaciones);
+	}
+	
+	@GetMapping("{id}")
+	public ResponseEntity<AutenticacionResponseDto> buscarAutenticacionPorId(
+			@PathVariable @Positive(message = "El id no es valido") Long id) {
+		AutenticacionResponseDto autenticacion =
+				autenticacionService.buscarAutenticacionPorId(id);
+		return ResponseEntity.ok(autenticacion);
+	}
+
+	@GetMapping("/me")
+	public ResponseEntity<AutenticacionResponseDto> buscarMiAutenticacion(
+			@AuthenticationPrincipal Jwt jwt) {
+		Number usuarioId = jwt.getClaim("usuarioId");
+		return ResponseEntity.ok(autenticacionService
+				.buscarMiAutenticacion(usuarioId.longValue()));
+	}
+	
+	//Modificar autenticacion
+	@PutMapping("{id}")
+	public ResponseEntity<AutenticacionResponseDto> modificarAutenticacion(
+			@PathVariable @Positive(message = "El id no es valido") Long id,
+			@Valid @RequestBody AutenticacionRequestDto dto){
+		AutenticacionResponseDto autenticacion =
+				autenticacionService.modificarAutenticacion(id, dto);
+		return ResponseEntity.ok(autenticacion);
+	}
+
+	@PutMapping("/me")
+	public ResponseEntity<AutenticacionResponseDto> modificarMiAutenticacion(
+			@AuthenticationPrincipal Jwt jwt,
+			@Valid @RequestBody CredencialesRequestDto dto) {
+		Number usuarioId = jwt.getClaim("usuarioId");
+		return ResponseEntity.ok(autenticacionService
+				.modificarMiAutenticacion(usuarioId.longValue(), dto));
+	}
+	
+	//Eliminar autenticacion
+	@DeleteMapping("{id}")
+	public ResponseEntity<String> eliminarAutenticacion(
+			@PathVariable @Positive(message = "El id no es valido") Long id){
+		autenticacionService.eliminarAutenticacion(id);
+		return ResponseEntity.ok("Autenticacion eliminada correctamente");
+	}
+	
+	//Iniciar sesion
+	@PostMapping("/login")
+	public ResponseEntity<LoginResponseDto> iniciarSesion(
+			@Valid @RequestBody LoginRequestDto dto){
+		LoginResponseDto login = autenticacionService.iniciarSesion(dto);
+		return ResponseEntity.ok(login);
+	}
+	
+	//Asignar/Eliminar roles
+	@PostMapping("{id}/roles/{rolId}")
+	public ResponseEntity<AutenticacionResponseDto> asignarRol(
+			@PathVariable @Positive(message = "El id no es valido") Long id,
+			@PathVariable @Positive(message = "El id del rol no es valido") Long rolId){
+		AutenticacionResponseDto autenticacion =
+				autenticacionService.asignarRol(id, rolId);
+		return ResponseEntity.ok(autenticacion);
+	}
+	
+	@DeleteMapping("{id}/roles/{rolId}")
+	public ResponseEntity<AutenticacionResponseDto> eliminarRol(
+			@PathVariable @Positive(message = "El id no es valido") Long id,
+			@PathVariable @Positive(message = "El id del rol no es valido") Long rolId){
+		AutenticacionResponseDto autenticacion =
+				autenticacionService.eliminarRol(id, rolId);
+		return ResponseEntity.ok(autenticacion);
+	}
+	
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\controller\JwkSetController.java package eventoitch.autenticacion.controller;
+
+import java.util.Map;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.nimbusds.jose.jwk.JWKSet;
+import com.nimbusds.jose.jwk.RSAKey;
+
+@RestController
+public class JwkSetController {
+
+	private final RSAKey rsaKey;
+
+	public JwkSetController(RSAKey rsaKey) {
+		this.rsaKey = rsaKey;
+	}
+
+	@GetMapping("/.well-known/jwks.json")
+	public Map<String, Object> obtenerClavesPublicas() {
+		return new JWKSet(rsaKey.toPublicJWK()).toJSONObject();
+	}
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\controller\PermisosInternosController.java package eventoitch.autenticacion.controller;
+import org.springframework.web.bind.annotation.*;
+import eventoitch.autenticacion.service.AutenticacionService;
+import java.util.List;
+@RestController
+public class PermisosInternosController {
+ private final AutenticacionService service;
+ public PermisosInternosController(AutenticacionService service){this.service=service;}
+ @GetMapping("/api/autenticaciones/internal/usuarios/{id}/roles")
+ public Permisos permisos(@PathVariable("id")Long id){
+  var cuenta=service.buscarMiAutenticacion(id);return new Permisos(cuenta.getUsuarioId(),cuenta.getRoles());
+ }
+ public record Permisos(Long usuarioId,List<String> roles){}
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\controller\RolController.java package eventoitch.autenticacion.controller;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import eventoitch.autenticacion.dto.request.RolRequestDto;
+import eventoitch.autenticacion.dto.response.RolResponseDto;
+import eventoitch.autenticacion.service.RolService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import lombok.AllArgsConstructor;
+
+@RestController
+@RequestMapping("/api/roles")
+@AllArgsConstructor
+public class RolController {
+	
+	private RolService rolService;
+	
+	//Crear rol
+	@PostMapping
+	public ResponseEntity<RolResponseDto> crearRol(
+			@Valid @RequestBody RolRequestDto dto){
+		RolResponseDto nuevoRol = rolService.crearRol(dto);
+		return new ResponseEntity<>(nuevoRol, HttpStatus.CREATED);
+	}
+	
+	//Listar/Buscar roles
+	@GetMapping
+	public ResponseEntity<List<RolResponseDto>> listarTodosRoles (){
+		List<RolResponseDto> roles = rolService.listarTodosRoles();
+		return ResponseEntity.ok(roles);
+	}
+	
+	@GetMapping("{id}")
+	public ResponseEntity<RolResponseDto> buscarRolPorId(
+			@PathVariable @Positive(message = "El id no es valido") Long id) {
+		RolResponseDto rol = rolService.buscarRolPorId(id);
+		return ResponseEntity.ok(rol);
+	}
+	
+	@GetMapping("/activos")
+	public ResponseEntity<List<RolResponseDto>> listarRolesActivos (){
+		List<RolResponseDto> roles = rolService.listarPorActivo(true);
+		return ResponseEntity.ok(roles);
+	}
+	
+	//Modificar rol
+	@PutMapping("{id}")
+	public ResponseEntity<RolResponseDto> modificarRol(
+			@PathVariable @Positive(message = "El id no es valido") Long id,
+			@Valid @RequestBody RolRequestDto dto){
+		RolResponseDto rol = rolService.modificarRol(id, dto);
+		return ResponseEntity.ok(rol);
+	}
+	
+	//Eliminar rol
+	@DeleteMapping("{id}")
+	public ResponseEntity<String> eliminarRol(
+			@PathVariable @Positive(message = "El id no es valido") Long id){
+		rolService.eliminarRol(id);
+		return ResponseEntity.ok("Rol eliminado correctamente");
+	}
+	
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\controller\ServicioTokenController.java package eventoitch.autenticacion.controller;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.*;
+import org.springframework.core.env.Environment;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import eventoitch.autenticacion.security.JwtService;
+@RestController
+public class ServicioTokenController {
+ private final Environment env;private final JwtService jwt;
+ public ServicioTokenController(Environment env,JwtService jwt){this.env=env;this.jwt=jwt;}
+ @PostMapping(value="/api/autenticaciones/servicios/token",consumes=MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+ public ResponseEntity<Map<String,Object>> token(@RequestHeader(value="Authorization",required=false)String auth,
+    @RequestParam("grant_type")String grant){
+  if(!"client_credentials".equals(grant))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"grant_type invalido");
+  String decoded="";
+  try{if(auth!=null && auth.startsWith("Basic "))decoded=new String(Base64.getDecoder().decode(auth.substring(6)),StandardCharsets.UTF_8);}
+  catch(IllegalArgumentException ignored){}
+  int sep=decoded.indexOf(':');String id=sep<0?"":decoded.substring(0,sep),secret=sep<0?"":decoded.substring(sep+1);
+  Set<String> ids=Set.of("agenda","inscripciones","qr","eventos","espacios","categorias","asistencia","constancias","clima","notificaciones","usuarios");
+  String configured=ids.contains(id)?env.getProperty("auth.services."+id+".secret",""):"";
+  if(configured.length()<32 || !MessageDigest.isEqual(configured.getBytes(StandardCharsets.UTF_8),secret.getBytes(StandardCharsets.UTF_8)))
+   throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Credenciales de servicio invalidas");
+  long ttl=120;
+  return ResponseEntity.ok().cacheControl(CacheControl.noStore()).header("Pragma","no-cache").body(
+   Map.of("access_token",jwt.generarTokenServicio(id,"SERVICE_"+id.toUpperCase(Locale.ROOT),ttl),"token_type","Bearer","expires_in",ttl));
+ }
+}
+
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\dto\request\AutenticacionRequestDto.java package eventoitch.autenticacion.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class AutenticacionRequestDto {
+	//id se genera automaticamente
+	@Positive(message = "El id de la autenticacion no es valido")
+	private Long id;
+	@NotNull(message = "El id del usuario es obligatorio")
+	@Positive(message = "El id del usuario no es valido")
+	private Long usuarioId;
+	@NotBlank(message = "El username es obligatorio")
+	@Size(max = 100, message = "El username no puede exceder 100 caracteres")
+	private String username;
+	@NotBlank(message = "La contrasena es obligatoria")
+	@Size(min = 8, max = 72, message = "La contrasena debe contener entre 8 y 72 caracteres")
+	private String password;
+	
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\dto\request\CredencialesRequestDto.java package eventoitch.autenticacion.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class CredencialesRequestDto {
+
+	@NotBlank(message = "El username es obligatorio")
+	@Size(max = 100, message = "El username no puede exceder 100 caracteres")
+	private String username;
+	@NotBlank(message = "La contrasena actual es obligatoria")
+	@Size(min = 8, max = 72,
+			message = "La contrasena actual debe contener entre 8 y 72 caracteres")
+	private String passwordActual;
+	@Size(min = 8, max = 72,
+			message = "La nueva contrasena debe contener entre 8 y 72 caracteres")
+	private String passwordNueva;
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\dto\request\LoginRequestDto.java package eventoitch.autenticacion.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class LoginRequestDto {
+	
+	@NotBlank(message = "El username es obligatorio")
+	@Size(max = 100, message = "El username no puede exceder 100 caracteres")
+	private String username;
+	@NotBlank(message = "La contrasena es obligatoria")
+	@Size(min = 8, max = 72, message = "La contrasena debe contener entre 8 y 72 caracteres")
+	private String password;
+	
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\dto\request\RolRequestDto.java package eventoitch.autenticacion.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class RolRequestDto {
+	//id se genera automaticamente
+	@Positive(message = "El id del rol no es valido")
+	private Long id;
+	@NotBlank(message = "El nombre del rol es obligatorio")
+	@Size(max = 100, message = "El nombre del rol no puede exceder 100 caracteres")
+	private String nombre;
+	@Size(max = 255, message = "La descripcion no puede exceder 255 caracteres")
+	private String descripcion;
+	@NotNull(message = "El estado del rol es obligatorio")
+	private Boolean activo;
+	
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\dto\response\AutenticacionResponseDto.java package eventoitch.autenticacion.dto.response;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class AutenticacionResponseDto {
+	
+	private Long id;
+	private Long usuarioId;
+	private String username;
+	private LocalDateTime ultimoAcceso;
+	private List<String> roles;
+	
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\dto\response\LoginResponseDto.java package eventoitch.autenticacion.dto.response;
+
+import java.time.Instant;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class LoginResponseDto {
+	
+	private String token;
+	private String tipo;
+	private Instant expiraEn;
+private Long usuarioId;
+private java.util.List<String> roles;
+	
+}
+
+
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\dto\response\RolResponseDto.java package eventoitch.autenticacion.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class RolResponseDto {
+	
+	private Long id;
+	private String nombre;
+	private String descripcion;
+	private Boolean activo;
+	
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\dto\response\UsuarioResponseDto.java package eventoitch.autenticacion.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class UsuarioResponseDto {
+	
+	private Long usuarioId;
+	private String nombre;
+	private String apellidos;
+	private String email;
+	private String telefono;
+	private Boolean estatus;
+	private String categoriaUsuario;
+	
+}
+
+ARCHIVO C:\Proyecto TPW\eventoitch-autenticacion\src\main\java\eventoitch\autenticacion\security\SecurityConfig.java package eventoitch.autenticacion.security;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.web.SecurityFilterChain;
+
+import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import com.nimbusds.jose.jwk.source.JWKSource;
+import com.nimbusds.jose.proc.SecurityContext;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+	@Value("${jwt.issuer}")
+	private String issuer;
+	@Value("${jwt.audience}")
+	private String audience;
+	
+	@Bean
+	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http
+			.csrf(AbstractHttpConfigurer::disable).cors(c -> {})
+			.sessionManagement((session) -> session
+					.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.authorizeHttpRequests((authorize) -> authorize
+.requestMatchers(HttpMethod.GET,"/api/autenticaciones/internal/usuarios/*/roles").hasAuthority("SERVICE_EVENTOS")
+.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+.requestMatchers(HttpMethod.POST, "/api/autenticaciones", "/api/autenticaciones/").hasRole("ADMIN")
+					.requestMatchers(HttpMethod.GET,
+							"/api/autenticaciones/me")
+							.hasAnyRole("USUARIO","ESTUDIANTE","DOCENTE","INVITADO","ORGANIZADOR","ADMIN")
+					.requestMatchers(HttpMethod.PUT,
+							"/api/autenticaciones/me")
+							.hasAnyRole("USUARIO","ESTUDIANTE","DOCENTE","INVITADO","ORGANIZADOR","ADMIN")
+					.requestMatchers("/api/autenticaciones/*/roles/**")
+							.hasRole("ADMIN")
+					.requestMatchers(HttpMethod.GET,
+							"/api/autenticaciones",
+							"/api/autenticaciones/",
+							"/api/autenticaciones/*")
+							.hasRole("ADMIN")
+					.requestMatchers(HttpMethod.PUT,
+							"/api/autenticaciones/*")
+							.hasRole("ADMIN")
+					.requestMatchers(HttpMethod.DELETE,
+							"/api/autenticaciones/*")
+							.hasRole("ADMIN")
+					.requestMatchers("/api/roles", "/api/roles/**")
+							.hasRole("ADMIN")
+					.requestMatchers(HttpMethod.POST,
+							"/api/autenticaciones/login",
+							"/api/autenticaciones/login/", "/api/autenticaciones/servicios/token").permitAll()
+					.requestMatchers("/.well-known/jwks.json", "/error")
+							.permitAll()
+					.anyRequest().denyAll())
+			.oauth2ResourceServer((oauth2) -> oauth2
+					.jwt((jwt) -> jwt.jwtAuthenticationConverter(
+							jwtAuthenticationConverter())));
+		return http.build();
+	}
+	
+	@Bean
+	PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+	
+	@Bean
+	JwtEncoder jwtEncoder(RSAKey rsaKey) {
+		JWKSource<SecurityContext> jwkSource =
+				new ImmutableJWKSet<>(new com.nimbusds.jose.jwk.JWKSet(rsaKey));
+		return new NimbusJwtEncoder(jwkSource);
+	}
+	
+	@Bean
+	JwtDecoder jwtDecoder(RSAKey rsaKey) throws Exception {
+		NimbusJwtDecoder decoder = NimbusJwtDecoder
+				.withPublicKey(rsaKey.toRSAPublicKey())
+				.signatureAlgorithm(SignatureAlgorithm.RS256)
+				.build();
+		OAuth2TokenValidator<Jwt> issuerValidator =
+				JwtValidators.createDefaultWithIssuer(issuer);
+		OAuth2TokenValidator<Jwt> audienceValidator = (token) -> {
+			if (token.getAudience().contains(audience)) {
+				return OAuth2TokenValidatorResult.success();
+			}
+			return OAuth2TokenValidatorResult.failure(new OAuth2Error(
+					"invalid_token",
+					"El token no esta dirigido a EventoITCH",
+					null));
+		};
+		decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+				issuerValidator, audienceValidator));
+		return decoder;
+	}
+	
+	private JwtAuthenticationConverter jwtAuthenticationConverter() {
+		JwtGrantedAuthoritiesConverter authoritiesConverter =
+				new JwtGrantedAuthoritiesConverter();
+		authoritiesConverter.setAuthoritiesClaimName("roles");
+		authoritiesConverter.setAuthorityPrefix("");
+		JwtAuthenticationConverter authenticationConverter =
+				new JwtAuthenticationConverter();
+		authenticationConverter.setJwtGrantedAuthoritiesConverter(
+				authoritiesConverter);
+		return authenticationConverter;
+	}
+}
+
+
+
+
+
+

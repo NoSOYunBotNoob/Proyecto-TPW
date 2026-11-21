@@ -1,0 +1,2 @@
+spring.application.name=eventoitchAgenda2
+server.port=${SERVER_PORT:9092}
