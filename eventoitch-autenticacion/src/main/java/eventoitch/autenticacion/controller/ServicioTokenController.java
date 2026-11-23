@@ -19,7 +19,7 @@ public class ServicioTokenController {
   try{if(auth!=null && auth.startsWith("Basic "))decoded=new String(Base64.getDecoder().decode(auth.substring(6)),StandardCharsets.UTF_8);}
   catch(IllegalArgumentException ignored){}
   int sep=decoded.indexOf(':');String id=sep<0?"":decoded.substring(0,sep),secret=sep<0?"":decoded.substring(sep+1);
-  Set<String> ids=Set.of("agenda","inscripciones","qr","eventos","espacios","categorias","asistencia","constancias","clima","notificaciones","usuarios");
+  Set<String> ids=Set.of("agenda","inscripciones","qr","eventos","espacios","categorias","asistencia","constancias","clima","notificaciones","usuarios","reportes");
   String configured=ids.contains(id)?env.getProperty("auth.services."+id+".secret",""):"";
   if(configured.length()<32 || !MessageDigest.isEqual(configured.getBytes(StandardCharsets.UTF_8),secret.getBytes(StandardCharsets.UTF_8)))
    throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Credenciales de servicio invalidas");
