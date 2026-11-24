@@ -1,8 +1,19 @@
+## Inscripciones por agenda
+
+La regla vigente permite varias agendas del mismo evento para el estudiante,
+siempre que sus sesiones no se empalmen. La unicidad es por agenda y estudiante.
+El índice de MySQL se actualiza automáticamente al iniciar esta versión;
+no hace falta ejecutar la migración SQL manualmente.
+Consultar [INSCRIPCIONES-POR-AGENDA.md](INSCRIPCIONES-POR-AGENDA.md) para las
+reglas, consultas e integracion actualizadas. Las notas historicas siguientes
+pueden describir contratos anteriores.
+
 ## Ejecutar esta copia con Railway
 
-Configura `DB_PASSWORD` con la contraseña de MySQL en el entorno de ejecución.
-`DB_USERNAME` usa `root` por defecto y `DB_URL` apunta al esquema propio
-en Railway. Al arrancar, Hibernate valida que las tablas propias ya existan.
+Configura `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` con la conexión de MySQL
+del responsable de este servicio en Railway. Son valores explícitos del
+`.env` privado; no hay un host ni credenciales predeterminados. Al arrancar,
+Hibernate valida que las tablas propias ya existan.
 
 Las consultas a Eventos, Espacios y Usuarios que necesita cada copia se hacen
 por JDBC en sus esquemas del mismo servidor. El usuario de MySQL debe tener

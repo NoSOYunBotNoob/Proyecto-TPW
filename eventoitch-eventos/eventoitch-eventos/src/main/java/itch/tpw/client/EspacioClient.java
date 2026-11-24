@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import itch.tpw.dto.client.EspacioClientDto;
 
-@FeignClient(name = "eventoitch-espacios")
+@FeignClient(name = "eventoitch-espacios", url = "${ESPACIOS_URL:}")
 public interface EspacioClient {
 
     // buscar espacio por ID

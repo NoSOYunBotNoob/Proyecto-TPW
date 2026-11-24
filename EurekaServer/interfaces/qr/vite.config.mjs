@@ -1,0 +1,1 @@
+import { createConfig } from '../shared/vite.config.mjs'; export default createConfig(5175);

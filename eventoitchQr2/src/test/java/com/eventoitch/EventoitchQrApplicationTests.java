@@ -45,7 +45,7 @@ class EventoitchQrApplicationTests {
   when(agenda.sesiones(1L)).thenReturn(List.of(sesion(dia),sesion(dia.plusDays(1))));
   when(eventos.obtener(1L)).thenReturn(new EventoClient.Evento(1L,true));
   when(usuarios.obtener(anyLong())).thenAnswer(i->new UsuarioClient.Usuario(i.getArgument(0),"ESTUDIANTE",true));
-  when(inscripciones.buscar(eq(1L),anyLong())).thenAnswer(i->new InscripcionClient.Inscripcion(10L+(Long)i.getArgument(1),1L,i.getArgument(1),"INSCRITO",false,1L));
+  when(inscripciones.buscar(eq(1L),anyLong(),eq(1L))).thenAnswer(i->new InscripcionClient.Inscripcion(10L+(Long)i.getArgument(1),1L,i.getArgument(1),"INSCRITO",false,1L));
   when(asistencias.registrar(any())).thenAnswer(i->{
    AsistenciaClient.Solicitud d=i.getArgument(0);
    String k=d.estudianteId()+":"+d.sesionId();
@@ -125,18 +125,32 @@ class EventoitchQrApplicationTests {
   var codigos=service.generarEvento(1L);
   assertEquals(List.of(1L,2L),codigos.stream().map(CodigoQrDto::getAgendaId).toList());
  }
+ @Test void alumnoConDosAgendasDelMismoEventoRegistraLaInscripcionDeCadaQr(){
+  var primera=service.crear(datos(dia));
+  assertTrue(service.validarYUsar(scan(primera.token(),2L)).registradaAhora());
+  when(agenda.obtener(2L)).thenReturn(new AgendaClient.Agenda(2L,1L));
+  when(agenda.sesiones(1L)).thenReturn(List.of(sesion(dia),new AgendaClient.Sesion(
+      99L,2L,1L,3L,dia,LocalTime.of(11,0),LocalTime.NOON,"RESERVADO")));
+  when(inscripciones.buscar(1L,2L,2L)).thenReturn(new InscripcionClient.Inscripcion(22L,1L,2L,"INSCRITO",false,2L));
+  var solicitud=datos(dia);solicitud.setAgendaId(2L);
+  var segunda=service.crear(solicitud);reloj(dia,11,30);
+  assertTrue(service.validarYUsar(scan(segunda.token(),2L)).registradaAhora());
+  assertEquals(2,registradas.size());
+  assertEquals(12L,registradas.get("2:1").inscripcionId());
+  assertEquals(22L,registradas.get("2:99").inscripcionId());
+ }
  @Test void qrDeOtraAgendaNoRegistraAsistencia(){
   var q=service.crear(datos(dia));
-  when(inscripciones.buscar(1L,2L)).thenReturn(new InscripcionClient.Inscripcion(12L,1L,2L,"INSCRITO",false,2L));
+  when(inscripciones.buscar(1L,2L,1L)).thenReturn(new InscripcionClient.Inscripcion(12L,1L,2L,"INSCRITO",false,2L));
   assertEquals(HttpStatus.CONFLICT,assertThrows(ApiException.class,()->service.validarYUsar(scan(q.token(),2L))).getStatus());
   verifyNoInteractions(asistencias);
  }
  @Test void alumnoSinInscripcionOCanceladoNoRegistra(){
   var q=service.crear(datos(dia));
   var ex=mock(feign.FeignException.class);when(ex.status()).thenReturn(404);
-  doThrow(ex).when(inscripciones).buscar(1L,2L);
+  doThrow(ex).when(inscripciones).buscar(1L,2L,1L);
   assertEquals(HttpStatus.UNPROCESSABLE_ENTITY,assertThrows(ApiException.class,()->service.validarYUsar(scan(q.token(),2L))).getStatus());
-  doReturn(new InscripcionClient.Inscripcion(12L,1L,2L,"CANCELADO",false,1L)).when(inscripciones).buscar(1L,2L);
+  doReturn(new InscripcionClient.Inscripcion(12L,1L,2L,"CANCELADO",false,1L)).when(inscripciones).buscar(1L,2L,1L);
   assertEquals(HttpStatus.CONFLICT,assertThrows(ApiException.class,()->service.validarYUsar(scan(q.token(),2L))).getStatus());
   verifyNoInteractions(asistencias);
  }
@@ -154,7 +168,7 @@ class EventoitchQrApplicationTests {
  }
  @Test void datosDeOtroEventoEnInscripcionSeRechazan(){
   var q=service.crear(datos(dia));
-  when(inscripciones.buscar(1L,2L)).thenReturn(new InscripcionClient.Inscripcion(12L,99L,2L,"INSCRITO",false,1L));
+  when(inscripciones.buscar(1L,2L,1L)).thenReturn(new InscripcionClient.Inscripcion(12L,99L,2L,"INSCRITO",false,1L));
   assertEquals(HttpStatus.BAD_GATEWAY,assertThrows(ApiException.class,()->service.validarYUsar(scan(q.token(),2L))).getStatus());
  }
  @Test void httpNuevoContratoRechazaModeloAnterior()throws Exception{
@@ -178,7 +192,7 @@ class EventoitchQrApplicationTests {
  }
  @Test void imagenAlumnoEnEsperaNoRegistra()throws Exception{
   var q=service.crear(datos(dia));
-  when(inscripciones.buscar(1L,2L)).thenReturn(new InscripcionClient.Inscripcion(12L,1L,2L,"EN_LISTA_ESPERA",false,1L));
+  when(inscripciones.buscar(1L,2L,1L)).thenReturn(new InscripcionClient.Inscripcion(12L,1L,2L,"EN_LISTA_ESPERA",false,1L));
   var file=new org.springframework.mock.web.MockMultipartFile("imagen","qr.png","image/png",service.obtenerImagen(q.codigoQr().getId()));
   mvc.perform(multipart("/api/qr/escanear").file(file).param("estudianteId","2")).andExpect(status().isConflict());
   verifyNoInteractions(asistencias);

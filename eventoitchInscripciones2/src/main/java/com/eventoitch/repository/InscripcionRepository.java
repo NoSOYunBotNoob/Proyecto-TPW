@@ -69,16 +69,6 @@ public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> 
 
     List<Inscripcion> findAllByEstadoAndEliminadoFalse(EstadoInscripcion estado);
 
-    Optional<Inscripcion> findByEventoIdAndEstudianteIdAndEliminadoFalse(
-            Long eventoId,
-            Long estudianteId
-    );
-
-    boolean existsByEventoIdAndEstudianteIdAndEliminadoFalse(
-            Long eventoId,
-            Long estudianteId
-    );
-
     /*
      * Uso administrativo: incluye registros eliminados para poder restaurarlos
      * y reutilizar la misma fila protegida por la restriccion UNIQUE.
@@ -86,11 +76,11 @@ public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> 
     @Query("""
             SELECT i
             FROM Inscripcion i
-            WHERE i.eventoId = :eventoId
+            WHERE i.agendaId = :agendaId
               AND i.estudianteId = :estudianteId
             """)
-    Optional<Inscripcion> findIncludingEliminadosByEventoIdAndEstudianteId(
-            @Param("eventoId") Long eventoId,
+    Optional<Inscripcion> findIncludingEliminadosByAgendaIdAndEstudianteId(
+            @Param("agendaId") Long agendaId,
             @Param("estudianteId") Long estudianteId
     );
 

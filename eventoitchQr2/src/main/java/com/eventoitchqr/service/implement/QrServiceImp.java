@@ -118,7 +118,7 @@ public class QrServiceImp implements com.eventoitchqr.service.QrService {
   var u=remoto.consultar("Usuarios",()->usuarios.obtener(dto.getEstudianteId()));
   if(!Objects.equals(u.id(),dto.getEstudianteId())||u.rol()==null||u.activo()==null)throw remoto.contrato("Usuarios");
   if(!u.activo()||!"ESTUDIANTE".equalsIgnoreCase(u.rol()))throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,"Se requiere estudiante activo");
-  var i=remoto.consultar("Inscripciones",()->inscripciones.buscar(q.getEventoId(),dto.getEstudianteId()));
+  var i=remoto.consultar("Inscripciones",()->inscripciones.buscar(q.getEventoId(),dto.getEstudianteId(),q.getAgendaId()));
   if(i.id()==null||!Objects.equals(i.eventoId(),q.getEventoId())||!Objects.equals(i.estudianteId(),dto.getEstudianteId())||i.eliminado()==null||i.estado()==null)
    throw remoto.contrato("Inscripciones");
   if(i.eliminado()||!"INSCRITO".equals(i.estado())||!q.getAgendaId().equals(i.agendaId()))throw new ApiException(HttpStatus.CONFLICT,"El alumno no tiene una inscripcion confirmada en esta agenda");

@@ -4,7 +4,7 @@ import java.time.*;
 import java.util.List;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
-@FeignClient(name="eventoitchAgenda2")
+@FeignClient(name="eventoitchAgenda2", url = "${AGENDA_URL:}")
 public interface AgendaClient {
     @GetMapping("/api/agenda/{agendaId}/sesiones/historial")
     List<Sesion> sesiones(@PathVariable("agendaId") Long agendaId);

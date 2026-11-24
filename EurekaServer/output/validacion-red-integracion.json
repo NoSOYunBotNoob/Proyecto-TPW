@@ -1,0 +1,206 @@
+[
+  {
+    "caso": "Login de usuario real a traves de Autenticacion y Usuarios",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: agenda",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: agenda",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: inscripciones",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: inscripciones",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: qr",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: qr",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: eventos",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: eventos",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: espacios",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: espacios",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: categorias",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: categorias",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: asistencia",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: asistencia",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: constancias",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: constancias",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: clima",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: clima",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: notificaciones",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: notificaciones",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: usuarios",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: usuarios",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Correspondencia privada de identidad: reportes",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Token real de servicio independiente del usuario: reportes",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Se rechaza un secreto de backend incorrecto (HTTP 401)",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Eventos consulta Categoria, Espacio, Usuario y roles de Autenticacion con identidad propia",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Lista blanca permite SERVICE_REPORTES en categorias",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Lista blanca permite SERVICE_REPORTES en espacios",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Lista blanca permite SERVICE_REPORTES en eventos",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Lista blanca permite SERVICE_REPORTES en agenda",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Lista blanca permite SERVICE_REPORTES en inscripciones",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Lista blanca permite SERVICE_REPORTES en asistencia",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reportes consulta Usuarios con identidad de servicio real",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Un token humano no sustituye la identidad interna (HTTP 403)",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "La lista blanca rechaza otro servicio sin permiso (HTTP 403)",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reporte JSON con clientes reales por Eureka: eventos",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reporte PDF real: eventos",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reporte JSON con clientes reales por Eureka: categorias",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "El reporte contiene el dato creado en otra base H2",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reporte PDF real: categorias",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reporte JSON con clientes reales por Eureka: espacios",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reporte PDF real: espacios",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reporte JSON con clientes reales por Eureka: inscripciones",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reporte PDF real: inscripciones",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reporte JSON con clientes reales por Eureka: asistencia",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reporte PDF real: asistencia",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Reportes requiere token de usuario (HTTP 401)",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Estudiante no obtiene reportes administrativos (HTTP 403)",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Estudiante no obtiene la participacion de otro usuario (HTTP 403)",
+    "resultado": "APROBADO"
+  },
+  {
+    "caso": "Estudiante consulta su participacion con token humano y dependencias con token de Reportes",
+    "resultado": "APROBADO"
+  }
+]

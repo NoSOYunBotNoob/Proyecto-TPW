@@ -1,0 +1,62 @@
+[
+  {
+    "servicio": "agenda",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  },
+  {
+    "servicio": "inscripciones",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  },
+  {
+    "servicio": "qr",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  },
+  {
+    "servicio": "eventos",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  },
+  {
+    "servicio": "espacios",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  },
+  {
+    "servicio": "categorias",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  },
+  {
+    "servicio": "asistencia",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  },
+  {
+    "servicio": "constancias",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  },
+  {
+    "servicio": "clima",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  },
+  {
+    "servicio": "notificaciones",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  },
+  {
+    "servicio": "usuarios",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  },
+  {
+    "servicio": "reportes",
+    "identidad": "coincide",
+    "red": "parametrizada"
+  }
+]

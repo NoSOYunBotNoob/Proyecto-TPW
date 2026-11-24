@@ -20,7 +20,8 @@ class AsistenciaSesionesTest {
     private final AsistenciaServiceImpl servicio=new AsistenciaServiceImpl(registros,inscripciones,agenda,correcciones);
 
     @BeforeEach void preparar() {
-        when(inscripciones.buscar(1L,2L)).thenReturn(new InscripcionClient.Referencia(3L,1L,2L,4L));
+        when(inscripciones.listar(1L,2L)).thenReturn(List.of(new InscripcionClient.Referencia(3L,1L,2L,4L)));
+        when(inscripciones.obtenerReferencia(3L)).thenReturn(new InscripcionClient.Referencia(3L,1L,2L,4L));
         when(inscripciones.obtenerInscripcion(3L)).thenReturn(new InscripcionClienteDto(3L,1L,2L,null,"INSCRITO",1,4L));
         when(registros.findByIdEventoAndIdEstudianteAndEstatus(1L,2L,1)).thenReturn(List.of());
         when(registros.saveAndFlush(any())).thenAnswer(i -> i.getArgument(0));
@@ -35,6 +36,35 @@ class AsistenciaSesionesTest {
         return a;
     }
 
+    @Test void resumeTodasLasAgendasDelMismoEventoSinPerderAsistencias() {
+        when(inscripciones.listar(1L,2L)).thenReturn(List.of(
+            new InscripcionClient.Referencia(3L,1L,2L,4L),new InscripcionClient.Referencia(7L,1L,2L,8L)));
+        when(agenda.sesiones(4L)).thenReturn(List.of(sesion(5,dia,10,"RESERVADO")));
+        when(agenda.sesiones(8L)).thenReturn(List.of(new AgendaClient.Sesion(
+            8L,1L,dia,LocalTime.of(12,0),LocalTime.of(13,0),"RESERVADO",9L)));
+        var primera=asistencia(10,5L,dia,10);
+        when(registros.findByIdEventoAndIdEstudianteAndEstatus(1L,2L,1)).thenReturn(List.of(primera));
+        var parcial=servicio.getResumen(1L,2L);
+        assertEquals(2,parcial.getTotalSesiones());assertEquals(50.0,parcial.getPorcentaje());
+        assertFalse(parcial.getCumple());
+        var segunda=asistencia(11,9L,dia,12);segunda.setIdInscripcion(7L);
+        when(registros.findByIdEventoAndIdEstudianteAndEstatus(1L,2L,1)).thenReturn(List.of(primera,segunda));
+        var completo=servicio.getResumen(1L,2L);
+        assertEquals(2,completo.getSesionesAsistidas());assertEquals(100.0,completo.getPorcentaje());
+        assertTrue(completo.getCumple());assertNotEquals(parcial.getHuella(),completo.getHuella());
+    }
+    @Test void sinInscripcionesActivasRecuperaTodasLasAgendasHistoricas() {
+        when(inscripciones.listar(1L,2L)).thenReturn(List.of());
+        when(inscripciones.obtenerReferencia(3L)).thenReturn(new InscripcionClient.Referencia(3L,1L,2L,4L));
+        when(inscripciones.obtenerReferencia(7L)).thenReturn(new InscripcionClient.Referencia(7L,1L,2L,8L));
+        when(agenda.sesiones(4L)).thenReturn(List.of(sesion(5,dia,10,"RESERVADO")));
+        when(agenda.sesiones(8L)).thenReturn(List.of(new AgendaClient.Sesion(
+            8L,1L,dia,LocalTime.NOON,LocalTime.of(13,0),"RESERVADO",9L)));
+        var segunda=asistencia(11,9L,dia,12);segunda.setIdInscripcion(7L);
+        when(registros.findByIdEventoAndIdEstudianteAndEstatus(1L,2L,1)).thenReturn(List.of(asistencia(10,5L,dia,10),segunda));
+        assertTrue(servicio.getResumen(1L,2L).getCumple());
+        assertEquals(2,servicio.getResumen(1L,2L).getTotalSesiones());
+    }
     @Test void dosSesionesElMismoDiaRequierenDosAsistencias() {
         when(agenda.sesiones(4L)).thenReturn(List.of(sesion(5,dia,10,"RESERVADO"),sesion(6,dia,15,"RESERVADO")));
         when(registros.findByIdEventoAndIdEstudianteAndEstatus(1L,2L,1)).thenReturn(List.of(asistencia(10,5L,dia,10)));

@@ -33,10 +33,16 @@ public class InscripcionServiceImp implements InscripcionService {
     private final com.eventoitch.notificaciones.AvisosInscripciones avisos;
     private static final long CERROJO_INSCRIPCIONES = 0L;
 
-    public InscripcionDto buscar(Long eventoId, Long estudianteId) {
+    public InscripcionDto buscar(Long eventoId, Long estudianteId, Long agendaId) {
         id(eventoId); id(estudianteId);
-        return respuesta(repository.findByEventoIdAndEstudianteIdAndEliminadoFalse(eventoId, estudianteId)
-            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Inscripcion inexistente para evento y estudiante")));
+        if (agendaId != null) id(agendaId);
+        var coincidencias = repository.filtrar(eventoId, estudianteId, null, agendaId,
+            org.springframework.data.domain.PageRequest.of(0, 2));
+        if (coincidencias.isEmpty())
+            throw new ApiException(HttpStatus.NOT_FOUND, "Inscripcion inexistente para evento, estudiante y agenda");
+        if (coincidencias.size() > 1)
+            throw new ApiException(HttpStatus.CONFLICT, "El estudiante tiene varias agendas de este evento; indique agendaId");
+        return respuesta(coincidencias.getFirst());
     }
 
     public List<InscripcionDto> listar(Long eventoId, Long estudianteId, EstadoInscripcion estado,
@@ -75,9 +81,9 @@ public class InscripcionServiceImp implements InscripcionService {
         if (dto.getEventoId() != null && !dto.getEventoId().equals(agenda.eventoId()))
             throw new ApiException(HttpStatus.BAD_REQUEST, "El evento no corresponde a la agenda");
         dto.setEventoId(agenda.eventoId());
-        var anterior = repository.findIncludingEliminadosByEventoIdAndEstudianteId(dto.getEventoId(), dto.getEstudianteId()).orElse(null);
+        var anterior = repository.findIncludingEliminadosByAgendaIdAndEstudianteId(agenda.id(), dto.getEstudianteId()).orElse(null);
         if (anterior != null && !Boolean.TRUE.equals(anterior.getEliminado()))
-            throw new ApiException(HttpStatus.CONFLICT, "El estudiante ya tiene una inscripcion para este evento; utilice PUT");
+            throw new ApiException(HttpStatus.CONFLICT, "El estudiante ya tiene una inscripcion para esta agenda; utilice PUT");
         cupo.setCapacidad(validar(dto, agenda));
         validarHorario(agenda.id(), dto.getEstudianteId(), null);
         // Primero se atiende a quienes ya estaban esperando.
@@ -117,6 +123,9 @@ public class InscripcionServiceImp implements InscripcionService {
             dto.setEventoId(eventoId);
             Long agendaId = dto.getAgendaId() == null ? entidad.getAgendaId() : dto.getAgendaId();
             var agenda = validarAgenda(agendaId, eventoId);
+            var existente = repository.findIncludingEliminadosByAgendaIdAndEstudianteId(agendaId, entidad.getEstudianteId());
+            if (existente.isPresent() && !existente.get().getId().equals(entidad.getId()))
+                throw new ApiException(HttpStatus.CONFLICT, "El estudiante ya tiene una inscripcion para esta agenda; actualice o restaure esa inscripcion");
             if (!Objects.equals(agendaId, entidad.getAgendaId()) || entidad.getEstado() == EstadoInscripcion.CANCELADO)
                 validarApertura(agenda);
             validarHorario(agendaId, entidad.getEstudianteId(), entidad.getId());

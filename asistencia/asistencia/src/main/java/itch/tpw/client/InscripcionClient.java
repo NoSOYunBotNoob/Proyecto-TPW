@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import itch.tpw.dto.*;
 
 // Sin url: Feign le pregunta a Eureka donde esta "inscripciones" (spring.application.name)
-@FeignClient(name = "eventoitchInscripciones2")
+@FeignClient(name = "eventoitchInscripciones2", url = "${INSCRIPCIONES_URL:}")
 public interface InscripcionClient {
     @GetMapping("/api/inscripcion/{id}")
     InscripcionClienteDto obtenerInscripcion(@PathVariable("id") Long id);
@@ -20,6 +20,9 @@ public interface InscripcionClient {
     ConteoInscripcionClienteDto conteo(@PathVariable("idEvento") Long idEvento);
     @GetMapping("/api/inscripciones/buscar")
     Referencia buscar(@RequestParam("eventoId") Long eventoId, @RequestParam("estudianteId") Long estudianteId);
+
+    @GetMapping("/api/inscripciones")
+    List<Referencia> listar(@RequestParam("eventoId") Long eventoId, @RequestParam("estudianteId") Long estudianteId);
 
     @GetMapping("/api/inscripciones/historial/{id}")
     Referencia obtenerReferencia(@PathVariable("id") Long id);

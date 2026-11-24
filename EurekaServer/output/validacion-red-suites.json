@@ -1,0 +1,108 @@
+{
+  "proyectos": [
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "agenda",
+      "pruebas": 85,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "inscripciones",
+      "pruebas": 49,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "qr",
+      "pruebas": 43,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "eventos",
+      "pruebas": 26,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "espacios",
+      "pruebas": 18,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "categorias",
+      "pruebas": 18,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "asistencia",
+      "pruebas": 26,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "constancias",
+      "pruebas": 23,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "clima",
+      "pruebas": 25,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "notificaciones",
+      "pruebas": 26,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "usuarios",
+      "pruebas": 18,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "autenticacion",
+      "pruebas": 13,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "reportes",
+      "pruebas": 24,
+      "omitidas": 0
+    },
+    {
+      "fallos": 0,
+      "errores": 0,
+      "servicio": "eureka",
+      "pruebas": 10,
+      "omitidas": 0
+    }
+  ],
+  "totales": {
+    "fallos": 0,
+    "errores": 0,
+    "pruebas": 404,
+    "omitidas": 0
+  }
+}

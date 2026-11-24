@@ -23,8 +23,8 @@ import lombok.Setter;
 @Table(
         name = "inscripciones",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_inscripcion_evento_estudiante",
-                columnNames = { "evento_id", "estudiante_id" }
+                name = "uk_inscripcion_agenda_estudiante",
+                columnNames = { "agenda_id", "estudiante_id" }
         ),
         indexes = {
                 @Index(name = "idx_inscripcion_evento", columnList = "evento_id"),

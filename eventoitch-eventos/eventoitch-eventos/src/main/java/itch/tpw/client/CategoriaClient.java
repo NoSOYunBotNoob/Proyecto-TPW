@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import itch.tpw.dto.client.CategoriaClientDto;
 
-@FeignClient(name = "eventoitch-categorias")
+@FeignClient(name = "eventoitch-categorias", url = "${CATEGORIAS_URL:}")
 public interface CategoriaClient {
 
     @GetMapping("/api/categoria/{id}")

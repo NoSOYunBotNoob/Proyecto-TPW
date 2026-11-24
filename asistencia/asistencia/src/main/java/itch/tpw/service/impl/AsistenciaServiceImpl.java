@@ -156,7 +156,13 @@ public class AsistenciaServiceImpl implements AsistenciaService {
                 || (dto.getIdInscripcion()!=null && !dto.getIdInscripcion().equals(asistencia.getIdInscripcion()))
                 || (dto.getFechaAsistencia()!=null && !dto.getFechaAsistencia().equals(asistencia.getFechaAsistencia())))
             throw error(HttpStatus.BAD_REQUEST,"Las referencias y la fecha historica no se cambian con una correccion");
-        var referencia=referencia(asistencia.getIdEvento(),asistencia.getIdEstudiante(),List.of(asistencia));
+        InscripcionClient.Referencia referencia;
+        try { referencia=inscripcionClient.obtenerReferencia(asistencia.getIdInscripcion()); }
+        catch (FeignException ex) { throw FeignErrores.traducir(ex,"inscripciones"); }
+        if (referencia!=null && (!asistencia.getIdInscripcion().equals(referencia.id())
+                || !asistencia.getIdEvento().equals(referencia.eventoId())
+                || !asistencia.getIdEstudiante().equals(referencia.estudianteId())))
+            throw error(HttpStatus.BAD_GATEWAY,"La referencia de inscripcion no corresponde a la asistencia");
         if (referencia==null || referencia.agendaId()==null)
             throw error(HttpStatus.CONFLICT,"La asistencia requiere una referencia de agenda");
         var sesiones=consultarSesiones(referencia.agendaId());
@@ -230,22 +236,30 @@ public class AsistenciaServiceImpl implements AsistenciaService {
     @Override
     public ResumenAsistenciaDto getResumen(Long idEvento,Long idEstudiante) {
         var historial=asistenciaRepository.findByIdEventoAndIdEstudianteAndEstatus(idEvento,idEstudiante,1);
-        var inscripcion=referencia(idEvento,idEstudiante,historial);
-        if (inscripcion==null || inscripcion.agendaId()==null)
+        var inscripciones=referencias(idEvento,idEstudiante,historial);
+        if (inscripciones.isEmpty() || inscripciones.stream().allMatch(i -> i.agendaId()==null))
             return new ResumenAsistenciaDto(idEvento,idEstudiante,0,0,0.0,false);
-        var sesiones=consultarSesiones(inscripcion.agendaId()).stream()
-            .filter(s -> idEvento.equals(s.eventoId()) && inscripcion.agendaId().equals(s.agendaId())).toList();
+        Map<Long,List<AgendaClient.Sesion>> porInscripcion=new HashMap<>();
+        for (var inscripcion : inscripciones) {
+            if (inscripcion.agendaId()==null) continue;
+            porInscripcion.put(inscripcion.id(),consultarSesiones(inscripcion.agendaId()).stream()
+                .filter(s -> idEvento.equals(s.eventoId()) && inscripcion.agendaId().equals(s.agendaId())).toList());
+        }
+        var sesiones=porInscripcion.values().stream().flatMap(List::stream).distinct().toList();
         var requeridas=sesiones.stream().filter(s -> !"CANCELADO".equals(s.estadoDisponibilidad())).toList();
         Set<Long> confirmadas=new HashSet<>();
-        int ambiguas=0;
+        int ambiguas=(int)inscripciones.stream().filter(i -> i.agendaId()==null).count();
         for (var asistencia : historial) {
-            if (!inscripcion.id().equals(asistencia.getIdInscripcion())) continue;
+            var propias=porInscripcion.get(asistencia.getIdInscripcion());
+            if (propias==null) continue;
             Long sesionId=asistencia.getSesionId();
             if (sesionId==null) {
-                var candidatas=coincidenciasHistoricas(asistencia,sesiones);
+                var candidatas=coincidenciasHistoricas(asistencia,propias);
                 if (candidatas.size()!=1) { ambiguas++; continue; }
                 sesionId=candidatas.getFirst().id();
             }
+            Long identificador=sesionId;
+            if (propias.stream().noneMatch(s -> identificador.equals(s.id()))) { ambiguas++; continue; }
             if (Boolean.TRUE.equals(asistencia.getAsistio()) && !confirmadas.add(sesionId)) ambiguas++;
         }
         int total=requeridas.size();
@@ -259,6 +273,7 @@ public class AsistenciaServiceImpl implements AsistenciaService {
         resumen.setSesionesAsistidas(asistidas);
         resumen.setRegistrosPorRevisar(ambiguas);
         var partes=new ArrayList<String>();
+        inscripciones.forEach(i -> partes.add("I:"+i.id()+":"+i.agendaId()));
         sesiones.forEach(s -> partes.add("S:"+s.id()+":"+s.fecha()+":"+s.horaInicio()+":"+s.horaFin()+":"+s.estadoDisponibilidad()));
         historial.forEach(a -> partes.add("A:"+a.getId()+":"+a.getSesionId()+":"+a.getVersion()+":"
             +a.getAsistio()+":"+a.getFechaAsistencia()+":"+a.getFechaHoraEntrada()));
@@ -272,17 +287,22 @@ public class AsistenciaServiceImpl implements AsistenciaService {
         return resumen;
     }
 
-    private InscripcionClient.Referencia referencia(Long eventoId,Long estudianteId,List<Asistencia> historial) {
-        try { return inscripcionClient.buscar(eventoId,estudianteId); }
-        catch (FeignException.NotFound ex) {
-            Long id=historial.stream().map(Asistencia::getIdInscripcion).filter(Objects::nonNull).findFirst().orElse(null);
-            if (id==null) return null;
-            try {
-                var referencia=inscripcionClient.obtenerReferencia(id);
+    private List<InscripcionClient.Referencia> referencias(Long eventoId,Long estudianteId,List<Asistencia> historial) {
+        try {
+            var referencias=inscripcionClient.listar(eventoId,estudianteId);
+            if (referencias==null) throw error(HttpStatus.BAD_GATEWAY,"Inscripciones no devolvio la lista solicitada");
+            if (referencias.isEmpty()) {
+                referencias=new ArrayList<>();
+                for (Long id : historial.stream().map(Asistencia::getIdInscripcion).filter(Objects::nonNull).distinct().toList())
+                    referencias.add(inscripcionClient.obtenerReferencia(id));
+            }
+            for (var referencia : referencias) {
+                if (referencia==null || referencia.id()==null)
+                    throw error(HttpStatus.BAD_GATEWAY,"Referencia de inscripcion incompleta");
                 if (!eventoId.equals(referencia.eventoId()) || !estudianteId.equals(referencia.estudianteId()))
-                    throw error(HttpStatus.BAD_GATEWAY,"La referencia historica no corresponde al alumno");
-                return referencia;
-            } catch (FeignException fallo) { throw FeignErrores.traducir(fallo,"inscripciones"); }
+                    throw error(HttpStatus.BAD_GATEWAY,"La referencia de inscripcion no corresponde al alumno");
+            }
+            return referencias;
         } catch (FeignException ex) { throw FeignErrores.traducir(ex,"inscripciones"); }
     }
 

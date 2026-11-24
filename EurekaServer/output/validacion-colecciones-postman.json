@@ -1,0 +1,86 @@
+[
+  {
+    "servicio": "agenda",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "inscripciones",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "qr",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "eventos",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "espacios",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "categorias",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "asistencia",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "constancias",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "clima",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "notificaciones",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "usuarios",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "autenticacion",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "reportes",
+    "formato_json": "correcto",
+    "flujo_login": "validado",
+    "sin_credenciales_reales": true
+  },
+  {
+    "servicio": "eureka",
+    "formato_json": "correcto",
+    "flujo_login": "no aplica",
+    "sin_credenciales_reales": true
+  }
+]

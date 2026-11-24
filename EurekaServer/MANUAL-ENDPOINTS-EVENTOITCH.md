@@ -344,7 +344,7 @@ GET http://localhost:9094/api/asistencias/resumen?eventoId=10001&estudianteId=10
 
 ## 3. Inscripciones
 
-Relaciona un estudiante con un evento. Los estados admitidos son INSCRITO, CANCELADO y EN_LISTA_ESPERA. Una inscripción no sustituye una asistencia: el estudiante puede estar inscrito y no asistir.
+Relaciona un estudiante con una agenda de un evento. Se permiten varias agendas del mismo evento si sus sesiones no se empalman. La unicidad es por agenda y estudiante. Los estados admitidos son INSCRITO, CANCELADO y EN_LISTA_ESPERA. Una inscripción no sustituye una asistencia: el estudiante puede estar inscrito y no asistir.
 
 ### Catálogo rápido
 
@@ -363,7 +363,7 @@ Relaciona un estudiante con un evento. Los estados admitidos son INSCRITO, CANCE
 
 **Función:** Devuelve 201 con id generado. Verifica evento activo, estudiante activo con rol ESTUDIANTE, espacio disponible y cupo si el estado es INSCRITO. Una inscripción existente no eliminada produce 409.
 
-**Uso práctico:** No envíes id ni fechaInscripcion. La capacidad utilizada actualmente es espacio.capacidad; no se consulta cupoMaximo del evento. No exige que Agenda ya exista. Si la misma pareja evento–estudiante fue eliminada, POST reutiliza ese registro y conserva su fecha original.
+**Uso práctico:** Envía agendaId y estudianteId, sin id ni fechaInscripcion. La agenda debe estar reservada, publicada y con inscripciones abiertas. El evento se deriva de ella. El cupo total procede de cupoMaximo del evento; sin cupo, la solicitud ingresa a la lista de espera. POST restaura una pareja agenda–estudiante eliminada. Inscripciones migra automáticamente el índice de MySQL al arrancar; no requiere ejecutar SQL manual.
 
 ```http
 POST http://localhost:9091/api/inscripciones
@@ -374,6 +374,7 @@ POST http://localhost:9091/api/inscripciones
 ```json
 {
   "eventoId": 10001,
+  "agendaId": 1,
   "estudianteId": 10001,
   "estado": "INSCRITO"
 }
@@ -381,9 +382,9 @@ POST http://localhost:9091/api/inscripciones
 
 #### 2. Listar inscripciones
 
-**Función:** Devuelve 200 y un arreglo. La implementación actual usa findAll(), por lo que puede devolver también filas con eliminado=true.
+**Función:** Devuelve 200 y un arreglo de inscripciones no eliminadas.
 
-**Uso práctico:** Revisa eliminado y estado. Un registro presente en este listado no garantiza que pueda registrar asistencia. No hay filtros de listado implementados en este endpoint.
+**Uso práctico:** Filtra por eventoId, estudianteId, agendaId y estado. Una persona puede tener varias inscripciones del mismo evento; sólo INSCRITO permite registrar asistencia.
 
 ```http
 GET http://localhost:9091/api/inscripciones
@@ -391,7 +392,7 @@ GET http://localhost:9091/api/inscripciones
 
 #### 3. Obtener una inscripción
 
-**Función:** Devuelve 200 por id, o 404 si no existe. Actualmente esta búsqueda no filtra eliminado=true.
+**Función:** Devuelve 200 por id, o 404 si no existe o está eliminada.
 
 **Uso práctico:** Para tu inscripción id=3 usa /api/inscripciones/3. Asistencia revisa explícitamente que no esté eliminada y que estado sea INSCRITO.
 
@@ -401,12 +402,12 @@ GET http://localhost:9091/api/inscripciones/1
 
 #### 4. Buscar inscripción por evento y estudiante
 
-**Función:** Requiere ambos parámetros positivos. Devuelve 200 con la inscripción no eliminada o 404 si no la encuentra. Puede devolver una inscripción CANCELADO o EN_LISTA_ESPERA.
+**Función:** Requiere eventoId y estudianteId positivos. Se puede indicar agendaId para elegir una agenda concreta. Devuelve 409 si hay varias coincidencias y no se indicó agendaId; 404 si no hay coincidencias. Puede devolver CANCELADO o EN_LISTA_ESPERA.
 
-**Uso práctico:** QR usa esta consulta y después comprueba estado=INSCRITO. Es útil si conoces eventoId y estudianteId, pero no inscripcionId.
+**Uso práctico:** QR indica agendaId y comprueba estado=INSCRITO. Para consultar todas las inscripciones del evento y alumno usa GET /api/inscripciones?eventoId=10001&estudianteId=10001.
 
 ```http
-GET http://localhost:9091/api/inscripciones/buscar?eventoId=10001&estudianteId=10001
+GET http://localhost:9091/api/inscripciones/buscar?eventoId=10001&estudianteId=10001&agendaId=1
 ```
 
 #### 5. Cambiar estado de inscripción
@@ -424,6 +425,7 @@ PUT http://localhost:9091/api/inscripciones/1
 ```json
 {
   "eventoId": 10001,
+  "agendaId": 1,
   "estudianteId": 10001,
   "estado": "INSCRITO"
 }
@@ -433,7 +435,7 @@ PUT http://localhost:9091/api/inscripciones/1
 
 **Función:** Devuelve 204 sin cuerpo. Marca eliminado=true y fechaEliminacion; deja de contar como inscripción válida para asistencia y cupo.
 
-**Uso práctico:** No elimina la fila ni las asistencias históricas. El listado actual puede seguir mostrando esa fila; /buscar la excluye.
+**Uso práctico:** Conserva la fila y las asistencias históricas. El listado y /buscar excluyen la inscripción eliminada.
 
 ```http
 DELETE http://localhost:9091/api/inscripciones/1
@@ -886,7 +888,7 @@ Espera 201. Supongamos que devuelve **id=3**. No envíes ese id en el POST; se o
 También puedes recuperar su inscripción mediante:
 
 ```http
-GET http://localhost:9091/api/inscripciones/buscar?eventoId=10001&estudianteId=10001
+GET http://localhost:9091/api/inscripciones/buscar?eventoId=10001&estudianteId=10001&agendaId=1
 ```
 
 ### Paso 4. Obtener el QR del día
