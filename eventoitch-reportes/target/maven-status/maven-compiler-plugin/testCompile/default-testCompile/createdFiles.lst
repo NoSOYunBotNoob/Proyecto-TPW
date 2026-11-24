@@ -1,8 +1,0 @@
-eventoitch\reportes\dto\request\ReporteFiltroDtoTests.class
-eventoitch\reportes\service\impl\ReporteServiceImplTests.class
-eventoitch\reportes\controller\ReporteControllerTests.class
-red\ConfiguracionRedTest.class
-eventoitch\reportes\EventoitchReportesApplicationTests.class
-eventoitch\reportes\client\ClientesFeignContratoTests.class
-eventoitch\reportes\service\impl\ReportePdfServiceImplTests.class
-eventoitch\reportes\seguridad\TokenServicioTests.class
