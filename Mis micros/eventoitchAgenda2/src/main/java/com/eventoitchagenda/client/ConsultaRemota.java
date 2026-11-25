@@ -23,9 +23,9 @@ public class ConsultaRemota {
         } catch (DataAccessException ex) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Base de datos de " + servicio + " no disponible");
         } catch (FeignException ex) {
-            if ("Inscripciones".equals(servicio) && (ex.status()==400 || ex.status()==403 || ex.status()==409)) {
+            if ("Inscripciones".equals(servicio) && (ex.status()==400 || ex.status()==403 || ex.status()==409 || ex.status()==422)) {
                 throw new ApiException(HttpStatus.valueOf(ex.status()),
-                    "La coordinacion rechazo el cambio; revise cruces de los alumnos y COORDINACION_TOKEN");
+                    motivoCoordinacion(ex));
             }
             if (ex.status() == 404) {
                 throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
@@ -41,5 +41,23 @@ public class ConsultaRemota {
     public ApiException contrato(String servicio) {
         return new ApiException(HttpStatus.BAD_GATEWAY,
             "Respuesta incompleta o incompatible de " + servicio);
+    }
+
+    private String motivoCoordinacion(FeignException ex) {
+        String texto = ex.contentUTF8();
+        try {
+            var json = tools.jackson.databind.json.JsonMapper.builder().build();
+            for (int nivel = 0; nivel < 3; nivel++) {
+                var cuerpo = json.readValue(texto, java.util.Map.class);
+                if (!(cuerpo.get("mensaje") instanceof String mensaje) || mensaje.isBlank()) break;
+                texto = mensaje;
+                String prefijo = "Agenda rechazo la operacion: ";
+                if (!texto.startsWith(prefijo)) return texto;
+                texto = texto.substring(prefijo.length());
+            }
+        } catch (RuntimeException ignorada) {
+            // No exponer cuerpos arbitrarios ni sustituir el error HTTP del servicio.
+        }
+        return "La coordinacion rechazo el cambio (HTTP " + ex.status() + ")";
     }
 }

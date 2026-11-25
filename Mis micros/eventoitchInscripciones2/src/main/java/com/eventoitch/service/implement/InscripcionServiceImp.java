@@ -90,6 +90,7 @@ public class InscripcionServiceImp implements InscripcionService {
         promover(cupo, agenda.espacioId());
         var entidad = anterior == null ? InscripcionMapper.toEntity(dto) : anterior;
         entidad.setAgendaId(agenda.id());
+        entidad.setEsperaManual(false);
         entidad.setEliminado(false); entidad.setFechaEliminacion(null);
         entidad.setEstado(dto.getEstado() == EstadoInscripcion.CANCELADO
             ? EstadoInscripcion.CANCELADO : EstadoInscripcion.EN_LISTA_ESPERA);
@@ -117,6 +118,7 @@ public class InscripcionServiceImp implements InscripcionService {
         var agendaAnterior=entidad.getAgendaId();
         EstadoInscripcion destino = dto.getEstado() == null ? entidad.getEstado() : dto.getEstado();
         Long espacioValidado = null;
+        if (dto.getEstado() != null) entidad.setEsperaManual(destino == EstadoInscripcion.EN_LISTA_ESPERA);
         if (destino == EstadoInscripcion.CANCELADO) {
             entidad.setEstado(destino); entidad.setFechaEntradaEspera(null);
         } else {
@@ -133,7 +135,7 @@ public class InscripcionServiceImp implements InscripcionService {
             cupo.setCapacidad(validar(dto, agenda));
             espacioValidado = agenda.espacioId();
             // Un PUT de INSCRITO sobre alguien en espera no permite saltarse la cola.
-            if (entidad.getEstado() != EstadoInscripcion.INSCRITO) {
+            if (destino == EstadoInscripcion.EN_LISTA_ESPERA || entidad.getEstado() != EstadoInscripcion.INSCRITO) {
                 if (entidad.getEstado() != EstadoInscripcion.EN_LISTA_ESPERA)
                     entidad.setFechaEntradaEspera(LocalDateTime.now());
                 entidad.setEstado(EstadoInscripcion.EN_LISTA_ESPERA);
@@ -185,12 +187,30 @@ public class InscripcionServiceImp implements InscripcionService {
     }
 
     private void promover(CupoEvento cupo, Long espacioId) {
-        long ocupados = repository.countByEventoIdAndEstadoAndEliminadoFalse(cupo.getEventoId(), EstadoInscripcion.INSCRITO);
+        // Cada agenda dispone del cupo completo del evento. El cerrojo compartido
+        // sigue protegiendo las admisiones y los cruces de horario del estudiante.
+        var agendaIds = repository.filtrar(cupo.getEventoId(), null, null, null, Pageable.unpaged())
+            .stream().map(Inscripcion::getAgendaId).filter(Objects::nonNull).distinct().sorted().toList();
+        for (var agendaId : agendaIds) promoverAgenda(cupo, espacioId, agendaId);
+    }
+
+    private void promoverAgenda(CupoEvento cupo, Long espacioId, Long agendaId) {
+        var inscritos = repository.findByEventoIdAndAgendaIdAndEstadoAndEliminadoFalseOrderByFechaInscripcionAscIdAsc(
+            cupo.getEventoId(), agendaId, EstadoInscripcion.INSCRITO);
+        var ahora = LocalDateTime.now();
+        for (int n = cupo.getCapacidad(); n < inscritos.size(); n++) {
+            var i = inscritos.get(n);
+            i.setEstado(EstadoInscripcion.EN_LISTA_ESPERA);
+            i.setFechaEntradaEspera(ahora);
+            avisos.registrar(i,"Cambio a lista de espera","El cupo de la agenda se redujo. Tu inscripcion paso a lista de espera.");
+        }
+        repository.flush();
+        long ocupados = repository.countByEventoIdAndAgendaIdAndEstadoAndEliminadoFalse(cupo.getEventoId(), agendaId, EstadoInscripcion.INSCRITO);
         long libres = Math.max(0L, (long)cupo.getCapacidad() - ocupados);
         if (libres == 0) return;
-        for (var i : repository.cola(cupo.getEventoId())) {
+        for (var i : repository.filtrar(cupo.getEventoId(), null, EstadoInscripcion.EN_LISTA_ESPERA, agendaId, Pageable.unpaged())) {
             if (libres == 0) break;
-            if (i.getAgendaId() == null) continue;
+            if (i.isEsperaManual() || i.getAgendaId() == null) continue;
             var agenda = consultar("Agenda", () -> agendas.bloquear(i.getAgendaId()));
             if (!agenda.reservada() || !agenda.eventoId().equals(i.getEventoId())
                 || !espacioId.equals(agenda.espacioId())) continue;
@@ -206,7 +226,9 @@ public class InscripcionServiceImp implements InscripcionService {
     private InscripcionDto respuesta(Inscripcion entity) {
         var dto = InscripcionMapper.toDto(entity);
         if (entity.getEstado() == EstadoInscripcion.EN_LISTA_ESPERA && !Boolean.TRUE.equals(entity.getEliminado())) {
-            var cola = repository.cola(entity.getEventoId());
+            var cola = repository.filtrar(entity.getEventoId(), null, EstadoInscripcion.EN_LISTA_ESPERA,
+                entity.getAgendaId(), Pageable.unpaged()).stream()
+                .filter(i -> Objects.equals(i.getAgendaId(), entity.getAgendaId())).toList();
             for (int n = 0; n < cola.size(); n++)
                 if (Objects.equals(cola.get(n).getId(), entity.getId())) { dto.setPosicionEspera((long)n + 1); break; }
         }

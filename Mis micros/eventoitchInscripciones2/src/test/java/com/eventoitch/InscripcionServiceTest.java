@@ -77,7 +77,7 @@ class InscripcionServiceTest {
       LocalDate.of(2026,11,8),LocalTime.of(11,0),LocalTime.of(12,0))));
   assertEquals(2L,service.crear(solicitud).getEventoId());
  }
- @Test void segundaAgendaDelMismoEventoPermiteOtraInscripcionYComparteCupo(){
+ @Test void segundaAgendaDelMismoEventoTieneCupoIndependiente(){
   crear(1);
   var otra = new AgendaClient.Agenda(11L,1L,3L,true,
       LocalDateTime.of(2020,1,1,0,0),LocalDateTime.of(2099,1,1,0,0),true);
@@ -88,7 +88,7 @@ class InscripcionServiceTest {
   var repetida=dto(1,null);repetida.setAgendaId(11L);
   var segunda=service.crear(repetida);
   assertEquals(11L,segunda.getAgendaId());
-  assertEquals(EstadoInscripcion.EN_LISTA_ESPERA,segunda.getEstado());
+  assertEquals(EstadoInscripcion.INSCRITO,segunda.getEstado());
   var nueva=dto(2,null);nueva.setAgendaId(11L);
   var creada=service.crear(nueva);
   assertEquals(11L,creada.getAgendaId());
@@ -102,6 +102,30 @@ class InscripcionServiceTest {
   when(agendas.sesiones(agendaId)).thenReturn(List.of(new AgendaClient.Sesion(fecha,LocalTime.of(inicio,0),LocalTime.of(fin,0))));
  }
  InscripcionDto solicitar(long estudiante,long agendaId){var d=dto(estudiante,null);d.setAgendaId(agendaId);return d;}
+ @Test void colasYCancelacionesSonIndependientesPorAgenda(){
+  configurarAgenda(11,LocalDate.of(2026,11,9),10,11);
+  var a=crear(1);var esperaA=crear(2);
+  var b=service.crear(solicitar(1,11));var esperaB=service.crear(solicitar(3,11));
+  assertEquals(EstadoInscripcion.INSCRITO,b.getEstado());
+  assertEquals(1L,esperaA.getPosicionEspera());
+  assertEquals(1L,esperaB.getPosicionEspera());
+  service.eliminar(a.getId());
+  assertEquals(EstadoInscripcion.INSCRITO,service.obtener(esperaA.getId()).getEstado());
+  assertEquals(EstadoInscripcion.EN_LISTA_ESPERA,service.obtener(esperaB.getId()).getEstado());
+  capacidad(0);service.conciliar(1L);
+  assertEquals(0,service.listar(1L,null,EstadoInscripcion.INSCRITO).size());
+  capacidad(1);service.conciliar(1L);
+  assertEquals(2,service.listar(1L,null,EstadoInscripcion.INSCRITO).size());
+ }
+ @Test void conciliaEsperaAnteriorCreadaConCupoGlobal(){
+  crear(1);configurarAgenda(11,LocalDate.of(2026,11,9),10,11);
+  var antigua=service.crear(solicitar(1,11));
+  var fila=repository.findById(antigua.getId()).orElseThrow();
+  fila.setEstado(EstadoInscripcion.EN_LISTA_ESPERA);
+  fila.setFechaEntradaEspera(LocalDateTime.now());repository.saveAndFlush(fila);
+  service.conciliar(1L);
+  assertEquals(EstadoInscripcion.INSCRITO,service.obtener(antigua.getId()).getEstado());
+ }
  @Test void mismoAlumnoSeConfirmaEnDosAgendasDelMismoEventoSinCruce(){
   capacidad(3);
   configurarAgenda(10,LocalDate.of(2026,11,8),8,9);
@@ -269,6 +293,25 @@ class InscripcionServiceTest {
   assertEquals(EstadoInscripcion.EN_LISTA_ESPERA,service.obtener(a.getId()).getEstado());
   assertEquals(2L,service.obtener(b.getId()).getPosicionEspera());
  }
+ @Test void cambioManualAEsperaSeConservaConCupoLibre(){
+  var a=crear(1);
+  assertEquals(EstadoInscripcion.EN_LISTA_ESPERA,service.actualizar(a.getId(),dto(1,EstadoInscripcion.EN_LISTA_ESPERA)).getEstado());
+  service.conciliar(1L);
+  assertEquals(EstadoInscripcion.EN_LISTA_ESPERA,service.obtener(a.getId()).getEstado());
+  assertEquals(EstadoInscripcion.INSCRITO,service.actualizar(a.getId(),dto(1,EstadoInscripcion.INSCRITO)).getEstado());
+ }
+ @Test void reducirCupoConservaPrimeroYEncolaSegundo(){
+  capacidad(2);var a=crear(1);var b=crear(2);
+  assertTrue(repository.eventosConEspera().contains(1L));
+  capacidad(1);service.conciliar(1L);
+  assertEquals(EstadoInscripcion.INSCRITO,service.obtener(a.getId()).getEstado());
+  assertEquals(EstadoInscripcion.EN_LISTA_ESPERA,service.obtener(b.getId()).getEstado());
+  assertEquals(1L,service.obtener(b.getId()).getPosicionEspera());
+  capacidad(0);service.conciliar(1L);
+  assertEquals(0,service.listar(1L,null,EstadoInscripcion.INSCRITO).size());
+  capacidad(2);service.conciliar(1L);
+  assertEquals(2,service.listar(1L,null,EstadoInscripcion.INSCRITO).size());
+ }
  @Test void aumentarCapacidadPromueveLaCola(){
   crear(1);var b=crear(2);capacidad(2);service.conciliar(1L);
   assertEquals(EstadoInscripcion.INSCRITO,service.obtener(b.getId()).getEstado());
@@ -296,6 +339,22 @@ class InscripcionServiceTest {
  }
  @Test void noCambiaIdentidadDeInscripcion(){
   var a=crear(1);assertEquals(HttpStatus.BAD_REQUEST,assertThrows(ApiException.class,()->service.actualizar(a.getId(),dto(2,EstadoInscripcion.INSCRITO))).getStatus());
+ }
+ @Test void concurrentesRespetanElCupoDeCadaAgenda() throws Exception {
+  configurarAgenda(11,LocalDate.of(2026,11,9),10,11);
+  try(var executor=Executors.newFixedThreadPool(4)) {
+   var tasks=new ArrayList<Callable<InscripcionDto>>();
+   for(long a=10;a<=11;a++)for(long e=1;e<=3;e++) {
+    final long agendaId=a,estudiante=e;
+    tasks.add(()->service.crear(solicitar(estudiante,agendaId)));
+   }
+   for(var futuro:executor.invokeAll(tasks))assertNotNull(futuro.get(20,TimeUnit.SECONDS).getId());
+  }
+  for(long a=10;a<=11;a++) {
+   assertEquals(1,service.listar(1L,null,EstadoInscripcion.INSCRITO,a,org.springframework.data.domain.Pageable.unpaged()).size());
+   var cola=service.listar(1L,null,EstadoInscripcion.EN_LISTA_ESPERA,a,org.springframework.data.domain.Pageable.unpaged());
+   assertEquals(2,cola.size());assertEquals(1L,cola.get(0).getPosicionEspera());assertEquals(2L,cola.get(1).getPosicionEspera());
+  }
  }
  @Test void concurrentesNoSobrevendenNiPierdenInscripciones()throws Exception{
   capacidad(2);

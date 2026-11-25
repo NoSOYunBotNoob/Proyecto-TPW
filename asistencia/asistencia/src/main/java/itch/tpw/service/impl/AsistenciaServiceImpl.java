@@ -237,8 +237,8 @@ public class AsistenciaServiceImpl implements AsistenciaService {
     public ResumenAsistenciaDto getResumen(Long idEvento,Long idEstudiante) {
         var historial=asistenciaRepository.findByIdEventoAndIdEstudianteAndEstatus(idEvento,idEstudiante,1);
         var inscripciones=referencias(idEvento,idEstudiante,historial);
-        if (inscripciones.isEmpty() || inscripciones.stream().allMatch(i -> i.agendaId()==null))
-            return new ResumenAsistenciaDto(idEvento,idEstudiante,0,0,0.0,false);
+        // Un resumen sin inscripciones tambien debe incluir la huella del estado
+        // actual: no cumplir los requisitos no es un fallo del contrato HTTP.
         Map<Long,List<AgendaClient.Sesion>> porInscripcion=new HashMap<>();
         for (var inscripcion : inscripciones) {
             if (inscripcion.agendaId()==null) continue;

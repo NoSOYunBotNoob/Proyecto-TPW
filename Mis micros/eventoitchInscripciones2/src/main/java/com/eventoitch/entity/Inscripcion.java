@@ -78,6 +78,10 @@ public class Inscripcion {
     @Builder.Default
     private Boolean eliminado = false;
 
+    @Column(name = "espera_manual", nullable = false)
+    @Builder.Default
+    private boolean esperaManual = false;
+
     @Column(name = "fecha_eliminacion")
     private LocalDateTime fechaEliminacion;
 

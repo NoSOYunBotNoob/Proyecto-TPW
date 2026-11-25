@@ -79,6 +79,7 @@ public class MigracionUnicidadInscripciones extends DataSourceScriptDatabaseInit
                 .add(filas.getString(2).toLowerCase(Locale.ROOT));
         }
         var cambios = new ArrayList<String>();
+        if (!columnas.contains("espera_manual")) cambios.add("ADD COLUMN espera_manual BOOLEAN NOT NULL DEFAULT FALSE");
         if (!columnas.contains("agenda_id")) cambios.add("ADD COLUMN agenda_id BIGINT NULL");
         if (indices.values().stream().noneMatch(c -> mismaPareja(c, POR_AGENDA)))
             cambios.add("ADD CONSTRAINT uk_inscripcion_agenda_estudiante UNIQUE (agenda_id,estudiante_id)");

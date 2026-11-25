@@ -7,6 +7,10 @@ import org.springframework.web.bind.annotation.*;
 @FeignClient(name="${microservicios.agenda.nombre:eventoitchAgenda2}", contextId="agendaCoordinada",
     url="${microservicios.agenda.url:}")
 public interface AgendaCoordinadaApi {
+    @PostMapping("/interno/agenda/{id}/prever-ampliacion")
+    java.util.List<CambioSesion> preverAmpliacion(@RequestHeader("X-Coordinacion") String token,
+        @PathVariable("id") Long id, @RequestBody Map<String,Object> dto);
+
     @PutMapping("/interno/agenda/{id}")
     Map<String,Object> actualizar(@RequestHeader("X-Coordinacion") String token,
         @PathVariable("id") Long id, @RequestBody Map<String,Object> dto);

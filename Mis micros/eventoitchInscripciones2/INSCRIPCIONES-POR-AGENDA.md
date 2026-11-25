@@ -15,7 +15,11 @@ son compatibles; dos agendas de 08:00–09:00 chocan. También se admiten
 La edición, reactivación y promoción desde la lista de espera vuelven a
 comprobar cruces. Las solicitudes en espera no reservan horario; sólo se
 confirman cuando hay cupo y su horario sigue siendo compatible. El cupo y
-la cola conservan su alcance total por evento.
+la cola se calculan por agenda. Cada agenda dispone de `cupoMaximo` del evento,
+con posiciones de espera independientes. La conciliación automática puede
+confirmar solicitudes que esperaban por el cupo global. Reiniciar Inscripciones
+para aplicar este ajuste; no requiere migración SQL adicional. Los registros
+históricos sin agenda requieren asignación explícita y no ocupan plazas de otras agendas.
 
 ## Aplicar el cambio
 

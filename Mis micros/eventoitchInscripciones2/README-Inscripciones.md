@@ -37,7 +37,7 @@ Para probar el flujo, usa las colecciones Postman de las copias.
    `inscripcionInicio` e `inscripcionFin` en hora de Ciudad de México.
    Usa el `id` devuelto como `agendaId` en las siguientes solicitudes.
 2. Envía `agendaId` y `estudianteId` a `POST /api/inscripciones`. El cupo
-   total por evento sale de cupoMaximo del evento. Las inscripciones
+   por agenda sale de cupoMaximo del evento. Las inscripciones
    históricas sin agenda requieren asignación explícita; puedes asignarla
    con `PUT /api/inscripciones/{id}` mientras la agenda esté abierta,
    siempre que el horario sea compatible.
@@ -106,7 +106,7 @@ Formato JSON: timestamp, status, mensaje, ruta, errores.
 - 500: error inesperado, con detalle en el log del servidor.
 
 ## Cupos y limites de integracion
-Cupos = cupoMaximo del evento menos inscripciones INSCRITO no eliminadas para ese evento. Canceladas y lista de espera no cuentan.
+Cupos por agenda = cupoMaximo del evento menos inscripciones INSCRITO no eliminadas para esa agenda. Cada agenda tiene su propia cola y posiciones de espera. Canceladas y lista de espera no cuentan.
 Crear y actualizar usan transacciones SERIALIZABLE: en MySQL/InnoDB, las lecturas de inscripciones y el conteo se protegen frente a escrituras concurrentes; un conflicto puede devolver 409 y debe reintentarse tras consultar el estado.
 Esto no reserva atomicamente capacidad en el servicio Espacios ni coordina cambios remotos de capacidad o eventos simultaneos en un mismo recinto. El equipo debe definir reserva por evento/horario y, si corresponde, un endpoint remoto de reserva atomica. La imagen no proporciona ese contrato.
 No hay autenticacion/autorizacion implementada; estas rutas requieren definir seguridad antes de exponerlas fuera del entorno de desarrollo.
@@ -115,3 +115,7 @@ No hay autenticacion/autorizacion implementada; estas rutas requieren definir se
 .\mvnw.cmd test
 Las pruebas usan H2 para comprobar el contexto JPA/Feign y mocks para validar las reglas del servicio. No requieren MySQL ni Eureka; no sustituyen las pruebas de integracion con los microservicios reales ni una prueba concurrente con MySQL.
 Dependencias: Spring Cloud 2025.1.3, la misma version que el proyecto Eureka existente. Configuracion Feign basada en https://docs.spring.io/spring-cloud-openfeign/reference/5.1/spring-cloud-openfeign.html
+
+### Ajustes de cupo y espera manual
+El conciliador revisa eventos con inscritos o lista de espera cada 10 segundos (configurable con `app.espera.intervalo-ms`). Si baja el cupoMaximo, conserva los inscritos mas antiguos por fecha de inscripcion e ID y pasa el excedente a EN_LISTA_ESPERA. Si aumenta, promueve la cola hasta completar el cupo, respetando las validaciones de agenda y horario.
+Un PUT explicito a EN_LISTA_ESPERA conserva esa decision administrativa: no se promueve automaticamente. Para volver a la promocion por cupo debe solicitarse INSCRITO. El inicializador agrega la columna espera_manual con valor false antes de validar el esquema existente.

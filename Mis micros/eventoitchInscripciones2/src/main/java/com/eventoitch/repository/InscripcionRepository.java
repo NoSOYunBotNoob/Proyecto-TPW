@@ -26,7 +26,7 @@ public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> 
 
     @Query("""
         SELECT DISTINCT i.eventoId FROM Inscripcion i WHERE i.eliminado=false
-        AND i.estado=com.eventoitch.entity.EstadoInscripcion.EN_LISTA_ESPERA
+        AND i.estado IN (com.eventoitch.entity.EstadoInscripcion.EN_LISTA_ESPERA, com.eventoitch.entity.EstadoInscripcion.INSCRITO)
         """)
     List<Long> eventosConEspera();
 
@@ -39,6 +39,13 @@ public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> 
 
     @Query("SELECT i.eventoId FROM Inscripcion i WHERE i.id=:id AND i.eliminado=false")
     Optional<Long> eventoDe(@Param("id") Long id);
+
+    List<Inscripcion> findByEventoIdAndEstadoAndEliminadoFalseOrderByFechaInscripcionAscIdAsc(Long eventoId, EstadoInscripcion estado);
+
+    List<Inscripcion> findByEventoIdAndAgendaIdAndEstadoAndEliminadoFalseOrderByFechaInscripcionAscIdAsc(
+        Long eventoId, Long agendaId, EstadoInscripcion estado);
+
+    long countByEventoIdAndAgendaIdAndEstadoAndEliminadoFalse(Long eventoId, Long agendaId, EstadoInscripcion estado);
 
     long countByEventoIdAndEstadoAndEliminadoFalse(Long eventoId, EstadoInscripcion estado);
 

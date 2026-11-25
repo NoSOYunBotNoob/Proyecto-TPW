@@ -135,7 +135,7 @@ public class ConstanciaServiceImpl implements ConstanciaService {
     @Override
     public List<ConstanciaDto> getConstanciasByEstudiante(Long idEstudiante) {
         return constanciaRepository.findByIdEstudianteAndEstatus(idEstudiante, 1)
-                .stream().filter(this::vigente).filter(this::vigente).map(ConstanciaMapper::mapToConstanciaDto).collect(Collectors.toList());
+                .stream().filter(this::vigente).map(ConstanciaMapper::mapToConstanciaDto).collect(Collectors.toList());
     }
 
     /** El PDF se genera dinamicamente con los datos guardados. */
@@ -170,11 +170,15 @@ public class ConstanciaServiceImpl implements ConstanciaService {
         } catch (FeignException ex) {
             throw FeignErrores.traducir(ex,"asistencia");
         }
-        if (resumen==null || resumen.getHuella()==null || resumen.getHuella().length()!=64)
+        if (resumen==null || resumen.getCumple()==null)
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,"Resumen de asistencia incompatible");
         if (!Boolean.TRUE.equals(resumen.getCumple()))
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "La programacion tiene sesiones pendientes, asistencias faltantes o registros por revisar");
+        // Compatibilidad con Asistencia anterior: los resumenes sin inscripcion
+        // no tenian huella. Nunca se emite un documento sin una huella valida.
+        if (resumen.getHuella()==null || !resumen.getHuella().matches("[0-9a-fA-F]{64}"))
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,"Resumen de asistencia incompatible");
         return resumen;
     }
 

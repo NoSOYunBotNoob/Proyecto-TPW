@@ -85,3 +85,46 @@ Asistencia: 8088. Constancias: 8090. Eureka: 9099.
 Las URLs configurables de los clientes permiten despliegues en otras máquinas.
 Para usar descubrimiento, las URLs deben estar vacías y todos los servicios deben
 consultar el mismo registro Eureka con los nombres registrados correspondientes.
+
+## Ampliar una agenda con inscripciones (2026-11-25)
+
+PUT /api/agenda/{id} permite ampliar fechaFin conservando fechaInicio y la agenda
+RESERVADO. Los nuevos días deben ser futuros. El horario del body se aplica a las
+sesiones nuevas; las existentes conservan ID, revisión, fecha, horario, estado y
+asistencias. No se reactiva una sesión POSPUESTO al ampliar el rango.
+
+No enviar espacioId al crear o actualizar: se obtiene de Eventos. El dato continúa
+en las respuestas para consultar la ocupación. Un cambio de espacio en Eventos
+que no coincida con la agenda requiere revisar su programación antes de ampliarla.
+
+Inscripciones obtiene el plan de ampliación bajo su cerrojo compartido y valida
+los horarios de todos los alumnos confirmados. Agenda comprueba solapamientos
+con sesiones RESERVADO o BLOQUEADO en el espacio del evento. Si cualquier nuevo
+día está ocupado, se revierte toda la ampliación, incluidos avisos y solicitudes QR.
+Los alumnos en espera siguen sujetos a validación de horario al ser promovidos.
+
+Ejemplo de body para PUT /api/agenda/26 (sin espacioId):
+
+```json
+{
+  "eventoId": 11,
+  "fechaInicio": "2026-11-25",
+  "fechaFin": "2026-11-26",
+  "horaInicio": "14:00:00",
+  "horaFin": "15:00:00",
+  "estadoDisponibilidad": "RESERVADO",
+  "publicada": true,
+  "inscripcionInicio": "2026-11-25T00:00:00",
+  "inscripcionFin": "2026-11-26T23:59:59"
+}
+```
+
+Asistencia incluye las nuevas sesiones en su resumen y recalcula porcentaje y huella.
+Una asistencia de dos sesiones requeridas equivale al 50 %. Constancias exige 100 %,
+fin de todas las sesiones y cero registros por revisar. Una constancia anterior cuya
+huella cambie necesita nueva emisión, incluso si el alumno vuelve a completar el 100 %.
+No se requieren migraciones adicionales en Asistencia ni Constancias para esta ampliación.
+
+Reiniciar Agenda e Inscripciones con ambas versiones actualizadas. No hay migración
+SQL adicional por este cambio. La ruta interna prever-ampliacion requiere identidad
+de Inscripciones y X-Coordinacion, igual que las escrituras coordinadas.

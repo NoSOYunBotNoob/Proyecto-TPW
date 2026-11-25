@@ -9,6 +9,7 @@ import lombok.Data;
 public class AgendaDto {
  @Null private Long id;
  @NotNull @Positive private Long eventoId;
+ /** Dato de salida y compatibilidad: en escritura se ignora y se obtiene desde Eventos. */
  private Long espacioId;
  private LocalDate fechaInicio;
  private LocalDate fechaFin;
