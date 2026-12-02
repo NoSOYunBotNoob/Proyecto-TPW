@@ -38,6 +38,6 @@ class CoordinacionAgendaTest {
         var orden=inOrder(cupos,cambios);
         orden.verify(cupos).asegurar(0L);
         orden.verify(cupos).bloquear(0L);
-        orden.verify(cambios).reprogramar(null,4L,dia.toString(),dto);
+        orden.verify(cambios).reprogramar(4L,dia.toString(),dto);
     }
 }

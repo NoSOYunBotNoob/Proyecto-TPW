@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import itch.tpw.dto.*;
 
 // Sin url: Feign le pregunta a Eureka donde esta "inscripciones" (spring.application.name)
-@FeignClient(name = "eventoitchInscripciones2", url = "${INSCRIPCIONES_URL:}")
+@FeignClient(name = "eventoitchInscripciones2", url = "${INSCRIPCIONES_URL:http://localhost:9091}")
 public interface InscripcionClient {
     @GetMapping("/api/inscripcion/{id}")
     InscripcionClienteDto obtenerInscripcion(@PathVariable("id") Long id);

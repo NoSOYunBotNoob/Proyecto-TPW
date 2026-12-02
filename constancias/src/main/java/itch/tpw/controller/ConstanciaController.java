@@ -28,7 +28,7 @@ public class ConstanciaController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ConstanciaDto> getConstanciaById(@PathVariable("id") Long id) {
-        var dto=constanciaService.getConstanciaById(id); itch.tpw.seguridad.Acceso.propio(dto.getIdEstudiante()); return ResponseEntity.ok(dto);
+        var dto=constanciaService.getConstanciaById(id); itch.tpw.security.SecurityConfig.propio(dto.getIdEstudiante()); return ResponseEntity.ok(dto);
     }
 
     @GetMapping
@@ -49,11 +49,11 @@ public class ConstanciaController {
 
     @GetMapping("/estudiante/{idEstudiante}")
     public ResponseEntity<List<ConstanciaDto>> getConstanciasByEstudiante(@PathVariable("idEstudiante") Long idEstudiante) {
-        itch.tpw.seguridad.Acceso.propio(idEstudiante); return ResponseEntity.ok(constanciaService.getConstanciasByEstudiante(idEstudiante));
+        itch.tpw.security.SecurityConfig.propio(idEstudiante); return ResponseEntity.ok(constanciaService.getConstanciasByEstudiante(idEstudiante));
     }
 
     @GetMapping(value = "/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
-    public ResponseEntity<byte[]> getPdf(@PathVariable("id") Long id) { itch.tpw.seguridad.Acceso.propio(constanciaService.getConstanciaById(id).getIdEstudiante());
+    public ResponseEntity<byte[]> getPdf(@PathVariable("id") Long id) { itch.tpw.security.SecurityConfig.propio(constanciaService.getConstanciaById(id).getIdEstudiante());
         return ResponseEntity.ok()
                 .header("Content-Disposition", "inline; filename=constancia-" + id + ".pdf")
                 .body(constanciaService.generarPdf(id));

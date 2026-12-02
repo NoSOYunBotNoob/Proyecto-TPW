@@ -402,7 +402,7 @@ class InscripcionServiceTest {
   var liberar=new CountDownLatch(1);
   var intentoAdmision=new CountDownLatch(1);
   var dto=new AgendaCoordinadaApi.CambioSesion(LocalDate.now().plusDays(10),LocalTime.of(10,0),LocalTime.of(11,0),"RESERVADO");
-  when(cambios.reprogramar(anyString(),eq(10L),anyString(),eq(dto))).thenAnswer(i -> {
+  when(cambios.reprogramar(eq(10L),anyString(),eq(dto))).thenAnswer(i -> {
    dentro.countDown();
    if(!liberar.await(10,TimeUnit.SECONDS))throw new IllegalStateException("No se libero el cambio");
    return Map.of();

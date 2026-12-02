@@ -17,7 +17,7 @@ public class InscripcionAsistenciaController {
 
     @GetMapping("/api/inscripcion/{id}")
     public InscripcionAsistencia obtener(@PathVariable("id") Long id) {
-        var inscripcion = service.obtener(id); com.eventoitch.seguridad.Acceso.propio(inscripcion.getEstudianteId());
+        var inscripcion = service.obtener(id); com.eventoitch.security.SecurityConfig.propio(inscripcion.getEstudianteId());
         if (Boolean.TRUE.equals(inscripcion.getEliminado())) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Inscripcion inexistente");
         }
@@ -30,7 +30,7 @@ public class InscripcionAsistenciaController {
         if (id==null || id<=0) throw new ApiException(HttpStatus.BAD_REQUEST,"Id invalido");
         var inscripcion=repository.historica(id)
             .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,"Inscripcion inexistente"));
-        com.eventoitch.seguridad.Acceso.propio(inscripcion.getEstudianteId()); return new InscripcionHistorica(inscripcion.getId(),inscripcion.getEventoId(),
+        com.eventoitch.security.SecurityConfig.propio(inscripcion.getEstudianteId()); return new InscripcionHistorica(inscripcion.getId(),inscripcion.getEventoId(),
             inscripcion.getEstudianteId(),inscripcion.getAgendaId());
     }
 

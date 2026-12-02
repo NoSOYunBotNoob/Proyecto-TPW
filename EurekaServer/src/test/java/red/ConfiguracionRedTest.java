@@ -22,7 +22,7 @@ class ConfiguracionRedTest {
         var e = entorno(Map.of("INSTANCE_HOST","192.0.2.31","EUREKA_HOST","192.0.2.10","EUREKA_PORT","9199"));
         assertEquals("192.0.2.31", e.getProperty("eureka.instance.hostname"));
         assertEquals("http://192.0.2.10:9199/eureka/", e.getProperty("eureka.client.service-url.defaultZone"));
-        assertEquals("0.0.0.0", e.getProperty("server.address"));
+        assertEquals("localhost", e.getProperty("server.address"));
         assertEquals("optional:file:./.env[.properties]", e.getProperty("spring.config.import"));
     }
     @Test void unaUrlCompletaDeEurekaTienePrioridad() throws Exception {

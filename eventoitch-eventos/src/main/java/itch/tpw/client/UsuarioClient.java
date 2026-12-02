@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import itch.tpw.dto.client.UsuarioClientDto;
 
-@FeignClient(name = "eventoitch-usuarios", url = "${USUARIOS_URL:}")
+@FeignClient(name = "eventoitch-usuarios", url = "${USUARIOS_URL:http://localhost:7071}")
 public interface UsuarioClient {
 
     @GetMapping("/api/usuarios/internal/{id}")

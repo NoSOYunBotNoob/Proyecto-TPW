@@ -22,25 +22,20 @@ class ConfiguracionRedTest {
         var e = entorno(Map.of("INSTANCE_HOST","192.0.2.31","EUREKA_HOST","192.0.2.10","EUREKA_PORT","9199"));
         assertEquals("192.0.2.31", e.getProperty("eureka.instance.hostname"));
         assertEquals("http://192.0.2.10:9199/eureka/", e.getProperty("eureka.client.service-url.defaultZone"));
-        assertEquals("0.0.0.0", e.getProperty("server.address"));
+        assertEquals("localhost", e.getProperty("server.address"));
         assertEquals("optional:file:./.env[.properties]", e.getProperty("spring.config.import"));
     }
     @Test void unaUrlCompletaDeEurekaTienePrioridad() throws Exception {
         var e = entorno(Map.of("EUREKA_HOST","192.0.2.10","EUREKA_URL","http://registro:9299/eureka/"));
         assertEquals("http://registro:9299/eureka/", e.getProperty("eureka.client.service-url.defaultZone"));
     }
-    @Test void autenticacionResuelvePorEurekaOConUnaSolaUrlDirecta() throws Exception {
-        var e = entorno(Map.of());
-        if (e.getProperty("auth.service-token-url") == null) return;
-        assertEquals("http://eventoitch-autenticacion/api/autenticaciones/servicios/token", e.getProperty("auth.service-token-url"));
-        e = entorno(Map.of("AUTH_BASE_URL","http://192.0.2.20:7072"));
-        assertEquals("http://192.0.2.20:7072/api/autenticaciones/servicios/token", e.getProperty("auth.service-token-url"));
-        assertEquals("http://192.0.2.20:7072/.well-known/jwks.json", e.getProperty("jwt.jwk-set-uri"));
+    @Test void clavesYServiciosNoDependenDeUrlsDeAutenticacion() throws Exception {
+        var e = entorno(Map.of("AUTH_BASE_URL", "http://127.0.0.1:1", "AUTH_TOKEN_URL", "http://127.0.0.1:1/token"));
+        assertNull(e.getProperty("auth.service-token-url"));
+        assertNull(e.getProperty("jwt.jwk-set-uri"));
     }
-    @Test void lasUrlsAnterioresSiguenFuncionando() throws Exception {
-        var e = entorno(Map.of("AUTH_BASE_URL","http://192.0.2.20:7072", "AUTH_TOKEN_URL","http://otro:7072/token", "JWT_JWK_SET_URI","http://otro:7072/jwks"));
-        if (e.getProperty("auth.service-token-url") == null) return;
-        assertEquals("http://otro:7072/token", e.getProperty("auth.service-token-url"));
-        assertEquals("http://otro:7072/jwks", e.getProperty("jwt.jwk-set-uri"));
+    @Test void laClavePublicaPuedeSustituirsePorUnArchivoLocal() throws Exception {
+        var e = entorno(Map.of("JWT_PUBLIC_KEY_LOCATION", "file:/claves/public.pem"));
+        assertEquals("file:/claves/public.pem", e.getProperty("jwt.public-key-location"));
     }
 }

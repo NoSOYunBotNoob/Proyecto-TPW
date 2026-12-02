@@ -21,8 +21,6 @@ public class JwtService {
 	private final JwtEncoder jwtEncoder;
 	@Value("${jwt.expiration}")
 	private Long expiration;
-	@Value("${jwt.service-expiration}")
-	private Long serviceExpiration;
 	@Value("${jwt.issuer}")
 	private String issuer;
 	@Value("${jwt.audience}")
@@ -56,31 +54,4 @@ public class JwtService {
 	public Instant calcularExpiracion() {
 		return Instant.now().plus(expiration, ChronoUnit.SECONDS);
 	}
-
-	public String generarTokenServicio() {
-		Instant ahora = Instant.now();
-		JwtClaimsSet claims = JwtClaimsSet.builder()
-				.issuer(issuer)
-				.issuedAt(ahora)
-				.expiresAt(ahora.plus(serviceExpiration, ChronoUnit.SECONDS))
-				.subject("eventoitch-autenticacion")
-				.audience(List.of(audience))
-				.id(UUID.randomUUID().toString())
-				.claim("tipo", "service")
-				.claim("roles", List.of("SERVICE_AUTH"))
-				.build();
-		JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256)
-				.keyId(keyId)
-				.build();
-		return jwtEncoder.encode(JwtEncoderParameters.from(header, claims))
-				.getTokenValue();
-	}
-	
- public String generarTokenServicio(String id,String autoridad,long segundos) {
-  Instant ahora=Instant.now();
-  var claims=JwtClaimsSet.builder().issuer(issuer).issuedAt(ahora).expiresAt(ahora.plusSeconds(segundos))
-   .subject(id).audience(List.of(audience)).id(UUID.randomUUID().toString()).claim("tipo","service")
-   .claim("roles",List.of(autoridad)).build();
-  return jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).keyId(keyId).build(),claims)).getTokenValue();
- }}
-
+}

@@ -53,7 +53,7 @@ public class NotificacionController {
 
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<List<Notificacion>> obtenerPorUsuario(
-            @PathVariable Long usuarioId) { com.eventoitch.notificaciones.seguridad.Acceso.propioEstricto(usuarioId);
+            @PathVariable Long usuarioId) { com.eventoitch.notificaciones.security.SecurityConfig.propioEstricto(usuarioId);
 
         return ResponseEntity.ok(
                 notificacionService.obtenerPorUsuario(usuarioId));
@@ -66,7 +66,7 @@ public class NotificacionController {
 
     @GetMapping("/usuario/{usuarioId}/no-leidas")
     public ResponseEntity<List<Notificacion>> obtenerNoLeidasPorUsuario(
-            @PathVariable Long usuarioId) { com.eventoitch.notificaciones.seguridad.Acceso.propioEstricto(usuarioId);
+            @PathVariable Long usuarioId) { com.eventoitch.notificaciones.security.SecurityConfig.propioEstricto(usuarioId);
 
         return ResponseEntity.ok(
                 notificacionService.obtenerNoLeidasPorUsuario(usuarioId));
@@ -118,7 +118,7 @@ public class NotificacionController {
         }
     }
 
-    private Long autorizar(Long id) { com.eventoitch.notificaciones.seguridad.Acceso.propioEstricto(notificacionService.buscarPorId(id).getUsuarioId()); return id; }
+    private Long autorizar(Long id) { com.eventoitch.notificaciones.security.SecurityConfig.propioEstricto(notificacionService.buscarPorId(id).getUsuarioId()); return id; }
     @DeleteMapping("/{id}")
     public ResponseEntity<?> eliminar(@PathVariable Long id) {
 

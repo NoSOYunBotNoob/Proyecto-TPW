@@ -9,7 +9,6 @@ import com.eventoitch.repository.InscripcionRepository;
 import feign.FeignException;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Isolation;
@@ -25,9 +24,6 @@ public class CoordinacionAgendaController {
     private final InscripcionRepository inscripciones;
     private final AgendaClient agenda;
     private final AgendaCoordinadaApi cambios;
-
-    @Value("${coordinacion.token:eventoitch-local-coordinacion}")
-    private String token;
 
     private void bloquear() {
         cupos.asegurar(0L);
@@ -49,23 +45,23 @@ public class CoordinacionAgendaController {
     @PutMapping("/agendas/{id}")
     public Map<String,Object> actualizar(@PathVariable("id") Long id, @RequestBody Map<String,Object> dto) {
         bloquear();
-        var nuevas = ejecutar(() -> cambios.preverAmpliacion(token, id, dto));
+        var nuevas = ejecutar(() -> cambios.preverAmpliacion(id, dto));
         if (nuevas == null)
             throw new ApiException(HttpStatus.BAD_GATEWAY, "Agenda no devolvio el plan de ampliacion");
         for (var nueva : nuevas) validarCruces(id, nueva);
-        return ejecutar(() -> cambios.actualizar(token,id,dto));
+        return ejecutar(() -> cambios.actualizar(id,dto));
     }
 
     @DeleteMapping("/agendas/{id}")
     public void eliminar(@PathVariable("id") Long id) {
         bloquear();
-        ejecutar(() -> { cambios.eliminar(token,id); return true; });
+        ejecutar(() -> { cambios.eliminar(id); return true; });
     }
 
     @PutMapping("/eventos/{id}/cancelar")
     public void cancelarEvento(@PathVariable("id") Long id) {
         bloquear();
-        ejecutar(() -> { cambios.cancelarEvento(token,id); return true; });
+        ejecutar(() -> { cambios.cancelarEvento(id); return true; });
     }
 
     @PutMapping("/agendas/{id}/sesiones/{original}")
@@ -78,7 +74,7 @@ public class CoordinacionAgendaController {
         }
         String estado=dto.estadoDisponibilidad()==null ? "RESERVADO" : dto.estadoDisponibilidad();
         if ("RESERVADO".equals(estado)) validarCruces(id,dto);
-        return ejecutar(() -> cambios.reprogramar(token,id,original,dto));
+        return ejecutar(() -> cambios.reprogramar(id,original,dto));
     }
 
     private void validarCruces(Long agendaId, AgendaCoordinadaApi.CambioSesion dto) {
@@ -103,6 +99,6 @@ public class CoordinacionAgendaController {
     @DeleteMapping("/agendas/{id}/sesiones/{original}")
     public void cancelarSesion(@PathVariable("id") Long id, @PathVariable("original") String original) {
         bloquear();
-        ejecutar(() -> { cambios.cancelarSesion(token,id,original); return true; });
+        ejecutar(() -> { cambios.cancelarSesion(id,original); return true; });
     }
 }

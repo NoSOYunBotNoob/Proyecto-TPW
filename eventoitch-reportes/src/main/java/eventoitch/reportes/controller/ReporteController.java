@@ -75,6 +75,7 @@ public class ReporteController {
 	public ReporteParticipacionEstudianteDto participacion(
 			@PathVariable @Positive(message = "estudianteId debe ser positivo") Long estudianteId,
 			@Valid @ModelAttribute ReporteFiltroDto filtro) {
+		eventoitch.reportes.security.SecurityConfig.propio(estudianteId);
 		return reporteService.generarParticipacionEstudiante(estudianteId, filtro);
 	}
 
@@ -83,6 +84,7 @@ public class ReporteController {
 	public ResponseEntity<byte[]> participacionPdf(
 			@PathVariable @Positive(message = "estudianteId debe ser positivo") Long estudianteId,
 			@Valid @ModelAttribute ReporteFiltroDto filtro) {
+		eventoitch.reportes.security.SecurityConfig.propio(estudianteId);
 		return pdf("reporte-participacion-estudiante-" + estudianteId + ".pdf",
 				reportePdfService.generarPdfParticipacion(
 					reporteService.generarParticipacionEstudiante(estudianteId, filtro)));

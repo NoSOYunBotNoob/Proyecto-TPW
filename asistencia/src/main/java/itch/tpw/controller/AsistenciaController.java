@@ -82,7 +82,7 @@ public class AsistenciaController {
     @GetMapping("/evento/{idEvento}/estudiante/{idEstudiante}/resumen")
     public ResponseEntity<ResumenAsistenciaDto> getResumen(
             @PathVariable("idEvento") Long idEvento,
-            @PathVariable("idEstudiante") Long idEstudiante) { itch.tpw.seguridad.Acceso.propio(idEstudiante);
+            @PathVariable("idEstudiante") Long idEstudiante) { itch.tpw.security.SecurityConfig.propio(idEstudiante);
         return ResponseEntity.ok(
                 asistenciaService.getResumen(idEvento, idEstudiante));
     }
@@ -91,7 +91,7 @@ public class AsistenciaController {
     @GetMapping("/evento/{idEvento}/estudiante/{idEstudiante}")
     public ResponseEntity<List<AsistenciaDto>> getAsistenciasByEventoYEstudiante(
             @PathVariable("idEvento") Long idEvento,
-            @PathVariable("idEstudiante") Long idEstudiante) { itch.tpw.seguridad.Acceso.propio(idEstudiante);
+            @PathVariable("idEstudiante") Long idEstudiante) { itch.tpw.security.SecurityConfig.propio(idEstudiante);
         return ResponseEntity.ok(
                 asistenciaService.getAsistenciasByEventoYEstudiante(
                         idEvento, idEstudiante));

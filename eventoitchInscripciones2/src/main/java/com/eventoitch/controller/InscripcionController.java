@@ -27,7 +27,7 @@ public class InscripcionController {
     @GetMapping("/buscar")
     public InscripcionDto buscar(@RequestParam("eventoId")Long eventoId,@RequestParam("estudianteId")Long estudianteId,
                                 @RequestParam(value="agendaId",required=false)Long agendaId){
-        com.eventoitch.seguridad.Acceso.propio(estudianteId); return service.buscar(eventoId,estudianteId,agendaId);
+        com.eventoitch.security.SecurityConfig.propio(estudianteId); return service.buscar(eventoId,estudianteId,agendaId);
     }
     @GetMapping public List<InscripcionDto> listar(
         @RequestParam(value="eventoId",required=false) Long eventoId,
@@ -40,22 +40,22 @@ public class InscripcionController {
             throw new ApiException(HttpStatus.BAD_REQUEST, "page debe ser >= 0 y size entre 1 y 100");
         Pageable pagina = page == null && size == null ? Pageable.unpaged()
             : PageRequest.of(page == null ? 0 : page, size == null ? 25 : size);
-        if(!com.eventoitch.seguridad.Acceso.personal()) estudianteId=com.eventoitch.seguridad.Acceso.usuarioId();
+        if(!com.eventoitch.security.SecurityConfig.personal()) estudianteId=com.eventoitch.security.SecurityConfig.usuarioId();
 return service.listar(eventoId, estudianteId, estado, agendaId, pagina);
     }
     @GetMapping("/estudiante/{estudianteId}")
-    public List<InscripcionDto> estudiante(@PathVariable("estudianteId") Long id) { com.eventoitch.seguridad.Acceso.propio(id); return service.listar(null,id,null); }
+    public List<InscripcionDto> estudiante(@PathVariable("estudianteId") Long id) { com.eventoitch.security.SecurityConfig.propio(id); return service.listar(null,id,null); }
     @GetMapping("/evento/{eventoId}")
-    public List<InscripcionDto> evento(@PathVariable("eventoId") Long id) { if(!com.eventoitch.seguridad.Acceso.personal()) return service.listar(id,com.eventoitch.seguridad.Acceso.usuarioId(),null); return service.listar(id,null,null); }
+    public List<InscripcionDto> evento(@PathVariable("eventoId") Long id) { if(!com.eventoitch.security.SecurityConfig.personal()) return service.listar(id,com.eventoitch.security.SecurityConfig.usuarioId(),null); return service.listar(id,null,null); }
     @GetMapping("/estado/{estado}")
-    public List<InscripcionDto> estado(@PathVariable("estado") com.eventoitch.entity.EstadoInscripcion estado) { if(!com.eventoitch.seguridad.Acceso.personal()) return service.listar(null,com.eventoitch.seguridad.Acceso.usuarioId(),estado); return service.listar(null,null,estado); }
-    @GetMapping("/{id}") public InscripcionDto obtener(@PathVariable("id") Long id) { var resultado=service.obtener(id); com.eventoitch.seguridad.Acceso.propio(resultado.getEstudianteId()); return resultado; }
+    public List<InscripcionDto> estado(@PathVariable("estado") com.eventoitch.entity.EstadoInscripcion estado) { if(!com.eventoitch.security.SecurityConfig.personal()) return service.listar(null,com.eventoitch.security.SecurityConfig.usuarioId(),estado); return service.listar(null,null,estado); }
+    @GetMapping("/{id}") public InscripcionDto obtener(@PathVariable("id") Long id) { var resultado=service.obtener(id); com.eventoitch.security.SecurityConfig.propio(resultado.getEstudianteId()); return resultado; }
     @PostMapping public ResponseEntity<InscripcionDto> crear(@Valid @RequestBody InscripcionDto dto) {
-        com.eventoitch.seguridad.Acceso.propio(dto.getEstudianteId()); var resultado = service.crear(dto);
+        com.eventoitch.security.SecurityConfig.propio(dto.getEstudianteId()); var resultado = service.crear(dto);
         return ResponseEntity.created(URI.create("/api/inscripciones/" + resultado.getId())).body(resultado);
     }
     @PutMapping("/{id}") public InscripcionDto actualizar(@PathVariable("id") Long id, @Valid @RequestBody InscripcionDto dto) { return service.actualizar(id, dto); }
-    @DeleteMapping("/{id}") public ResponseEntity<Void> eliminar(@PathVariable("id") Long id) { com.eventoitch.seguridad.Acceso.propio(service.obtener(id).getEstudianteId()); service.eliminar(id); return ResponseEntity.noContent().build(); }
+    @DeleteMapping("/{id}") public ResponseEntity<Void> eliminar(@PathVariable("id") Long id) { com.eventoitch.security.SecurityConfig.propio(service.obtener(id).getEstudianteId()); service.eliminar(id); return ResponseEntity.noContent().build(); }
 }
 
 

@@ -24,7 +24,7 @@ import eventoitch.autenticacion.service.AutenticacionService;
  "spring.datasource.driver-class-name=org.h2.Driver","spring.datasource.username=sa","spring.datasource.password=",
  "spring.jpa.hibernate.ddl-auto=create-drop","spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
  "jwt.private-key-path=target/test-keys/private.pem","jwt.public-key-path=target/test-keys/public.pem",
- "auth.services.agenda.secret=secreto-exclusivo-para-pruebas-123456789"})
+ "SERVICE_EVENTOS_SECRET=secreto-exclusivo-para-pruebas-123456789"})
 class AutenticacionSeguridadTest {
  @Autowired WebApplicationContext ctx;
  @Autowired AutenticacionRepository cuentas;
@@ -44,19 +44,20 @@ class AutenticacionSeguridadTest {
    .content("{\"usuarioId\":7,\"username\":\"intruso\",\"password\":\"password123\"}")).andExpect(status().isUnauthorized());
  }
  @Test void servicioRequiereSuSecreto()throws Exception{
-  mvc.perform(post("/api/autenticaciones/servicios/token").contentType("application/x-www-form-urlencoded")
-   .param("grant_type","client_credentials").header("Authorization","Basic "+Base64.getEncoder().encodeToString("agenda:incorrecto".getBytes())))
+  mvc.perform(get("/api/autenticaciones/internal/usuarios/7/roles")
+   .header("Authorization","Basic "+Base64.getEncoder().encodeToString("eventos:incorrecto".getBytes())))
    .andExpect(status().isUnauthorized());
  }
- @Test void identidadServicioNoIncluyeUsuarioNiAdministrador()throws Exception{
-  var result=mvc.perform(post("/api/autenticaciones/servicios/token").contentType("application/x-www-form-urlencoded")
-   .param("grant_type","client_credentials").header("Authorization","Basic "+Base64.getEncoder().encodeToString(
-    "agenda:secreto-exclusivo-para-pruebas-123456789".getBytes()))).andExpect(status().isOk())
-    .andExpect(header().string("Cache-Control","no-store")).andReturn().getResponse().getContentAsString();
-  // Parseo JSON independiente de Jackson 2/3.
-  var matcher=java.util.regex.Pattern.compile("\"access_token\"\\s*:\\s*\"([^\"]+)\"").matcher(result);assertTrue(matcher.find());
-  var jwt=decoder.decode(matcher.group(1));assertEquals(List.of("SERVICE_AGENDA"),jwt.getClaimAsStringList("roles"));
-  assertNull(jwt.getClaim("usuarioId"));assertEquals("service",jwt.getClaimAsString("tipo"));
+ @Test void identidadServicioSoloAccedeAlContratoInterno()throws Exception{
+  credenciales();
+  String basic="Basic "+Base64.getEncoder().encodeToString(
+    "eventos:secreto-exclusivo-para-pruebas-123456789".getBytes());
+  mvc.perform(get("/api/autenticaciones/internal/usuarios/7/roles").header("Authorization",basic))
+    .andExpect(status().isOk()).andExpect(jsonPath("$.usuarioId").value(7))
+    .andExpect(jsonPath("$.roles[0]").value("ROLE_ESTUDIANTE"));
+  mvc.perform(get("/api/autenticaciones").header("Authorization",basic)).andExpect(status().isForbidden());
+  mvc.perform(post("/api/autenticaciones/servicios/token").header("Authorization",basic))
+    .andExpect(status().isForbidden());
  }
  private LoginRequestDto credenciales(){
   var c=new Autenticacion(null,7L,"alumno",passwords.encode("password123"),null,new ArrayList<>());

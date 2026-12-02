@@ -73,7 +73,7 @@ public class QrController {
 
     @PostMapping("/validar")
     public UsoQrDto validar(@Valid @RequestBody ValidarQrRequestDto dto) {
-        com.eventoitchqr.seguridad.Acceso.propio(dto.getEstudianteId()); return service.validarYUsar(dto);
+        com.eventoitchqr.security.SecurityConfig.propio(dto.getEstudianteId()); return service.validarYUsar(dto);
     }
 
     @PostMapping(value="/escanear",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -81,7 +81,7 @@ public class QrController {
                             @RequestParam("estudianteId") Long estudianteId) {
         var dto=new ValidarQrRequestDto();
         dto.setToken(lector.leer(imagen)); dto.setEstudianteId(estudianteId);
-        com.eventoitchqr.seguridad.Acceso.propio(dto.getEstudianteId()); return service.validarYUsar(dto);
+        com.eventoitchqr.security.SecurityConfig.propio(dto.getEstudianteId()); return service.validarYUsar(dto);
     }
 
     @GetMapping(value = "/{id}/imagen", produces = MediaType.IMAGE_PNG_VALUE)
