@@ -18,7 +18,11 @@ test('el ejemplo de sesión se muestra en tabla con etiquetas y formatos, sin DT
   const {AgendaCard,SessionCard}=await vite.ssrLoadModule('/shared/AgendaCards.jsx');
   const card=renderToStaticMarkup(React.createElement(AgendaCard,{agenda:{id:20,eventoId:9,espacioId:9,fechaInicio:'2026-11-22',fechaFin:'2026-11-23',horaInicio:'14:00:00',horaFin:'15:00:00',estadoDisponibilidad:'RESERVADO',sesiones:[session]},onSessions(){},onDetail(){},onEdit(){},onDelete(){}}));
   assert.match(card,/<article/);assert.match(card,/Ver sesiones/);assert.doesNotMatch(card,/<table|Evento #9|Espacio #9/);
-  const sessionCard=renderToStaticMarkup(React.createElement(SessionCard,{session,onEdit(){},onCancel(){}}));
+  const {AccessProvider}=await vite.ssrLoadModule('/shared/Access.jsx');
+  const token='test.'+Buffer.from(JSON.stringify({usuarioId:1,roles:['ROLE_ADMIN'],exp:4102444800})).toString('base64url')+'.test';
+  const sessionCard=renderToStaticMarkup(React.createElement(AccessProvider,{token},React.createElement(SessionCard,{session,onEdit(){},onCancel(){}})));
   assert.match(sessionCard,/Modificar sesión/);assert.match(sessionCard,/Cancelar sesión/);assert.doesNotMatch(sessionCard,/<table|<pre/);
+  const readOnlyCard=renderToStaticMarkup(React.createElement(SessionCard,{session}));
+  assert.doesNotMatch(readOnlyCard,/Modificar sesión|Cancelar sesión/);
  }finally{await vite.close()}
 });

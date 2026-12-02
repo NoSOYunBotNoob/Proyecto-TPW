@@ -23,7 +23,7 @@ if(r.contains("ROLE_ADMIN"))return true;
 case "espacios","categorias" -> get && usuario;
    case "inscripciones" -> staff || alumno && (get || m.equals("POST") && p.matches("/api/inscripciones/?") ||
     m.equals("DELETE") && p.matches("/api/inscripciones/[0-9]+"));
-   case "qr" -> staff || alumno && m.equals("POST") && Set.of("/api/qr/validar","/api/qr/escanear").contains(p);
+   case "qr" -> staff || alumno && m.equals("POST") && p.equals("/api/qr/escanear");
    case "asistencia" -> staff || alumno && get && p.matches("/api/asistencia/evento/[0-9]+/estudiante/[0-9]+(/resumen)?");
    case "constancias" -> staff || alumno && get && (p.matches("/api/constancia/estudiante/[0-9]+") || p.matches("/api/constancia/[0-9]+(/pdf)?"));
    case "clima" -> staff;

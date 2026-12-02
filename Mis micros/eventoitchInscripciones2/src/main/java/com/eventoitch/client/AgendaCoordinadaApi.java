@@ -26,6 +26,12 @@ public interface AgendaCoordinadaApi {
         @PathVariable("id") Long id, @PathVariable("original") String original,
         @RequestBody CambioSesion dto);
 
+    @PutMapping("/interno/agenda/{id}/sesiones/{original}")
+    Map<String,Object> reprogramarVerificada(@RequestHeader("X-Coordinacion") String token,
+        @RequestHeader("X-Sin-Inscripciones") boolean sinInscripciones,
+        @PathVariable("id") Long id, @PathVariable("original") String original,
+        @RequestBody CambioSesion dto);
+
     @DeleteMapping("/interno/agenda/{id}/sesiones/{original}")
     void cancelarSesion(@RequestHeader("X-Coordinacion") String token,
         @PathVariable("id") Long id, @PathVariable("original") String original);

@@ -406,6 +406,10 @@ public class AgendaServiceImp implements AgendaService {
     }
     @Transactional(isolation=Isolation.SERIALIZABLE)
     public SesionAgendaDto reprogramar(Long agendaId,LocalDate original,SesionAgendaRequestDto dto){
+        return reprogramarVerificada(agendaId,original,dto,false);
+    }
+    @Transactional(isolation=Isolation.SERIALIZABLE)
+    public SesionAgendaDto reprogramarVerificada(Long agendaId,LocalDate original,SesionAgendaRequestDto dto,boolean sinInscripciones){
         Agenda agenda=bloquearAgenda(agendaId);
         if(agenda.getEstadoDisponibilidad()==EstadoDisponibilidad.CANCELADO)throw new ApiException(HttpStatus.CONFLICT,"Reactive la agenda antes de modificar sesiones");
         if(dto==null||!validator.validate(dto).isEmpty())throw new ApiException(HttpStatus.BAD_REQUEST,"Fecha y horario de sesion invalidos");
@@ -419,8 +423,8 @@ public class AgendaServiceImp implements AgendaService {
                 ? EstadoDisponibilidad.RESERVADO : dto.estadoDisponibilidad());
         if (mismo) return AgendaMapper.sesion(sesion);
         String anterior=AvisosAgenda.describir(sesion);
-        if (!mismo && iniciada(sesion))
-            throw new ApiException(HttpStatus.CONFLICT, "Una sesion iniciada conserva su fecha y estado");
+        if (!mismo && iniciada(sesion) && !sinInscripciones)
+            throw new ApiException(HttpStatus.CONFLICT, "Una sesion iniciada con historial de inscripciones conserva su fecha, horario y estado");
         if (!mismo && !dto.fecha().atTime(dto.horaInicio()).isAfter(LocalDateTime.now(ZoneId.of("America/Mexico_City"))))
             throw new ApiException(HttpStatus.CONFLICT, "La nueva fecha debe ser futura");
         sesion.setFecha(dto.fecha());sesion.setHoraInicio(dto.horaInicio());sesion.setHoraFin(dto.horaFin());

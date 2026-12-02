@@ -35,11 +35,20 @@ public class InscripcionController {
         @RequestParam(value="estado",required=false) com.eventoitch.entity.EstadoInscripcion estado,
         @RequestParam(required=false) Long agendaId,
         @RequestParam(required=false) Integer page,
-        @RequestParam(required=false) Integer size) {
+        @RequestParam(required=false) Integer size,
+        @RequestParam(value="ordenFecha",required=false) String ordenFecha) {
         if ((page != null && page < 0) || (size != null && (size < 1 || size > 100)))
             throw new ApiException(HttpStatus.BAD_REQUEST, "page debe ser >= 0 y size entre 1 y 100");
         Pageable pagina = page == null && size == null ? Pageable.unpaged()
             : PageRequest.of(page == null ? 0 : page, size == null ? 25 : size);
+        if (ordenFecha != null) {
+            if (!"asc".equalsIgnoreCase(ordenFecha) && !"desc".equalsIgnoreCase(ordenFecha))
+                throw new ApiException(HttpStatus.BAD_REQUEST, "ordenFecha debe ser asc o desc");
+            var direccion = org.springframework.data.domain.Sort.Direction.fromString(ordenFecha);
+            var orden = org.springframework.data.domain.Sort.by(direccion, "fechaInscripcion", "id");
+            pagina = pagina.isPaged() ? PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(), orden)
+                : Pageable.unpaged(orden);
+        }
         if(!com.eventoitch.seguridad.Acceso.personal()) estudianteId=com.eventoitch.seguridad.Acceso.usuarioId();
 return service.listar(eventoId, estudianteId, estado, agendaId, pagina);
     }

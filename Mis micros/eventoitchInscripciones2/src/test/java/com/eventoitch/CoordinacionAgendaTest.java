@@ -35,9 +35,18 @@ class CoordinacionAgendaTest {
         var dia=LocalDate.now().plusDays(10);
         var dto=new AgendaCoordinadaApi.CambioSesion(dia,LocalTime.of(10,0),LocalTime.of(11,0),"RESERVADO");
         coordinacion.reprogramar(4L,dia.toString(),dto);
-        var orden=inOrder(cupos,cambios);
+        var orden=inOrder(cupos,inscripciones,cambios);
         orden.verify(cupos).asegurar(0L);
         orden.verify(cupos).bloquear(0L);
-        orden.verify(cambios).reprogramar(null,4L,dia.toString(),dto);
+        orden.verify(inscripciones).existsByAgendaId(4L);
+        orden.verify(cambios).reprogramarVerificada(null,true,4L,dia.toString(),dto);
+    }
+
+    @Test void historialIncluyendoCanceladasImpideLaExcepcionParaSesionIniciada() {
+        var dia=LocalDate.now().plusDays(10);
+        var dto=new AgendaCoordinadaApi.CambioSesion(dia,LocalTime.of(10,0),LocalTime.of(11,0),"RESERVADO");
+        when(inscripciones.existsByAgendaId(4L)).thenReturn(true);
+        coordinacion.reprogramar(4L,dia.toString(),dto);
+        verify(cambios).reprogramarVerificada(null,false,4L,dia.toString(),dto);
     }
 }

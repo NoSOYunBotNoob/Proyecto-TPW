@@ -1,1 +1,27 @@
-{"name":"eventoitch-interfaces","private":true,"type":"module","workspaces":["agenda","inscripciones","qr"],"scripts":{"dev:agenda":"npm run dev -w agenda","dev:inscripciones":"npm run dev -w inscripciones","dev:qr":"npm run dev -w qr","build":"npm run build --workspaces","test":"node --test shared/*.test.mjs"},"dependencies":{"bootstrap":"^5.3.3","react":"^19.0.0","react-dom":"^19.0.0"},"devDependencies":{"vite":"^6.4.1","@vitejs/plugin-react":"^4.7.0"}}
+{
+  "name": "eventoitch-interfaces",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "agenda",
+    "inscripciones",
+    "qr"
+  ],
+  "scripts": {
+    "dev:agenda": "npm run dev -w agenda",
+    "dev:inscripciones": "npm run dev -w inscripciones",
+    "dev:qr": "npm run dev -w qr",
+    "build": "npm run build --workspaces",
+    "test": "node --test shared/*.test.mjs",
+    "dev": "node scripts/dev-all.mjs"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1",
+    "@vitejs/plugin-react": "^4.7.0"
+  }
+}

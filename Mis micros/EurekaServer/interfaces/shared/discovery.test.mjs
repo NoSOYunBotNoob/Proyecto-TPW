@@ -27,6 +27,9 @@ test('proxy conserva autenticación y multipart, no propaga secretos internos ni
  assert.equal((await fetch(base+'/backend/unknown/api/qr')).status,404);
  const event=await fetch(base+'/backend/eventos/api/evento/9',{headers:{Authorization:'Bearer test'}});
  assert.equal((await event.json()).auth,'Bearer test');
+ const catalog=await fetch(base+'/backend/eventos/api/evento',{headers:{Authorization:'Bearer test'}});
+ const catalogBody=await catalog.json();assert.equal(catalogBody.url,'/api/evento');assert.equal(catalogBody.auth,'Bearer test');
+ assert.equal((await fetch(base+'/backend/eventos/api/evento',{method:'POST'})).status,404);
  assert.equal((await fetch(base+'/backend/eventos/api/evento/9',{method:'DELETE'})).status,404);
  assert.equal((await fetch(base+'/backend/usuarios/api/usuarios/internal/12')).status,404);
  assert.equal((await fetch(base+'/backend/usuarios/api/usuarios')).status,404);

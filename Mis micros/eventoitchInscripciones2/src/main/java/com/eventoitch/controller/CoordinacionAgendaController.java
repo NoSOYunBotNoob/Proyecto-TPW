@@ -78,7 +78,9 @@ public class CoordinacionAgendaController {
         }
         String estado=dto.estadoDisponibilidad()==null ? "RESERVADO" : dto.estadoDisponibilidad();
         if ("RESERVADO".equals(estado)) validarCruces(id,dto);
-        return ejecutar(() -> cambios.reprogramar(token,id,original,dto));
+        // El mismo cerrojo utilizado al inscribirse evita una alta entre comprobar y cambiar.
+        boolean sinInscripciones=!inscripciones.existsByAgendaId(id);
+        return ejecutar(() -> cambios.reprogramarVerificada(token,sinInscripciones,id,original,dto));
     }
 
     private void validarCruces(Long agendaId, AgendaCoordinadaApi.CambioSesion dto) {

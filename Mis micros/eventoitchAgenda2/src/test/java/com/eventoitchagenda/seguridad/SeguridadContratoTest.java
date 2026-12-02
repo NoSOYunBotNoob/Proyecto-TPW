@@ -60,6 +60,8 @@ class SeguridadContratoTest {
   return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).keyId(key.getKeyID()).build(),c)).getTokenValue();
  }
  String valido(String...roles){return token("eventoitch-autenticacion","eventoitch-api",Instant.now().plusSeconds(120),KEY,roles);}
+ @Test void estudianteConsultaPeroNoAdministra()throws Exception{mvc.perform(get(ruta()).header("Authorization","Bearer "+valido("ROLE_ESTUDIANTE"))).andExpect(status().isOk());mvc.perform(post(ruta()).header("Authorization","Bearer "+valido("ROLE_ESTUDIANTE"))).andExpect(status().isForbidden());mvc.perform(put(ruta()+"/1").header("Authorization","Bearer "+valido("ROLE_ESTUDIANTE"))).andExpect(status().isForbidden());}
+ @Test void docenteAdministraAgenda()throws Exception{mvc.perform(post(ruta()).header("Authorization","Bearer "+valido("ROLE_DOCENTE"))).andExpect(status().isOk());}
  @Test void anonimo401()throws Exception{mvc.perform(get(ruta())).andExpect(status().isUnauthorized());}
  @Test void adminValido200()throws Exception{mvc.perform(get(ruta()).header("Authorization","Bearer "+valido("ROLE_ADMIN"))).andExpect(status().isOk());}
  @Test void tokenAlterado401()throws Exception{mvc.perform(get(ruta()).header("Authorization","Bearer "+valido("ROLE_ADMIN")+"x")).andExpect(status().isUnauthorized());}

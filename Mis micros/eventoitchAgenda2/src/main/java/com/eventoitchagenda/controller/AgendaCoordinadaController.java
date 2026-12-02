@@ -53,10 +53,11 @@ public class AgendaCoordinadaController {
 
     @PutMapping("/{id}/sesiones/{original}")
     public SesionAgendaDto reprogramar(@RequestHeader("X-Coordinacion") String recibido,
+            @RequestHeader(value="X-Sin-Inscripciones",defaultValue="false") boolean sinInscripciones,
             @PathVariable("id") Long id, @PathVariable("original") String original,
             @RequestBody SesionAgendaRequestDto dto) {
         autorizar(recibido);
-        return service.reprogramar(id,LocalDate.parse(original),dto);
+        return service.reprogramarVerificada(id,LocalDate.parse(original),dto,sinInscripciones);
     }
 
     @DeleteMapping("/{id}/sesiones/{original}")

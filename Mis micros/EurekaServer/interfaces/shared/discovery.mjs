@@ -31,9 +31,9 @@ export function apiBridge() {
       const match = req.url?.match(/^\/backend\/(agenda|inscripciones|qr|eventos|espacios|usuarios)(\/api\/[^?]*)(\?.*)?$/);
       if (!match) return next();
       const catalogs = {
-        eventos: /^\/api\/evento\/[1-9][0-9]*$/,
-        espacios: /^\/api\/espacio\/[1-9][0-9]*$/,
-        usuarios: /^\/api\/estudiantes\/(?:[1-9][0-9]*|me)$/,
+        eventos: /^\/api\/evento(?:\/[1-9][0-9]*)?$/,
+        espacios: /^\/api\/espacio(?:\/[1-9][0-9]*)?$/,
+        usuarios: /^\/api\/estudiantes(?:\/(?:[1-9][0-9]*|me))?$/,
       };
       if (catalogs[match[1]] && (req.method !== 'GET' || !catalogs[match[1]].test(match[2]))) {
         res.statusCode = 404;

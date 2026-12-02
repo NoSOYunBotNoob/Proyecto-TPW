@@ -11,6 +11,7 @@ public interface AgendaService {
     List<SesionAgendaDto> historialSesiones(Long agendaId);
     List<SesionAgendaDto> sesionesEvento(Long eventoId, LocalDate fecha);
     SesionAgendaDto reprogramar(Long agendaId, LocalDate fechaOriginal, SesionAgendaRequestDto dto);
+    SesionAgendaDto reprogramarVerificada(Long agendaId, LocalDate fechaOriginal, SesionAgendaRequestDto dto, boolean sinInscripciones);
     void cancelarSesion(Long agendaId, LocalDate fechaOriginal);
     List<AgendaDto> listar(Long eventoId, Long espacioId, LocalDate fecha);
     AgendaDto obtener(Long id);

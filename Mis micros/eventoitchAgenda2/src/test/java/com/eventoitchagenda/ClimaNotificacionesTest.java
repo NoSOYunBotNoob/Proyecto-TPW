@@ -126,6 +126,27 @@ class ClimaNotificacionesTest {
         assertEquals(1,avisos.count());
     }
 
+    @Test void iniciadaSinInscripcionesSePuedeReprogramarConConfirmacionDelCoordinador() {
+        var agenda=service.crear(datos(dia,dia));
+        var sesion=sesiones.findByAgendaIdOrderByFechaOriginal(agenda.getId()).getFirst();
+        sesion.setFecha(dia.minusDays(2));sesiones.saveAndFlush(sesion);
+        var cambio=new SesionAgendaRequestDto(dia.plusDays(1),LocalTime.of(13,0),LocalTime.of(14,0),EstadoDisponibilidad.RESERVADO);
+        var resultado=service.reprogramarVerificada(agenda.getId(),dia,cambio,true);
+        assertEquals(dia.plusDays(1),resultado.fecha());
+        assertEquals(LocalTime.of(13,0),resultado.horaInicio());
+        assertEquals(1,avisos.count());
+    }
+
+    @Test void iniciadaConHistorialOConfirmacionAusenteNoSeReprograma() {
+        var agenda=service.crear(datos(dia,dia));
+        var sesion=sesiones.findByAgendaIdOrderByFechaOriginal(agenda.getId()).getFirst();
+        sesion.setFecha(dia.minusDays(2));sesiones.saveAndFlush(sesion);
+        var cambio=new SesionAgendaRequestDto(dia.plusDays(1),LocalTime.of(13,0),LocalTime.of(14,0),EstadoDisponibilidad.RESERVADO);
+        assertThrows(com.eventoitchagenda.exception.ApiException.class,()->service.reprogramar(agenda.getId(),dia,cambio));
+        assertEquals(dia.minusDays(2),service.sesiones(agenda.getId()).getFirst().fecha());
+        assertEquals(0,avisos.count());
+    }
+
     @Test void notificacionesCaidasConservanLaColaYLaClaveDeEntrega() {
         var agenda=service.crear(datos(dia,dia));
         service.cancelarSesion(agenda.getId(),dia);

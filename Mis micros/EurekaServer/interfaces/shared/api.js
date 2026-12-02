@@ -15,7 +15,7 @@ export async function request(service, path, { method = 'GET', body, token, bina
         detail = Object.values(data.errors).flat().filter(value => typeof value === 'string').join(' · ');
       }
     } catch { detail = raw.startsWith('<') ? '' : raw; }
-    throw new Error(`${response.status}: ${response.status === 401 ? 'La sesión venció o el token no es válido.' : response.status === 403 ? 'Tu cuenta no tiene permisos para esta operación.' : detail || 'No se pudo completar la operación.'}`);
+    throw new Error(`${response.status}: ${response.status === 401 ? 'La sesión venció o el token no es válido.' : response.status === 403 ? 'Tu cuenta no tiene permisos para esta operación.' : detail || (response.status>=500?'El servidor no pudo completar la consulta. Comprueba sus registros, Autenticación y los servicios relacionados.':'No se pudo completar la operación.')}`);
   }
   if (response.status === 204 || response.headers.get('content-length') === '0') return null;
   if (binary) return response.blob();

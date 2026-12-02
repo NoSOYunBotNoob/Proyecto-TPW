@@ -50,7 +50,9 @@ public class InscripcionServiceImp implements InscripcionService {
         if (eventoId != null) id(eventoId);
         if (estudianteId != null) id(estudianteId);
         if (agendaId != null) id(agendaId);
-        return repository.filtrar(eventoId, estudianteId, estado, agendaId, pagina)
+        return (pagina.getSort().isSorted()
+            ? repository.filtrarOrdenado(eventoId, estudianteId, estado, agendaId, pagina)
+            : repository.filtrar(eventoId, estudianteId, estado, agendaId, pagina))
             .stream().map(this::respuesta).toList();
     }
 

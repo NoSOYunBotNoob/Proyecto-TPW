@@ -51,6 +51,18 @@ class InscripcionServiceTest {
  void capacidad(int n){when(eventos.obtener(1L)).thenReturn(new EventoClient.Evento(1L,3L,true,n));}
  InscripcionDto dto(long estudiante,EstadoInscripcion estado){var d=new InscripcionDto();d.setAgendaId(10L);d.setEstudianteId(estudiante);d.setEstado(estado);return d;}
  InscripcionDto crear(long estudiante){return service.crear(dto(estudiante,null));}
+ @Test void ordenDeFechaSeAplicaAntesDePaginarYDesempataPorId(){
+  capacidad(10);
+  var uno=crear(101);var dos=crear(102);var tres=crear(103);
+  context.getBean(org.springframework.jdbc.core.JdbcTemplate.class).update(
+      "UPDATE inscripciones SET fecha_inscripcion=?",java.sql.Timestamp.valueOf("2026-11-30 10:00:00"));
+  var descendente=org.springframework.data.domain.PageRequest.of(0,2,
+      org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC,"fechaInscripcion","id"));
+  assertEquals(List.of(tres.getId(),dos.getId()),service.listar(null,null,null,null,descendente).stream().map(InscripcionDto::getId).toList());
+  var ascendente=org.springframework.data.domain.PageRequest.of(1,2,
+      org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.ASC,"fechaInscripcion","id"));
+  assertEquals(List.of(tres.getId()),service.listar(null,null,null,null,ascendente).stream().map(InscripcionDto::getId).toList());
+ }
  @Test void migraLaUnicidadAntesDeValidarElEsquemaConHibernate(){
   var fabrica=((org.springframework.context.ConfigurableApplicationContext)context).getBeanFactory();
   var dependencias=fabrica.getBeanDefinition("entityManagerFactory").getDependsOn();
@@ -402,7 +414,7 @@ class InscripcionServiceTest {
   var liberar=new CountDownLatch(1);
   var intentoAdmision=new CountDownLatch(1);
   var dto=new AgendaCoordinadaApi.CambioSesion(LocalDate.now().plusDays(10),LocalTime.of(10,0),LocalTime.of(11,0),"RESERVADO");
-  when(cambios.reprogramar(anyString(),eq(10L),anyString(),eq(dto))).thenAnswer(i -> {
+  when(cambios.reprogramarVerificada(anyString(),eq(true),eq(10L),anyString(),eq(dto))).thenAnswer(i -> {
    dentro.countDown();
    if(!liberar.await(10,TimeUnit.SECONDS))throw new IllegalStateException("No se libero el cambio");
    return Map.of();

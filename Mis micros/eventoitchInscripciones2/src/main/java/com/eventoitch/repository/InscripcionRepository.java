@@ -12,6 +12,19 @@ import com.eventoitch.entity.EstadoInscripcion;
 import com.eventoitch.entity.Inscripcion;
 
 public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> {
+    // Incluye canceladas y eliminadas: una sesion con historial conserva su programacion.
+    boolean existsByAgendaId(Long agendaId);
+    @Query("""
+        SELECT i FROM Inscripcion i WHERE i.eliminado=false
+        AND (:eventoId IS NULL OR i.eventoId=:eventoId)
+        AND (:estudianteId IS NULL OR i.estudianteId=:estudianteId)
+        AND (:estado IS NULL OR i.estado=:estado)
+        AND (:agendaId IS NULL OR i.agendaId=:agendaId)
+        """)
+    List<Inscripcion> filtrarOrdenado(@Param("eventoId") Long eventoId,
+        @Param("estudianteId") Long estudianteId, @Param("estado") EstadoInscripcion estado,
+        @Param("agendaId") Long agendaId, Pageable pagina);
+
     @Query("""
         SELECT i FROM Inscripcion i WHERE i.eliminado=false
         AND (:eventoId IS NULL OR i.eventoId=:eventoId)
