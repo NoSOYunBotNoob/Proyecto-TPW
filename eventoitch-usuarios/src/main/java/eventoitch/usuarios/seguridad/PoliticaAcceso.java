@@ -36,7 +36,7 @@ case "espacios","categorias" -> get && usuario;
  private static boolean servicio(String s,Set<String> r,String m,String p){
   boolean get=m.equals("GET");
   return switch(s){
-   case "usuarios" -> get && ((p.matches("/api/usuarios/internal/[0-9]+") && tiene(r,"AUTH","INSCRIPCIONES","QR","EVENTOS","CONSTANCIAS","NOTIFICACIONES")) ||
+   case "usuarios" -> get && ((p.matches("/api/usuarios/internal/[0-9]+") && tiene(r,"AUTH","INSCRIPCIONES","QR","EVENTOS","CONSTANCIAS","NOTIFICACIONES","REPORTES")) ||
     p.equals("/api/usuarios/admin-base") && tiene(r,"AUTH"));
    case "agenda" -> p.startsWith("/interno/agenda/")?tiene(r,"INSCRIPCIONES"):
     get && tiene(r,"INSCRIPCIONES","QR","ASISTENCIA","EVENTOS","CONSTANCIAS") ||

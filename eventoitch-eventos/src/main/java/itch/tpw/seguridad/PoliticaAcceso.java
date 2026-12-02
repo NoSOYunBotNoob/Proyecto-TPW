@@ -44,7 +44,7 @@ case "espacios","categorias" -> get && usuario;
    case "inscripciones" -> p.startsWith("/api/inscripciones/coordinacion/")?tiene(r,"AGENDA"):
     get && tiene(r,"AGENDA","QR","ASISTENCIA","CONSTANCIAS");
    case "qr" -> m.equals("POST") && p.matches("/api/qr/eventos/[0-9]+/generar") && tiene(r,"AGENDA");
-   case "eventos" -> get && tiene(r,"AGENDA","INSCRIPCIONES","QR","ASISTENCIA","CONSTANCIAS") ||
+   case "eventos" -> get && (tiene(r,"AGENDA","INSCRIPCIONES","QR","ASISTENCIA","CONSTANCIAS") || tiene(r,"REPORTES") && p.matches("/api/evento(/[0-9]+)?")) ||
     m.equals("PUT") && p.matches("/api/evento/[0-9]+/estado") && tiene(r,"CONSTANCIAS");
    case "espacios" -> get && tiene(r,"AGENDA","INSCRIPCIONES","EVENTOS");
    case "categorias" -> get && tiene(r,"EVENTOS");

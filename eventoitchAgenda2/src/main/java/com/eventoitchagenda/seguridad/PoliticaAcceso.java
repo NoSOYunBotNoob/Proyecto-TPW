@@ -39,7 +39,7 @@ case "espacios","categorias" -> get && usuario;
    case "usuarios" -> get && ((p.matches("/api/usuarios/internal/[0-9]+") && tiene(r,"AUTH","INSCRIPCIONES","QR","EVENTOS","CONSTANCIAS","NOTIFICACIONES")) ||
     p.equals("/api/usuarios/admin-base") && tiene(r,"AUTH"));
    case "agenda" -> p.startsWith("/interno/agenda/")?tiene(r,"INSCRIPCIONES"):
-    get && tiene(r,"INSCRIPCIONES","QR","ASISTENCIA","EVENTOS","CONSTANCIAS") ||
+    get && (tiene(r,"INSCRIPCIONES","QR","ASISTENCIA","EVENTOS","CONSTANCIAS") || tiene(r,"REPORTES") && p.matches("/api/agenda(/[0-9]+(/sesiones)?)?")) ||
     m.equals("PUT") && p.matches("/api/agenda/evento/[0-9]+/cancelar") && tiene(r,"EVENTOS");
    case "inscripciones" -> p.startsWith("/api/inscripciones/coordinacion/")?tiene(r,"AGENDA"):
     get && tiene(r,"AGENDA","QR","ASISTENCIA","CONSTANCIAS");
