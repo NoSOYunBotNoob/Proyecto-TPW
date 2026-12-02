@@ -25,8 +25,9 @@ public class InscripcionController {
     }
 
     @GetMapping("/buscar")
-    public InscripcionDto buscar(@RequestParam("eventoId")Long eventoId,@RequestParam("estudianteId")Long estudianteId){
-        com.eventoitch.seguridad.Acceso.propio(estudianteId); return service.buscar(eventoId,estudianteId);
+    public InscripcionDto buscar(@RequestParam("eventoId")Long eventoId,@RequestParam("estudianteId")Long estudianteId,
+                                @RequestParam(value="agendaId",required=false)Long agendaId){
+        com.eventoitch.seguridad.Acceso.propio(estudianteId); return service.buscar(eventoId,estudianteId,agendaId);
     }
     @GetMapping public List<InscripcionDto> listar(
         @RequestParam(value="eventoId",required=false) Long eventoId,

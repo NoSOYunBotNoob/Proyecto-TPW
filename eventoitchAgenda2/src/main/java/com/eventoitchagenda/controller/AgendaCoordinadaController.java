@@ -32,6 +32,13 @@ public class AgendaCoordinadaController {
         return service.actualizar(id,dto);
     }
 
+    @PostMapping("/{id}/prever-ampliacion")
+    public java.util.List<SesionAgendaRequestDto> preverAmpliacion(@RequestHeader("X-Coordinacion") String recibido,
+            @PathVariable("id") Long id, @RequestBody AgendaDto dto) {
+        autorizar(recibido);
+        return service.preverAmpliacion(id, dto);
+    }
+
     @DeleteMapping("/{id}")
     public void eliminar(@RequestHeader("X-Coordinacion") String recibido, @PathVariable("id") Long id) {
         autorizar(recibido);

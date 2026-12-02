@@ -1,2 +1,0 @@
-spring.application.name=eventoitch-clima
-server.port=${SERVER_PORT:8095}

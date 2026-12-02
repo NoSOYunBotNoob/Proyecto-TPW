@@ -49,6 +49,10 @@ public class CoordinacionAgendaController {
     @PutMapping("/agendas/{id}")
     public Map<String,Object> actualizar(@PathVariable("id") Long id, @RequestBody Map<String,Object> dto) {
         bloquear();
+        var nuevas = ejecutar(() -> cambios.preverAmpliacion(token, id, dto));
+        if (nuevas == null)
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "Agenda no devolvio el plan de ampliacion");
+        for (var nueva : nuevas) validarCruces(id, nueva);
         return ejecutar(() -> cambios.actualizar(token,id,dto));
     }
 

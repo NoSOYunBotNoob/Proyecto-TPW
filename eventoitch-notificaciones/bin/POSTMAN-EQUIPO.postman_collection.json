@@ -1,0 +1,179 @@
+{
+  "info": {
+    "name": "Equipo - notificaciones",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Completar las URL y credenciales de usuario en Variables. Los secretos de backend se configuran en .env, no en esta coleccion. Las consultas generales requieren ADMIN, DOCENTE u ORGANIZADOR; Usuarios/me y Autenticacion/me admiten el usuario autenticado. No se incluyen credenciales reales."
+  },
+  "variable": [
+    {
+      "key": "servicio_url",
+      "value": "http://localhost:8094"
+    },
+    {
+      "key": "autenticacion_url",
+      "value": "http://localhost:7072"
+    },
+    {
+      "key": "username",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "usuario_id",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Salud del microservicio",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{servicio_url}}/actuator/health",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Clave publica de Autenticacion",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{autenticacion_url}}/.well-known/jwks.json",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Login: guardar token y usuario automaticamente",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{autenticacion_url}}/api/autenticaciones/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"{{username}}\",\"password\":\"{{password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset(\"token\");",
+              "pm.collectionVariables.unset(\"usuario_id\");",
+              "pm.request.body.update(JSON.stringify({username: pm.variables.get(\"username\"), password: pm.variables.get(\"password\")}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login exitoso\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const datos = pm.response.json();",
+              "  pm.collectionVariables.set(\"token\", datos.token);",
+              "  pm.collectionVariables.set(\"usuario_id\", String(datos.usuarioId));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Consulta autenticada (usar cuenta con el rol requerido)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{servicio_url}}/api/notificaciones/usuario/{{usuario_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

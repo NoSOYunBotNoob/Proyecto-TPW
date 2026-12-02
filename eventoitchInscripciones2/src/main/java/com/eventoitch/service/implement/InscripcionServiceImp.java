@@ -33,10 +33,16 @@ public class InscripcionServiceImp implements InscripcionService {
     private final com.eventoitch.notificaciones.AvisosInscripciones avisos;
     private static final long CERROJO_INSCRIPCIONES = 0L;
 
-    public InscripcionDto buscar(Long eventoId, Long estudianteId) {
+    public InscripcionDto buscar(Long eventoId, Long estudianteId, Long agendaId) {
         id(eventoId); id(estudianteId);
-        return respuesta(repository.findByEventoIdAndEstudianteIdAndEliminadoFalse(eventoId, estudianteId)
-            .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Inscripcion inexistente para evento y estudiante")));
+        if (agendaId != null) id(agendaId);
+        var coincidencias = repository.filtrar(eventoId, estudianteId, null, agendaId,
+            org.springframework.data.domain.PageRequest.of(0, 2));
+        if (coincidencias.isEmpty())
+            throw new ApiException(HttpStatus.NOT_FOUND, "Inscripcion inexistente para evento, estudiante y agenda");
+        if (coincidencias.size() > 1)
+            throw new ApiException(HttpStatus.CONFLICT, "El estudiante tiene varias agendas de este evento; indique agendaId");
+        return respuesta(coincidencias.getFirst());
     }
 
     public List<InscripcionDto> listar(Long eventoId, Long estudianteId, EstadoInscripcion estado,
@@ -75,15 +81,16 @@ public class InscripcionServiceImp implements InscripcionService {
         if (dto.getEventoId() != null && !dto.getEventoId().equals(agenda.eventoId()))
             throw new ApiException(HttpStatus.BAD_REQUEST, "El evento no corresponde a la agenda");
         dto.setEventoId(agenda.eventoId());
-        var anterior = repository.findIncludingEliminadosByEventoIdAndEstudianteId(dto.getEventoId(), dto.getEstudianteId()).orElse(null);
+        var anterior = repository.findIncludingEliminadosByAgendaIdAndEstudianteId(agenda.id(), dto.getEstudianteId()).orElse(null);
         if (anterior != null && !Boolean.TRUE.equals(anterior.getEliminado()))
-            throw new ApiException(HttpStatus.CONFLICT, "El estudiante ya tiene una inscripcion para este evento; utilice PUT");
+            throw new ApiException(HttpStatus.CONFLICT, "El estudiante ya tiene una inscripcion para esta agenda; utilice PUT");
         cupo.setCapacidad(validar(dto, agenda));
         validarHorario(agenda.id(), dto.getEstudianteId(), null);
         // Primero se atiende a quienes ya estaban esperando.
         promover(cupo, agenda.espacioId());
         var entidad = anterior == null ? InscripcionMapper.toEntity(dto) : anterior;
         entidad.setAgendaId(agenda.id());
+        entidad.setEsperaManual(false);
         entidad.setEliminado(false); entidad.setFechaEliminacion(null);
         entidad.setEstado(dto.getEstado() == EstadoInscripcion.CANCELADO
             ? EstadoInscripcion.CANCELADO : EstadoInscripcion.EN_LISTA_ESPERA);
@@ -111,12 +118,16 @@ public class InscripcionServiceImp implements InscripcionService {
         var agendaAnterior=entidad.getAgendaId();
         EstadoInscripcion destino = dto.getEstado() == null ? entidad.getEstado() : dto.getEstado();
         Long espacioValidado = null;
+        if (dto.getEstado() != null) entidad.setEsperaManual(destino == EstadoInscripcion.EN_LISTA_ESPERA);
         if (destino == EstadoInscripcion.CANCELADO) {
             entidad.setEstado(destino); entidad.setFechaEntradaEspera(null);
         } else {
             dto.setEventoId(eventoId);
             Long agendaId = dto.getAgendaId() == null ? entidad.getAgendaId() : dto.getAgendaId();
             var agenda = validarAgenda(agendaId, eventoId);
+            var existente = repository.findIncludingEliminadosByAgendaIdAndEstudianteId(agendaId, entidad.getEstudianteId());
+            if (existente.isPresent() && !existente.get().getId().equals(entidad.getId()))
+                throw new ApiException(HttpStatus.CONFLICT, "El estudiante ya tiene una inscripcion para esta agenda; actualice o restaure esa inscripcion");
             if (!Objects.equals(agendaId, entidad.getAgendaId()) || entidad.getEstado() == EstadoInscripcion.CANCELADO)
                 validarApertura(agenda);
             validarHorario(agendaId, entidad.getEstudianteId(), entidad.getId());
@@ -124,7 +135,7 @@ public class InscripcionServiceImp implements InscripcionService {
             cupo.setCapacidad(validar(dto, agenda));
             espacioValidado = agenda.espacioId();
             // Un PUT de INSCRITO sobre alguien en espera no permite saltarse la cola.
-            if (entidad.getEstado() != EstadoInscripcion.INSCRITO) {
+            if (destino == EstadoInscripcion.EN_LISTA_ESPERA || entidad.getEstado() != EstadoInscripcion.INSCRITO) {
                 if (entidad.getEstado() != EstadoInscripcion.EN_LISTA_ESPERA)
                     entidad.setFechaEntradaEspera(LocalDateTime.now());
                 entidad.setEstado(EstadoInscripcion.EN_LISTA_ESPERA);
@@ -176,12 +187,30 @@ public class InscripcionServiceImp implements InscripcionService {
     }
 
     private void promover(CupoEvento cupo, Long espacioId) {
-        long ocupados = repository.countByEventoIdAndEstadoAndEliminadoFalse(cupo.getEventoId(), EstadoInscripcion.INSCRITO);
+        // Cada agenda dispone del cupo completo del evento. El cerrojo compartido
+        // sigue protegiendo las admisiones y los cruces de horario del estudiante.
+        var agendaIds = repository.filtrar(cupo.getEventoId(), null, null, null, Pageable.unpaged())
+            .stream().map(Inscripcion::getAgendaId).filter(Objects::nonNull).distinct().sorted().toList();
+        for (var agendaId : agendaIds) promoverAgenda(cupo, espacioId, agendaId);
+    }
+
+    private void promoverAgenda(CupoEvento cupo, Long espacioId, Long agendaId) {
+        var inscritos = repository.findByEventoIdAndAgendaIdAndEstadoAndEliminadoFalseOrderByFechaInscripcionAscIdAsc(
+            cupo.getEventoId(), agendaId, EstadoInscripcion.INSCRITO);
+        var ahora = LocalDateTime.now();
+        for (int n = cupo.getCapacidad(); n < inscritos.size(); n++) {
+            var i = inscritos.get(n);
+            i.setEstado(EstadoInscripcion.EN_LISTA_ESPERA);
+            i.setFechaEntradaEspera(ahora);
+            avisos.registrar(i,"Cambio a lista de espera","El cupo de la agenda se redujo. Tu inscripcion paso a lista de espera.");
+        }
+        repository.flush();
+        long ocupados = repository.countByEventoIdAndAgendaIdAndEstadoAndEliminadoFalse(cupo.getEventoId(), agendaId, EstadoInscripcion.INSCRITO);
         long libres = Math.max(0L, (long)cupo.getCapacidad() - ocupados);
         if (libres == 0) return;
-        for (var i : repository.cola(cupo.getEventoId())) {
+        for (var i : repository.filtrar(cupo.getEventoId(), null, EstadoInscripcion.EN_LISTA_ESPERA, agendaId, Pageable.unpaged())) {
             if (libres == 0) break;
-            if (i.getAgendaId() == null) continue;
+            if (i.isEsperaManual() || i.getAgendaId() == null) continue;
             var agenda = consultar("Agenda", () -> agendas.bloquear(i.getAgendaId()));
             if (!agenda.reservada() || !agenda.eventoId().equals(i.getEventoId())
                 || !espacioId.equals(agenda.espacioId())) continue;
@@ -197,7 +226,9 @@ public class InscripcionServiceImp implements InscripcionService {
     private InscripcionDto respuesta(Inscripcion entity) {
         var dto = InscripcionMapper.toDto(entity);
         if (entity.getEstado() == EstadoInscripcion.EN_LISTA_ESPERA && !Boolean.TRUE.equals(entity.getEliminado())) {
-            var cola = repository.cola(entity.getEventoId());
+            var cola = repository.filtrar(entity.getEventoId(), null, EstadoInscripcion.EN_LISTA_ESPERA,
+                entity.getAgendaId(), Pageable.unpaged()).stream()
+                .filter(i -> Objects.equals(i.getAgendaId(), entity.getAgendaId())).toList();
             for (int n = 0; n < cola.size(); n++)
                 if (Objects.equals(cola.get(n).getId(), entity.getId())) { dto.setPosicionEspera((long)n + 1); break; }
         }

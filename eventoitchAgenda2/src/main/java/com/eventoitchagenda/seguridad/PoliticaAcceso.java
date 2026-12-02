@@ -36,19 +36,19 @@ case "espacios","categorias" -> get && usuario;
  private static boolean servicio(String s,Set<String> r,String m,String p){
   boolean get=m.equals("GET");
   return switch(s){
-   case "usuarios" -> get && ((p.matches("/api/usuarios/internal/[0-9]+") && tiene(r,"AUTH","INSCRIPCIONES","QR","EVENTOS","CONSTANCIAS","NOTIFICACIONES","REPORTES")) ||
+   case "usuarios" -> get && ((p.matches("/api/usuarios/internal/[0-9]+") && tiene(r,"AUTH","INSCRIPCIONES","QR","EVENTOS","CONSTANCIAS","NOTIFICACIONES")) ||
     p.equals("/api/usuarios/admin-base") && tiene(r,"AUTH"));
    case "agenda" -> p.startsWith("/interno/agenda/")?tiene(r,"INSCRIPCIONES"):
-    get && tiene(r,"INSCRIPCIONES","QR","ASISTENCIA","EVENTOS","CONSTANCIAS","REPORTES") ||
+    get && tiene(r,"INSCRIPCIONES","QR","ASISTENCIA","EVENTOS","CONSTANCIAS") ||
     m.equals("PUT") && p.matches("/api/agenda/evento/[0-9]+/cancelar") && tiene(r,"EVENTOS");
    case "inscripciones" -> p.startsWith("/api/inscripciones/coordinacion/")?tiene(r,"AGENDA"):
-    get && tiene(r,"AGENDA","QR","ASISTENCIA","CONSTANCIAS","REPORTES");
+    get && tiene(r,"AGENDA","QR","ASISTENCIA","CONSTANCIAS");
    case "qr" -> m.equals("POST") && p.matches("/api/qr/eventos/[0-9]+/generar") && tiene(r,"AGENDA");
-   case "eventos" -> get && tiene(r,"AGENDA","INSCRIPCIONES","QR","ASISTENCIA","CONSTANCIAS","REPORTES") ||
+   case "eventos" -> get && tiene(r,"AGENDA","INSCRIPCIONES","QR","ASISTENCIA","CONSTANCIAS") ||
     m.equals("PUT") && p.matches("/api/evento/[0-9]+/estado") && tiene(r,"CONSTANCIAS");
-   case "espacios" -> get && tiene(r,"AGENDA","INSCRIPCIONES","EVENTOS","REPORTES");
-   case "categorias" -> get && tiene(r,"EVENTOS","REPORTES");
-   case "asistencia" -> get && tiene(r,"QR","CONSTANCIAS","REPORTES") || m.equals("POST") && p.matches("/api/asistencia/?") && tiene(r,"QR");
+   case "espacios" -> get && tiene(r,"AGENDA","INSCRIPCIONES","EVENTOS");
+   case "categorias" -> get && tiene(r,"EVENTOS");
+   case "asistencia" -> get && tiene(r,"QR","CONSTANCIAS") || m.equals("POST") && p.matches("/api/asistencia/?") && tiene(r,"QR");
    case "constancias" -> false;
    case "clima" -> (m.equals("POST") && p.equals("/api/clima/evaluaciones") || get && p.matches("/api/clima/evaluaciones/[0-9]+")) && tiene(r,"AGENDA");
    case "notificaciones" -> m.equals("POST") && p.equals("/api/notificaciones/entregas") && tiene(r,"AGENDA","INSCRIPCIONES");

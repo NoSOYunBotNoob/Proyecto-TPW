@@ -26,7 +26,7 @@ public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> 
 
     @Query("""
         SELECT DISTINCT i.eventoId FROM Inscripcion i WHERE i.eliminado=false
-        AND i.estado=com.eventoitch.entity.EstadoInscripcion.EN_LISTA_ESPERA
+        AND i.estado IN (com.eventoitch.entity.EstadoInscripcion.EN_LISTA_ESPERA, com.eventoitch.entity.EstadoInscripcion.INSCRITO)
         """)
     List<Long> eventosConEspera();
 
@@ -39,6 +39,13 @@ public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> 
 
     @Query("SELECT i.eventoId FROM Inscripcion i WHERE i.id=:id AND i.eliminado=false")
     Optional<Long> eventoDe(@Param("id") Long id);
+
+    List<Inscripcion> findByEventoIdAndEstadoAndEliminadoFalseOrderByFechaInscripcionAscIdAsc(Long eventoId, EstadoInscripcion estado);
+
+    List<Inscripcion> findByEventoIdAndAgendaIdAndEstadoAndEliminadoFalseOrderByFechaInscripcionAscIdAsc(
+        Long eventoId, Long agendaId, EstadoInscripcion estado);
+
+    long countByEventoIdAndAgendaIdAndEstadoAndEliminadoFalse(Long eventoId, Long agendaId, EstadoInscripcion estado);
 
     long countByEventoIdAndEstadoAndEliminadoFalse(Long eventoId, EstadoInscripcion estado);
 
@@ -69,16 +76,6 @@ public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> 
 
     List<Inscripcion> findAllByEstadoAndEliminadoFalse(EstadoInscripcion estado);
 
-    Optional<Inscripcion> findByEventoIdAndEstudianteIdAndEliminadoFalse(
-            Long eventoId,
-            Long estudianteId
-    );
-
-    boolean existsByEventoIdAndEstudianteIdAndEliminadoFalse(
-            Long eventoId,
-            Long estudianteId
-    );
-
     /*
      * Uso administrativo: incluye registros eliminados para poder restaurarlos
      * y reutilizar la misma fila protegida por la restriccion UNIQUE.
@@ -86,11 +83,11 @@ public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> 
     @Query("""
             SELECT i
             FROM Inscripcion i
-            WHERE i.eventoId = :eventoId
+            WHERE i.agendaId = :agendaId
               AND i.estudianteId = :estudianteId
             """)
-    Optional<Inscripcion> findIncludingEliminadosByEventoIdAndEstudianteId(
-            @Param("eventoId") Long eventoId,
+    Optional<Inscripcion> findIncludingEliminadosByAgendaIdAndEstudianteId(
+            @Param("agendaId") Long agendaId,
             @Param("estudianteId") Long estudianteId
     );
 

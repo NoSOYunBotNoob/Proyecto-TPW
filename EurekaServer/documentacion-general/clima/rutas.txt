@@ -1,8 +1,0 @@
-POST /api/clima/consultar | consultar | ResponseEntity<?> consultar( @Valid @RequestBody ConsultaClimaRequest request)
-GET /api/clima/historial | historial | ResponseEntity<List<ConsultaClima>> historial()
-GET /api/clima/evento/{eventoId} | porEvento | ResponseEntity<List<ConsultaClima>> porEvento( @PathVariable Long eventoId)
-GET /api/clima/alertas | alertas | ResponseEntity<List<ConsultaClima>> alertas()
-GET /api/clima/{id} | obtenerPorId | ResponseEntity<?> obtenerPorId(@PathVariable Long id)
-DELETE /api/clima/{id} | eliminar | ResponseEntity<?> eliminar(@PathVariable Long id)
-POST /api/clima/evaluaciones | evaluar | EvaluacionSesion evaluar(@Valid @RequestBody EvaluarSesionRequest solicitud)
-GET /api/clima/evaluaciones/{id} | obtener | EvaluacionSesion obtener(@PathVariable("id") Long id)

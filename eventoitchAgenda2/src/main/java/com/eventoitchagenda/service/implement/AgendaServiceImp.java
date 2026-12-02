@@ -134,10 +134,15 @@ public class AgendaServiceImp implements AgendaService {
     @Transactional(isolation = Isolation.SERIALIZABLE)
     public AgendaDto actualizar(Long id, AgendaDto dto) {
         validarDatos(dto);
-        validarId(dto.getEspacioId(), "espacioId");
         Agenda entity = bloquearAgenda(id);
         if (!entity.getEventoId().equals(dto.getEventoId()))
             throw new ApiException(HttpStatus.BAD_REQUEST, "El evento de una agenda no puede cambiar");
+        // El cliente no elige el espacio: Eventos es su fuente de verdad.
+        dto.setEspacioId(dto.getEstadoDisponibilidad() == EstadoDisponibilidad.CANCELADO
+            ? entity.getEspacioId() : consultarEventoActivo(dto.getEventoId()).espacioId());
+        if (esAmpliacion(entity, dto)) return ampliar(entity, dto);
+        boolean cambiarSesiones = !mismosDatos(entity, dto)
+            || (dto.getEstadoDisponibilidad() != null && dto.getEstadoDisponibilidad() != entity.getEstadoDisponibilidad());
         if (!mismosDatos(entity, dto)) {
             if (sesiones.findByAgendaIdOrderByFechaOriginal(id).stream().anyMatch(this::iniciada))
                 throw new ApiException(HttpStatus.CONFLICT, "El rango y horario historicos se conservan; modifique solo sesiones futuras");
@@ -177,7 +182,7 @@ public class AgendaServiceImp implements AgendaService {
         entity.setEstadoDisponibilidad(estado);
         validarConvocatoria(entity);
         entity=repository.saveAndFlush(entity);
-        sincronizarSesiones(entity);
+        if (cambiarSesiones) sincronizarSesiones(entity);
         solicitudes.save(new SolicitudQr(entity.getEventoId()));
         return resumen(entity);
     }
@@ -216,6 +221,59 @@ public class AgendaServiceImp implements AgendaService {
     private void exigirSinInscripciones(Agenda agenda) {
         if (remoto.consultar("Inscripciones", () -> inscripcionesAgenda.tieneActivas(agenda.getId())))
             throw new ApiException(HttpStatus.CONFLICT, "La agenda tiene inscripciones activas y su horario no puede cambiar");
+    }
+
+    private boolean esAmpliacion(Agenda agenda, AgendaDto dto) {
+        return agenda.getEstadoDisponibilidad() == EstadoDisponibilidad.RESERVADO
+            && (dto.getEstadoDisponibilidad() == null || dto.getEstadoDisponibilidad() == EstadoDisponibilidad.RESERVADO)
+            && Objects.equals(agenda.getFechaInicio(), dto.getFechaInicio())
+            && dto.getFechaFin().isAfter(agenda.getFechaFin());
+    }
+
+    /** Plan compartido con Inscripciones antes de comprobar los horarios de los alumnos. */
+    public List<SesionAgendaRequestDto> preverAmpliacion(Long id, AgendaDto dto) {
+        validarDatos(dto);
+        Agenda agenda = buscar(id);
+        if (!agenda.getEventoId().equals(dto.getEventoId()))
+            throw new ApiException(HttpStatus.BAD_REQUEST, "El evento de una agenda no puede cambiar");
+        if (!esAmpliacion(agenda, dto)) return List.of();
+        var nuevas = new java.util.ArrayList<SesionAgendaRequestDto>();
+        for (var dia = agenda.getFechaFin().plusDays(1); !dia.isAfter(dto.getFechaFin()); dia = dia.plusDays(1)) {
+            if (!dia.atTime(dto.getHoraInicio()).isAfter(LocalDateTime.now(ZoneId.of("America/Mexico_City"))))
+                throw new ApiException(HttpStatus.CONFLICT, "Solo se pueden agregar sesiones futuras");
+            nuevas.add(new SesionAgendaRequestDto(dia, dto.getHoraInicio(), dto.getHoraFin(), EstadoDisponibilidad.RESERVADO));
+        }
+        return nuevas;
+    }
+
+    private AgendaDto ampliar(Agenda agenda, AgendaDto dto) {
+        var nuevas = preverAmpliacion(agenda.getId(), dto);
+        if (!Objects.equals(agenda.getEspacioId(), dto.getEspacioId()))
+            throw new ApiException(HttpStatus.CONFLICT, "El espacio del evento cambio; revise la programacion existente antes de ampliarla");
+        validarEspacioDisponible(dto.getEspacioId());
+        var originales = sesiones.findByAgendaIdOrderByFechaOriginal(agenda.getId());
+        for (var nueva : nuevas) {
+            if (originales.stream().anyMatch(s -> s.getFechaOriginal().equals(nueva.fecha())))
+                throw new ApiException(HttpStatus.CONFLICT, "Ya existe una sesion historica para " + nueva.fecha());
+            var sesion = new SesionAgenda();
+            sesion.setAgendaId(agenda.getId()); sesion.setEventoId(agenda.getEventoId());
+            sesion.setEspacioId(dto.getEspacioId()); sesion.setFechaOriginal(nueva.fecha());
+            sesion.setFecha(nueva.fecha()); sesion.setHoraInicio(nueva.horaInicio()); sesion.setHoraFin(nueva.horaFin());
+            sesion.setEstadoDisponibilidad(EstadoDisponibilidad.RESERVADO);
+            sesiones.saveAndFlush(sesion);
+            comprobarOcupacion(sesion);
+            avisos.registrar(sesion, "Sin sesion", "Nueva sesion agregada a la agenda");
+        }
+        agenda.setFechaFin(dto.getFechaFin());
+        agenda.setHoraInicio(dto.getHoraInicio()); agenda.setHoraFin(dto.getHoraFin());
+        if (dto.getPublicada() != null) agenda.setPublicada(dto.getPublicada());
+        if (dto.getInscripcionInicio() != null || dto.getInscripcionFin() != null) {
+            agenda.setInscripcionInicio(dto.getInscripcionInicio()); agenda.setInscripcionFin(dto.getInscripcionFin());
+        }
+        validarConvocatoria(agenda);
+        repository.saveAndFlush(agenda);
+        solicitudes.save(new SolicitudQr(agenda.getEventoId()));
+        return resumen(agenda);
     }
 
     private void validarConvocatoria(Agenda agenda) {

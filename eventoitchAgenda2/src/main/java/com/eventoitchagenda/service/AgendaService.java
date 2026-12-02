@@ -16,6 +16,7 @@ public interface AgendaService {
     AgendaDto obtener(Long id);
     AgendaDto crear(AgendaDto dto);
     AgendaDto actualizar(Long id, AgendaDto dto);
+    List<SesionAgendaRequestDto> preverAmpliacion(Long id, AgendaDto dto);
     void eliminar(Long id);
     void cancelarPorEvento(Long eventoId);
     DisponibilidadDto consultarDisponibilidad(Long espacioId, LocalDate fecha,

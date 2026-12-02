@@ -42,7 +42,7 @@ public class TokenServicio {
 		}
 		if (secreto.isBlank()) {
 			throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-					"Falta configurar la identidad del servicio de reportes");
+					"Falta AUTH_CLIENT_SECRET para el servicio reportes; el token del usuario no sustituye esta credencial");
 		}
 		HttpHeaders headers = new HttpHeaders();
 		headers.setBasicAuth(clienteId, secreto);
@@ -53,9 +53,14 @@ public class TokenServicio {
 		try {
 			respuesta = http.postForObject(url,
 					new HttpEntity<>(formulario, headers), RespuestaToken.class);
-		} catch (RestClientException exception) {
+		} catch (org.springframework.web.client.HttpClientErrorException exception) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Autenticacion rechazo la identidad de " + clienteId
+                    + "; comprobar AUTH_CLIENT_SECRET y AUTH_" + clienteId.toUpperCase(java.util.Locale.ROOT)
+                    + "_SECRET en Autenticacion", exception);
+        } catch (RestClientException exception) {
 			throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-					"Autenticacion de servicio no disponible", exception);
+					"No se pudo contactar Autenticacion para reportes; comprobar AUTH_BASE_URL y el registro Eureka", exception);
 		}
 		if (respuesta == null || respuesta.access_token() == null
 				|| !"Bearer".equals(respuesta.token_type())
