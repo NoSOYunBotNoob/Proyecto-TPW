@@ -1,0 +1,576 @@
+[
+  {
+    "consumer": "asistencia",
+    "client": "asistencia/src/main/java/itch/tpw/client/AgendaClient.java",
+    "target": "eventoitchAgenda2",
+    "method": "GET",
+    "route": "/api/agenda/{agendaId}/sesiones/historial"
+  },
+  {
+    "consumer": "asistencia",
+    "client": "asistencia/src/main/java/itch/tpw/client/AgendaClient.java",
+    "target": "eventoitchAgenda2",
+    "method": "GET",
+    "route": "/api/agenda/sesiones"
+  },
+  {
+    "consumer": "asistencia",
+    "client": "asistencia/src/main/java/itch/tpw/client/InscripcionClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripcion/{id}"
+  },
+  {
+    "consumer": "asistencia",
+    "client": "asistencia/src/main/java/itch/tpw/client/InscripcionClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripcion/evento/{idEvento}"
+  },
+  {
+    "consumer": "asistencia",
+    "client": "asistencia/src/main/java/itch/tpw/client/InscripcionClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripcion/evento/{idEvento}/conteo"
+  },
+  {
+    "consumer": "asistencia",
+    "client": "asistencia/src/main/java/itch/tpw/client/InscripcionClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripciones/buscar"
+  },
+  {
+    "consumer": "asistencia",
+    "client": "asistencia/src/main/java/itch/tpw/client/InscripcionClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripciones"
+  },
+  {
+    "consumer": "asistencia",
+    "client": "asistencia/src/main/java/itch/tpw/client/InscripcionClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripciones/historial/{id}"
+  },
+  {
+    "consumer": "asistencia",
+    "client": "asistencia/src/main/java/itch/tpw/client/QrClient.java",
+    "target": "eventoitchQr2",
+    "method": "POST",
+    "route": "/api/qr"
+  },
+  {
+    "consumer": "asistencia",
+    "client": "asistencia/src/main/java/itch/tpw/client/QrClient.java",
+    "target": "eventoitchQr2",
+    "method": "GET",
+    "route": "/api/qr/verificar"
+  },
+  {
+    "consumer": "asistencia",
+    "client": "asistencia/src/main/java/itch/tpw/client/QrClient.java",
+    "target": "eventoitchQr2",
+    "method": "PUT",
+    "route": "/api/qr/usar/{codigoHash}"
+  },
+  {
+    "consumer": "constancias",
+    "client": "constancias/src/main/java/itch/tpw/client/AsistenciaClient.java",
+    "target": "asistencia",
+    "method": "GET",
+    "route": "/api/asistencia/evento/{idEvento}/estudiante/{idEstudiante}"
+  },
+  {
+    "consumer": "constancias",
+    "client": "constancias/src/main/java/itch/tpw/client/AsistenciaClient.java",
+    "target": "asistencia",
+    "method": "GET",
+    "route": "/api/asistencia/evento/{idEvento}/estudiante/{idEstudiante}/resumen"
+  },
+  {
+    "consumer": "constancias",
+    "client": "constancias/src/main/java/itch/tpw/client/AsistenciaClient.java",
+    "target": "asistencia",
+    "method": "GET",
+    "route": "/api/asistencia/evento/{idEvento}/conteo"
+  },
+  {
+    "consumer": "constancias",
+    "client": "constancias/src/main/java/itch/tpw/client/EventoClient.java",
+    "target": "eventoitch-eventos",
+    "method": "GET",
+    "route": "/api/evento/{id}"
+  },
+  {
+    "consumer": "constancias",
+    "client": "constancias/src/main/java/itch/tpw/client/EventoClient.java",
+    "target": "eventoitch-eventos",
+    "method": "GET",
+    "route": "/api/evento"
+  },
+  {
+    "consumer": "constancias",
+    "client": "constancias/src/main/java/itch/tpw/client/EventoClient.java",
+    "target": "eventoitch-eventos",
+    "method": "PUT",
+    "route": "/api/evento/{id}/estado"
+  },
+  {
+    "consumer": "constancias",
+    "client": "constancias/src/main/java/itch/tpw/client/UsuariosApi.java",
+    "target": "eventoitch-usuarios",
+    "method": "GET",
+    "route": "/api/usuarios/internal/{id}"
+  },
+  {
+    "consumer": "eventoitch-autenticacion",
+    "client": "eventoitch-autenticacion/src/main/java/eventoitch/autenticacion/client/UsuarioClient.java",
+    "target": "eventoitch-usuarios",
+    "method": "GET",
+    "route": "/api/usuarios/internal/{id}"
+  },
+  {
+    "consumer": "eventoitch-autenticacion",
+    "client": "eventoitch-autenticacion/src/main/java/eventoitch/autenticacion/client/UsuarioClient.java",
+    "target": "eventoitch-usuarios",
+    "method": "GET",
+    "route": "/api/usuarios/admin-base"
+  },
+  {
+    "consumer": "eventoitch-eventos",
+    "client": "eventoitch-eventos/src/main/java/itch/tpw/client/AgendaClient.java",
+    "target": "eventoitchAgenda2",
+    "method": "GET",
+    "route": "/api/agenda"
+  },
+  {
+    "consumer": "eventoitch-eventos",
+    "client": "eventoitch-eventos/src/main/java/itch/tpw/client/CategoriaClient.java",
+    "target": "eventoitch-categorias",
+    "method": "GET",
+    "route": "/api/categoria/{id}"
+  },
+  {
+    "consumer": "eventoitch-eventos",
+    "client": "eventoitch-eventos/src/main/java/itch/tpw/client/EspacioClient.java",
+    "target": "eventoitch-espacios",
+    "method": "GET",
+    "route": "/api/espacio/{id}"
+  },
+  {
+    "consumer": "eventoitch-eventos",
+    "client": "eventoitch-eventos/src/main/java/itch/tpw/client/EspacioClient.java",
+    "target": "eventoitch-espacios",
+    "method": "GET",
+    "route": "/api/espacio/buscar"
+  },
+  {
+    "consumer": "eventoitch-eventos",
+    "client": "eventoitch-eventos/src/main/java/itch/tpw/client/UsuarioClient.java",
+    "target": "eventoitch-usuarios",
+    "method": "GET",
+    "route": "/api/usuarios/organizadores/{id}"
+  },
+  {
+    "consumer": "eventoitch-notificaciones",
+    "client": "eventoitch-notificaciones/src/main/java/com/eventoitch/notificaciones/client/UsuariosApi.java",
+    "target": "eventoitch-usuarios",
+    "method": "GET",
+    "route": "/api/usuarios/internal/{id}"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/AgendaClient.java",
+    "target": "eventoitchAgenda2",
+    "method": "GET",
+    "route": "/api/agenda"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/AgendaClient.java",
+    "target": "eventoitchAgenda2",
+    "method": "GET",
+    "route": "/api/agenda/{id}"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/AgendaClient.java",
+    "target": "eventoitchAgenda2",
+    "method": "GET",
+    "route": "/api/agenda/{id}/sesiones"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/AsistenciaClient.java",
+    "target": "asistencia",
+    "method": "GET",
+    "route": "/api/asistencia"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/AsistenciaClient.java",
+    "target": "asistencia",
+    "method": "GET",
+    "route": "/api/asistencia/evento/{eventoId}"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/AsistenciaClient.java",
+    "target": "asistencia",
+    "method": "GET",
+    "route": "/api/asistencia/evento/{eventoId}/estudiante/{estudianteId}"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/CategoriaClient.java",
+    "target": "eventoitch-categorias",
+    "method": "GET",
+    "route": "/api/categoria"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/CategoriaClient.java",
+    "target": "eventoitch-categorias",
+    "method": "GET",
+    "route": "/api/categoria/{id}"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/EspacioClient.java",
+    "target": "eventoitch-espacios",
+    "method": "GET",
+    "route": "/api/espacio"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/EspacioClient.java",
+    "target": "eventoitch-espacios",
+    "method": "GET",
+    "route": "/api/espacio/{id}"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/EventoClient.java",
+    "target": "eventoitch-eventos",
+    "method": "GET",
+    "route": "/api/evento"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/EventoClient.java",
+    "target": "eventoitch-eventos",
+    "method": "GET",
+    "route": "/api/evento/{id}"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/InscripcionClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripciones"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/InscripcionClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripciones/{id}"
+  },
+  {
+    "consumer": "eventoitch-reportes",
+    "client": "eventoitch-reportes/src/main/java/eventoitch/reportes/client/UsuarioClient.java",
+    "target": "eventoitch-usuarios",
+    "method": "GET",
+    "route": "/api/usuarios/internal/{id}"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/AudienciaClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripciones"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/ClimaClient.java",
+    "target": "eventoitch-clima",
+    "method": "POST",
+    "route": "/api/clima/evaluaciones"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/ContextoEventoClient.java",
+    "target": "eventoitch-eventos",
+    "method": "GET",
+    "route": "/api/evento/{id}/historial"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/CoordinacionAgendaClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "PUT",
+    "route": "/api/inscripciones/coordinacion/eventos/{id}/sede"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/CoordinacionAgendaClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "PUT",
+    "route": "/api/inscripciones/coordinacion/agendas/{id}"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/CoordinacionAgendaClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "DELETE",
+    "route": "/api/inscripciones/coordinacion/agendas/{id}"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/CoordinacionAgendaClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "PUT",
+    "route": "/api/inscripciones/coordinacion/eventos/{eventoId}/cancelar"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/CoordinacionAgendaClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "PUT",
+    "route": "/api/inscripciones/coordinacion/agendas/{id}/sesiones/{original}"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/CoordinacionAgendaClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "DELETE",
+    "route": "/api/inscripciones/coordinacion/agendas/{id}/sesiones/{original}"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/EspacioApi.java",
+    "target": "eventoitch-espacios",
+    "method": "GET",
+    "route": "/api/espacio/{id}"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/EspacioApi.java",
+    "target": "eventoitch-espacios",
+    "method": "GET",
+    "route": "/api/espacio"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/EventoApi.java",
+    "target": "eventoitch-eventos",
+    "method": "GET",
+    "route": "/api/evento/{id}"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/EventoApi.java",
+    "target": "eventoitch-eventos",
+    "method": "GET",
+    "route": "/api/evento"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/EventoApi.java",
+    "target": "eventoitch-eventos",
+    "method": "PUT",
+    "route": "/api/evento/{id}/estado"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/EventoApi.java",
+    "target": "eventoitch-eventos",
+    "method": "PUT",
+    "route": "/api/evento/{id}/sede"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/NotificacionesClient.java",
+    "target": "eventoitch-notificaciones",
+    "method": "POST",
+    "route": "/api/notificaciones/entregas"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/client/QrClient.java",
+    "target": "eventoitchQr2",
+    "method": "POST",
+    "route": "/api/qr/eventos/{eventoId}/generar"
+  },
+  {
+    "consumer": "eventoitchAgenda2",
+    "client": "eventoitchAgenda2/src/main/java/com/eventoitchagenda/repository/InscripcionesAgenda.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripciones/agendas/{agendaId}/activas"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/AgendaApi.java",
+    "target": "eventoitchAgenda2",
+    "method": "GET",
+    "route": "/api/agenda/{id}"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/AgendaApi.java",
+    "target": "eventoitchAgenda2",
+    "method": "GET",
+    "route": "/api/agenda/{id}/sesiones"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/AgendaCoordinadaApi.java",
+    "target": "eventoitchAgenda2",
+    "method": "PUT",
+    "route": "/interno/agenda/evento/{id}/sede"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/AgendaCoordinadaApi.java",
+    "target": "eventoitchAgenda2",
+    "method": "POST",
+    "route": "/interno/agenda/{id}/prever-ampliacion"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/AgendaCoordinadaApi.java",
+    "target": "eventoitchAgenda2",
+    "method": "PUT",
+    "route": "/interno/agenda/{id}"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/AgendaCoordinadaApi.java",
+    "target": "eventoitchAgenda2",
+    "method": "DELETE",
+    "route": "/interno/agenda/{id}"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/AgendaCoordinadaApi.java",
+    "target": "eventoitchAgenda2",
+    "method": "PUT",
+    "route": "/interno/agenda/evento/{id}/cancelar"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/AgendaCoordinadaApi.java",
+    "target": "eventoitchAgenda2",
+    "method": "PUT",
+    "route": "/interno/agenda/{id}/sesiones/{original}"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/AgendaCoordinadaApi.java",
+    "target": "eventoitchAgenda2",
+    "method": "PUT",
+    "route": "/interno/agenda/{id}/sesiones/{original}"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/AgendaCoordinadaApi.java",
+    "target": "eventoitchAgenda2",
+    "method": "DELETE",
+    "route": "/interno/agenda/{id}/sesiones/{original}"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/EspacioApi.java",
+    "target": "eventoitch-espacios",
+    "method": "GET",
+    "route": "/api/espacio/{id}"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/EspacioApi.java",
+    "target": "eventoitch-espacios",
+    "method": "GET",
+    "route": "/api/espacio"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/EventoApi.java",
+    "target": "eventoitch-eventos",
+    "method": "GET",
+    "route": "/api/evento/{id}"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/client/UsuariosApi.java",
+    "target": "eventoitch-usuarios",
+    "method": "GET",
+    "route": "/api/usuarios/internal/{id}"
+  },
+  {
+    "consumer": "eventoitchInscripciones2",
+    "client": "eventoitchInscripciones2/src/main/java/com/eventoitch/notificaciones/NotificacionesClient.java",
+    "target": "eventoitch-notificaciones",
+    "method": "POST",
+    "route": "/api/notificaciones/entregas"
+  },
+  {
+    "consumer": "eventoitchQr2",
+    "client": "eventoitchQr2/src/main/java/com/eventoitchqr/client/AgendaClient.java",
+    "target": "eventoitchAgenda2",
+    "method": "GET",
+    "route": "/api/agenda/{id}"
+  },
+  {
+    "consumer": "eventoitchQr2",
+    "client": "eventoitchQr2/src/main/java/com/eventoitchqr/client/AgendaClient.java",
+    "target": "eventoitchAgenda2",
+    "method": "GET",
+    "route": "/api/agenda/sesiones"
+  },
+  {
+    "consumer": "eventoitchQr2",
+    "client": "eventoitchQr2/src/main/java/com/eventoitchqr/client/AsistenciaApi.java",
+    "target": "asistencia",
+    "method": "POST",
+    "route": "/api/asistencia"
+  },
+  {
+    "consumer": "eventoitchQr2",
+    "client": "eventoitchQr2/src/main/java/com/eventoitchqr/client/AsistenciaApi.java",
+    "target": "asistencia",
+    "method": "GET",
+    "route": "/api/asistencia/evento/{eventoId}/estudiante/{estudianteId}"
+  },
+  {
+    "consumer": "eventoitchQr2",
+    "client": "eventoitchQr2/src/main/java/com/eventoitchqr/client/EventoApi.java",
+    "target": "eventoitch-eventos",
+    "method": "GET",
+    "route": "/api/evento/{id}"
+  },
+  {
+    "consumer": "eventoitchQr2",
+    "client": "eventoitchQr2/src/main/java/com/eventoitchqr/client/InscripcionClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripciones/{id}"
+  },
+  {
+    "consumer": "eventoitchQr2",
+    "client": "eventoitchQr2/src/main/java/com/eventoitchqr/client/InscripcionClient.java",
+    "target": "eventoitchInscripciones2",
+    "method": "GET",
+    "route": "/api/inscripciones/buscar"
+  },
+  {
+    "consumer": "eventoitchQr2",
+    "client": "eventoitchQr2/src/main/java/com/eventoitchqr/client/UsuariosApi.java",
+    "target": "eventoitch-usuarios",
+    "method": "GET",
+    "route": "/api/usuarios/internal/{id}"
+  }
+]

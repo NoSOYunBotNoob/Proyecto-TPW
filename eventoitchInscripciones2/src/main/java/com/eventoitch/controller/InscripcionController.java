@@ -1,0 +1,76 @@
+package com.eventoitch.controller;
+import java.net.URI;
+import java.util.List;
+import com.eventoitch.exception.ApiException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import com.eventoitch.dto.InscripcionDto;
+import com.eventoitch.service.InscripcionService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import lombok.RequiredArgsConstructor;
+// Autorizacion por rol y propietario; listas filtradas antes de serializar.
+@RestController
+@RequestMapping("/api/inscripciones")
+@RequiredArgsConstructor
+public class InscripcionController {
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.eventoitch.security.AccesoRecursos accesoSeguridad;
+    private final InscripcionService service;
+    @GetMapping("/agendas/{agendaId}/activas")
+    public boolean tieneActivas(@PathVariable("agendaId") Long agendaId) {
+        return !service.listar(null,null,com.eventoitch.entity.EstadoInscripcion.INSCRITO,
+                agendaId,PageRequest.of(0,1)).isEmpty()
+            || !service.listar(null,null,com.eventoitch.entity.EstadoInscripcion.EN_LISTA_ESPERA,
+                agendaId,PageRequest.of(0,1)).isEmpty();
+    }
+
+    @GetMapping("/buscar")
+    public InscripcionDto buscar(@RequestParam("eventoId")Long eventoId,@RequestParam("estudianteId")Long estudianteId,
+                                @RequestParam(value="agendaId",required=false)Long agendaId){
+        return service.buscar(eventoId,estudianteId,agendaId);
+    }
+    @GetMapping public List<InscripcionDto> listar(
+        @RequestParam(value="eventoId",required=false) Long eventoId,
+        @RequestParam(value="estudianteId",required=false) Long estudianteId,
+        @RequestParam(value="estado",required=false) com.eventoitch.entity.EstadoInscripcion estado,
+        @RequestParam(required=false) Long agendaId,
+        @RequestParam(required=false) Integer page,
+        @RequestParam(required=false) Integer size,
+        @RequestParam(value="ordenFecha",required=false) String ordenFecha) {
+        if ((page != null && page < 0) || (size != null && (size < 1 || size > 100)))
+            throw new ApiException(HttpStatus.BAD_REQUEST, "page debe ser >= 0 y size entre 1 y 100");
+        Pageable pagina = page == null && size == null ? Pageable.unpaged()
+            : PageRequest.of(page == null ? 0 : page, size == null ? 25 : size);
+        if (ordenFecha != null) {
+            if (!"asc".equalsIgnoreCase(ordenFecha) && !"desc".equalsIgnoreCase(ordenFecha))
+                throw new ApiException(HttpStatus.BAD_REQUEST, "ordenFecha debe ser asc o desc");
+            var direccion = org.springframework.data.domain.Sort.Direction.fromString(ordenFecha);
+            var orden = org.springframework.data.domain.Sort.by(direccion, "fechaInscripcion", "id");
+            pagina = pagina.isPaged() ? PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(), orden)
+                : Pageable.unpaged(orden);
+        }
+        // Identidad y alcance verificados por seguridad de usuarios.
+        return accesoSeguridad.filtrar(service.listar(eventoId, estudianteId, estado, agendaId, pagina));
+    }
+    @GetMapping("/estudiante/{estudianteId}")
+    public List<InscripcionDto> estudiante(@PathVariable("estudianteId") Long id) { return accesoSeguridad.filtrar(service.listar(null,id,null)); }
+    @GetMapping("/evento/{eventoId}")
+    public List<InscripcionDto> evento(@PathVariable("eventoId") Long id) {  return accesoSeguridad.filtrar(service.listar(id,null,null)); }
+    @GetMapping("/estado/{estado}")
+    public List<InscripcionDto> estado(@PathVariable("estado") com.eventoitch.entity.EstadoInscripcion estado) {  return accesoSeguridad.filtrar(service.listar(null,null,estado)); }
+    @GetMapping("/{id}") public InscripcionDto obtener(@PathVariable("id") Long id) { var resultado=service.obtener(id); return resultado; }
+    @PostMapping public ResponseEntity<InscripcionDto> crear(@Valid @RequestBody InscripcionDto dto) {
+        accesoSeguridad.validarCuerpo(dto);
+        var resultado = service.crear(dto);
+        return ResponseEntity.created(URI.create("/api/inscripciones/" + resultado.getId())).body(resultado);
+    }
+    @PutMapping("/{id}") public InscripcionDto actualizar(@PathVariable("id") Long id, @Valid @RequestBody InscripcionDto dto) {
+        accesoSeguridad.validarCuerpo(dto); return service.actualizar(id, dto); }
+    @DeleteMapping("/{id}") public ResponseEntity<Void> eliminar(@PathVariable("id") Long id) { service.eliminar(id); return ResponseEntity.noContent().build(); }
+}
+
+
+

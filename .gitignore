@@ -1,0 +1,22 @@
+# Archivos locales del IDE y de ejecucion.
+.metadata/
+**/target/
+**/build/
+**/.idea/
+**/.vscode/
+**/.settings/
+**/.classpath
+**/.project
+**/.factorypath
+**/node_modules/
+**/uploads/
+**/var/
+*.log
+Thumbs.db
+.DS_Store
+
+# Las plantillas se incluyen normalmente. Los .env reales se agregan
+# explicitamente con git add -f por instruccion del usuario.
+**/.env
+**/keys/
+*.pem
