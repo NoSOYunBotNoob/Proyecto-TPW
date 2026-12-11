@@ -1,135 +1,174 @@
 package eventoitch.autenticacion.security;
 
-import org.springframework.beans.factory.annotation.Value;
+import eventoitch.autenticacion.service.AutenticacionService;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
-import org.springframework.security.oauth2.core.OAuth2Error;
-import org.springframework.security.oauth2.core.OAuth2TokenValidator;
-import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
-import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
-import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.JwtValidators;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
-import com.nimbusds.jose.jwk.RSAKey;
-import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
-
-@Configuration
-@EnableWebSecurity
+@Configuration(proxyBeanMethods = false)
 public class SecurityConfig {
+    @Bean
+    JwtDecoder localJwtDecoder(JwtUsuarios usuarios, TokenInternoService internos) {
+        return token-> {
+            try {
+                return internos.decoder().decode(token);
+            } catch (JwtException noEsInterno) {
+                return usuarios.validar(token);
+            }
+        };
+    }
+    @Bean
+    JwtAuthenticationConverter autoridadesJwt() {
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            if ("service".equals(jwt.getClaimAsString("token_use")))
+                return List.of(new SimpleGrantedAuthority("SERVICE_INTERNO"));
+            return jwt.getClaimAsStringList("roles").stream()
+                .map(rol -> (org.springframework.security.core.GrantedAuthority)new SimpleGrantedAuthority(rol)).toList();
+        });
+        return converter;
+    }
+    @Bean
+    SecurityFilterChain seguridadHttpChain(HttpSecurity http, JwtDecoder localJwtDecoder,
+        JwtAuthenticationConverter autoridadesJwt,
+        AutenticacionService sesiones) throws Exception {
+        PathPatternRequestMatcher.Builder paths = PathPatternRequestMatcher.withDefaults();
+        http.cors(Customizer.withDefaults()).csrf(csrf->csrf.disable())
+            .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .requestCache(c->c.disable()).formLogin(f->f.disable()).httpBasic(b->b.disable()).logout(l->l.disable())
+            .authorizeHttpRequests(auth->auth
+            .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
+            .requestMatchers(paths.matcher("/actuator/health"), paths.matcher("/actuator/health/**")).permitAll()
+            .requestMatchers(org.springframework.web.cors.CorsUtils::isPreFlightRequest).permitAll()
+            .requestMatchers(
+            paths.matcher(HttpMethod.POST, "/api/autenticaciones/internal/sesiones/validar"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of(), true,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.PUT, "/api/autenticaciones/internal/usuarios/{usuarioId:-?[0-9]+}/suspension"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of(), true,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.GET, "/api/autenticaciones/internal/organizadores"),
+            paths.matcher(HttpMethod.HEAD, "/api/autenticaciones/internal/organizadores"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of(), true,
+            () -> true)))
+            .requestMatchers(paths.matcher(HttpMethod.POST, "/api/autenticaciones/login")).permitAll()
+            .requestMatchers(paths.matcher(HttpMethod.POST, "/api/autenticaciones/registro")).permitAll()
+            .requestMatchers(
+            paths.matcher(HttpMethod.GET, "/api/autenticaciones/internal/usuarios/{usuarioId:-?[0-9]+}/estado-cuenta"),
+            paths.matcher(HttpMethod.HEAD, "/api/autenticaciones/internal/usuarios/{usuarioId:-?[0-9]+}/estado-cuenta"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of(), true, () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.PUT, "/api/roles/{id:-?[0-9]+}/descripcion"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("ADMINISTRADOR"), false,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.POST, "/api/autenticaciones/me/solicitud-organizador"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("USUARIO"), false,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.PUT, "/api/autenticaciones/{id:-?[0-9]+}/solicitud-organizador"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("ADMINISTRADOR"), false,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.PUT, "/api/autenticaciones/{id:-?[0-9]+}/aprobacion"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("ADMINISTRADOR"), false,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.GET, "/api/autenticaciones/{id:-?[0-9]+}"),
+            paths.matcher(HttpMethod.HEAD, "/api/autenticaciones/{id:-?[0-9]+}"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("ADMINISTRADOR"), false,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.PUT, "/api/autenticaciones/{id:-?[0-9]+}"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("ADMINISTRADOR"), false,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.DELETE, "/api/autenticaciones/{id:-?[0-9]+}"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("ADMINISTRADOR"), false,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.POST, "/api/autenticaciones"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("ADMINISTRADOR"), false,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.GET, "/api/autenticaciones"),
+            paths.matcher(HttpMethod.HEAD, "/api/autenticaciones"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("ADMINISTRADOR"), false,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.POST, "/api/autenticaciones/logout"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("ADMINISTRADOR","ORGANIZADOR","DOCENTE","ESTUDIANTE","GENERAL_INVITADO","USUARIO"), false,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.GET, "/api/autenticaciones/me"),
+            paths.matcher(HttpMethod.HEAD, "/api/autenticaciones/me"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("ADMINISTRADOR","ORGANIZADOR","DOCENTE","ESTUDIANTE","GENERAL_INVITADO","USUARIO"), false,
+            () -> true)))
+            .requestMatchers(
+            paths.matcher(HttpMethod.PUT, "/api/autenticaciones/me"))
+            .access((a, c) -> new AuthorizationDecision(
+            permitir(a.get(), c, List.of("ADMINISTRADOR","ORGANIZADOR","DOCENTE","ESTUDIANTE","GENERAL_INVITADO","USUARIO"), false,
+            () -> true)))
+            .anyRequest().denyAll())
+            .oauth2ResourceServer(o->o.jwt(j->j.decoder(localJwtDecoder).jwtAuthenticationConverter(autoridadesJwt)))
+            .exceptionHandling(e->e.accessDeniedHandler((request, response, error)-> {
+            Object status = request.getAttribute("seguridad.errorStatus");
+            response.sendError(status instanceof Integer codigo?codigo:403);
+        }));
+        http.addFilterAfter(new ValidacionSesionFilter(token -> sesiones.validarSesion(token.getTokenValue())),
+            BearerTokenAuthenticationFilter.class);
+        return http.build();
+    }
+    private static boolean permitir(Authentication authentication, RequestAuthorizationContext context,
+        List<String> roles, boolean interno, java.util.function.BooleanSupplier comprobarRecurso) {
+        if (authentication == null || !authentication.isAuthenticated()) { return false; }
+        boolean servicio = authentication.getAuthorities().stream()
+            .anyMatch(autoridad -> autoridad.getAuthority().equals("SERVICE_INTERNO"));
+        if (servicio) { return interno; }
+        boolean autorizado = authentication.getAuthorities().stream()
+            .anyMatch(autoridad -> roles.contains(autoridad.getAuthority().replaceFirst("^ROLE_", "")));
+        if (!autorizado) { return false; }
+        try {
+            return Identidad.administrador() || comprobarRecurso.getAsBoolean();
+        } catch (org.springframework.web.server.ResponseStatusException ex) {
+            context.getRequest().setAttribute("seguridad.errorStatus", ex.getStatusCode().value());
+            return false;
+        }
+    }
 
-	@Value("${jwt.issuer}")
-	private String issuer;
-	@Value("${jwt.audience}")
-	private String audience;
-	
-	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		http
-			.csrf(AbstractHttpConfigurer::disable).cors(c -> {})
-			.sessionManagement((session) -> session
-					.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-			.authorizeHttpRequests((authorize) -> authorize
-.requestMatchers(HttpMethod.GET,"/api/autenticaciones/internal/usuarios/*/roles").hasAuthority("SERVICE_EVENTOS")
-.requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
-.requestMatchers(HttpMethod.POST, "/api/autenticaciones", "/api/autenticaciones/").hasRole("ADMIN")
-					.requestMatchers(HttpMethod.GET,
-							"/api/autenticaciones/me")
-							.hasAnyRole("USUARIO","ESTUDIANTE","DOCENTE","INVITADO","ORGANIZADOR","ADMIN")
-					.requestMatchers(HttpMethod.PUT,
-							"/api/autenticaciones/me")
-							.hasAnyRole("USUARIO","ESTUDIANTE","DOCENTE","INVITADO","ORGANIZADOR","ADMIN")
-					.requestMatchers("/api/autenticaciones/*/roles/**")
-							.hasRole("ADMIN")
-					.requestMatchers(HttpMethod.GET,
-							"/api/autenticaciones",
-							"/api/autenticaciones/",
-							"/api/autenticaciones/*")
-							.hasRole("ADMIN")
-					.requestMatchers(HttpMethod.PUT,
-							"/api/autenticaciones/*")
-							.hasRole("ADMIN")
-					.requestMatchers(HttpMethod.DELETE,
-							"/api/autenticaciones/*")
-							.hasRole("ADMIN")
-					.requestMatchers("/api/roles", "/api/roles/**")
-							.hasRole("ADMIN")
-					.requestMatchers(HttpMethod.POST,
-							"/api/autenticaciones/login",
-							"/api/autenticaciones/login/", "/api/autenticaciones/servicios/token").permitAll()
-					.requestMatchers("/.well-known/jwks.json", "/error")
-							.permitAll()
-					.anyRequest().denyAll())
-			.oauth2ResourceServer((oauth2) -> oauth2
-					.jwt((jwt) -> jwt.jwtAuthenticationConverter(
-							jwtAuthenticationConverter())));
-		return http.build();
-	}
-	
-	@Bean
-	PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder();
-	}
-	
-	@Bean
-	JwtEncoder jwtEncoder(RSAKey rsaKey) {
-		JWKSource<SecurityContext> jwkSource =
-				new ImmutableJWKSet<>(new com.nimbusds.jose.jwk.JWKSet(rsaKey));
-		return new NimbusJwtEncoder(jwkSource);
-	}
-	
-	@Bean
-	JwtDecoder jwtDecoder(RSAKey rsaKey) throws Exception {
-		NimbusJwtDecoder decoder = NimbusJwtDecoder
-				.withPublicKey(rsaKey.toRSAPublicKey())
-				.signatureAlgorithm(SignatureAlgorithm.RS256)
-				.build();
-		OAuth2TokenValidator<Jwt> issuerValidator =
-				JwtValidators.createDefaultWithIssuer(issuer);
-		OAuth2TokenValidator<Jwt> audienceValidator = (token) -> {
-			if (token.getAudience().contains(audience)) {
-				return OAuth2TokenValidatorResult.success();
-			}
-			return OAuth2TokenValidatorResult.failure(new OAuth2Error(
-					"invalid_token",
-					"El token no esta dirigido a EventoITCH",
-					null));
-		};
-		decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
-				issuerValidator, audienceValidator));
-		return decoder;
-	}
-	
-	private JwtAuthenticationConverter jwtAuthenticationConverter() {
-		JwtGrantedAuthoritiesConverter authoritiesConverter =
-				new JwtGrantedAuthoritiesConverter();
-		authoritiesConverter.setAuthoritiesClaimName("roles");
-		authoritiesConverter.setAuthorityPrefix("");
-		JwtAuthenticationConverter authenticationConverter =
-				new JwtAuthenticationConverter();
-		authenticationConverter.setJwtGrantedAuthoritiesConverter(
-				authoritiesConverter);
-		return authenticationConverter;
-	}
+    private static Long numero(String valor) {
+        try { return valor == null ? null : Long.valueOf(valor); }
+        catch (NumberFormatException ex) { return null; }
+    }
 }
-
-
-
-
-

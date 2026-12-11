@@ -23,5 +23,7 @@ public class AsistenciaReporteDto {
 	private Boolean asistio;
 	private String metodoValidacion;
 	private Integer estatus;
+	private Long sesionId;
+	private String tipoParticipante;
 
 }

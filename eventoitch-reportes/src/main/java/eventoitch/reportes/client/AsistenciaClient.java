@@ -8,8 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import eventoitch.reportes.dto.client.AsistenciaClientDto;
 
-@FeignClient(name = "${microservicios.asistencia.nombre:asistencia}",
-		url = "${microservicios.asistencia.url:}")
+@FeignClient(name="asistencia")
 public interface AsistenciaClient {
 
 	@GetMapping("/api/asistencia")

@@ -1,24 +1,18 @@
 package eventoitch.autenticacion.dto.response;
 
-import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.util.List;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
-@AllArgsConstructor
-@NoArgsConstructor
-@Getter
-@Setter
-public class LoginResponseDto {
-	
-	private String token;
-	private String tipo;
-	private Instant expiraEn;
-private Long usuarioId;
-private java.util.List<String> roles;
-	
+public record LoginResponseDto(
+		String token,
+		String tipo,
+		ZonedDateTime emitidoEn,
+		ZonedDateTime expiraEn,
+		String duracion,
+		long duracionSegundos,
+		String zonaHoraria,
+		Long usuarioId,
+		String tipoUsuario,
+		boolean aprobada,
+		List<String> roles) {
 }
-
-

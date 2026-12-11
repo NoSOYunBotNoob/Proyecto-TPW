@@ -8,8 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import eventoitch.reportes.dto.client.CategoriaClientDto;
 
-@FeignClient(name = "${microservicios.categorias.nombre:eventoitch-categorias}",
-		url = "${microservicios.categorias.url:}")
+@FeignClient(name="eventoitch-categorias")
 public interface CategoriaClient {
 
 	@GetMapping("/api/categoria")

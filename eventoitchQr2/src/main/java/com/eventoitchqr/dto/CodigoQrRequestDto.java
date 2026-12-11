@@ -4,7 +4,7 @@ import jakarta.validation.constraints.*;
 import lombok.Data;
 @Data
 public class CodigoQrRequestDto {
- @Positive private Long eventoId;
- @NotNull @Positive private Long agendaId;
- @NotNull private LocalDate fechaEvento;
+    @Positive private Long eventoId;
+    @NotNull @Positive private Long agendaId;
+    @NotNull private LocalDate fechaEvento;
 }

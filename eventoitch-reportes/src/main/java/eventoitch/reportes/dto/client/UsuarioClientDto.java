@@ -10,7 +10,7 @@ public record UsuarioClientDto(
 		String email,
 		String telefono,
 		Boolean estatus,
-		String categoriaUsuario) {
+		String tipoUsuario) {
 	public String nombreCompleto() {
 		String valor = ((nombre == null ? "" : nombre) + " "
 				+ (apellidos == null ? "" : apellidos)).trim();

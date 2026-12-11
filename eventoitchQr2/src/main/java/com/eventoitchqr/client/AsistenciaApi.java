@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient(name = "${microservicios.asistencia.nombre}", url = "${microservicios.asistencia.url}",
+@FeignClient(name="asistencia",
     path = "/api/asistencia")
 public interface AsistenciaApi {
     @PostMapping

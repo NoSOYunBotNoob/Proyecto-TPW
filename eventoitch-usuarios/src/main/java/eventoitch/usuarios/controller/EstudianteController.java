@@ -4,8 +4,6 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,68 +16,54 @@ import org.springframework.web.bind.annotation.RestController;
 import eventoitch.usuarios.dto.request.EstudianteRequestDto;
 import eventoitch.usuarios.dto.response.EstudianteResponseDto;
 import eventoitch.usuarios.service.EstudianteService;
-import lombok.AllArgsConstructor;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/estudiantes")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class EstudianteController {
-	
-	private EstudianteService estudianteService;
-	
-	//Crear estudiante
+
+	private final EstudianteService estudianteService;
+
 	@PostMapping
-	public ResponseEntity<EstudianteRequestDto> crearEstudiante(
-			@Valid @RequestBody EstudianteRequestDto dto){
-		EstudianteRequestDto nuevoEstudiante = estudianteService.crearEstudiante(dto);
-		return new ResponseEntity<>(nuevoEstudiante, HttpStatus.CREATED);
-	}
-	
-	//Listar/Buscar estudiantes
-	@GetMapping
-	public ResponseEntity<List<EstudianteResponseDto>> listarTodosEstudiantes (){
-		List<EstudianteResponseDto> estudiantes = estudianteService.listarTodosEstudiantes();
-		return ResponseEntity.ok(estudiantes);
-	}
-	
-	@GetMapping("{id}")
-	public ResponseEntity<EstudianteResponseDto> buscarEstudiantePorId(
-			@PathVariable @Positive(message = "El id no es valido") Long id) {
-		EstudianteResponseDto estudiante = estudianteService.buscarEstudiantePorId(id);
-		return ResponseEntity.ok(estudiante);
+	public ResponseEntity<EstudianteResponseDto> crearEstudiante(@Valid @RequestBody EstudianteRequestDto dto) {
+		return new ResponseEntity<>(estudianteService.crearEstudiante(dto), HttpStatus.CREATED);
 	}
 
-	@GetMapping("/me")
-	public ResponseEntity<EstudianteResponseDto> buscarMiPerfil(
-			@AuthenticationPrincipal Jwt jwt) {
-		Number usuarioId = jwt.getClaim("usuarioId");
-		return ResponseEntity.ok(
-				estudianteService.buscarEstudiantePorId(usuarioId.longValue()));
+	@GetMapping
+	public ResponseEntity<List<EstudianteResponseDto>> listarTodosEstudiantes() {
+		return ResponseEntity.ok(estudianteService.listarTodosEstudiantes());
 	}
-	
+
+	@GetMapping("/{id}")
+	public ResponseEntity<EstudianteResponseDto> buscarEstudiantePorId(
+			@PathVariable("id") @Positive(message = "El id no es valido") Long id) {
+		return ResponseEntity.ok(estudianteService.buscarEstudiantePorId(id));
+	}
+
 	@GetMapping("/activos")
-	public ResponseEntity<List<EstudianteResponseDto>> listarEstudiantesActivos (){
-		List<EstudianteResponseDto> estudiantes = estudianteService.listarPorEstatus(true);
-		return ResponseEntity.ok(estudiantes);
+	public ResponseEntity<List<EstudianteResponseDto>> listarEstudiantesActivos() {
+		return ResponseEntity.ok(estudianteService.listarPorEstatus(true));
 	}
-	
-	//Modificar estudiante
-	@PutMapping("{id}")
-	public ResponseEntity<EstudianteRequestDto> modificarEstudiante(
-			@PathVariable @Positive(message = "El id no es valido") Long id,
-			@Valid @RequestBody EstudianteRequestDto dto){
-		EstudianteRequestDto estudiante = estudianteService.modificarEstudiante(id, dto);
-		return ResponseEntity.ok(estudiante);
+
+	@PutMapping("/{id}")
+	public ResponseEntity<EstudianteResponseDto> modificarEstudiante(
+			@PathVariable("id") @Positive(message = "El id no es valido") Long id,
+			@Valid @RequestBody EstudianteRequestDto dto) {
+		return ResponseEntity.ok(estudianteService.modificarEstudiante(id, dto));
 	}
-	
-	//Eliminar estudiante
-	@DeleteMapping("{id}")
+
+	@DeleteMapping("/{id}")
 	public ResponseEntity<String> eliminarEstudiante(
-			@PathVariable @Positive(message = "El id no es valido") Long id){
+			@PathVariable("id") @Positive(message = "El id no es valido") Long id) {
 		estudianteService.eliminarEstudiante(id);
 		return ResponseEntity.ok("Estudiante eliminado correctamente");
 	}
-	
+
+	@GetMapping("/me")
+	public ResponseEntity<EstudianteResponseDto> buscarMiPerfil() {
+        return ResponseEntity.ok(estudianteService.buscarEstudiantePorId(eventoitch.usuarios.security.Identidad.usuarioId()));
+    }
 }

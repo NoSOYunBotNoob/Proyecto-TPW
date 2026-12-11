@@ -1,5 +1,0 @@
-spring.application.name=eventoitch-autenticacion
-server.port=${SERVER_PORT:7072}
-jwt.expiration=${JWT_EXPIRATION:60}
-jwt.service-expiration=${JWT_SERVICE_EXPIRATION:60}
-auth.admin.initialize=${AUTH_ADMIN_INITIALIZE:false}

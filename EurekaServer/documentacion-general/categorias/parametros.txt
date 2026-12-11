@@ -1,2 +1,0 @@
-spring.application.name=eventoitch-categorias
-server.port=${SERVER_PORT:8081}

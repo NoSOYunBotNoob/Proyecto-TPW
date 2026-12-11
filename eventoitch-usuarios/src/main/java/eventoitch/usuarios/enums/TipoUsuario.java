@@ -1,0 +1,10 @@
+package eventoitch.usuarios.enums;
+
+public enum TipoUsuario {
+	ESTUDIANTE,
+	ESTUDIANTE_ORGANIZADOR,
+	DOCENTE,
+	DOCENTE_ORGANIZADOR,
+	GENERAL_INVITADO,
+	ADMINISTRADOR
+}

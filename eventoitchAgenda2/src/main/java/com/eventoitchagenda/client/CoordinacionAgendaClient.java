@@ -3,13 +3,18 @@ package com.eventoitchagenda.client;
 import com.eventoitchagenda.dto.AgendaDto;
 import com.eventoitchagenda.dto.SesionAgendaDto;
 import com.eventoitchagenda.dto.SesionAgendaRequestDto;
+import com.eventoitchagenda.dto.TrasladoSedeRequest;
+import com.eventoitchagenda.dto.TrasladoSedeResponse;
 import java.time.LocalDate;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
-@FeignClient(name="${microservicios.inscripciones.nombre:eventoitchInscripciones2}",
-    contextId="coordinacionAgenda", url="${microservicios.inscripciones.url:}")
+@FeignClient(name="eventoitchInscripciones2",
+    contextId="coordinacionAgenda")
 public interface CoordinacionAgendaClient {
+    @PutMapping("/api/inscripciones/coordinacion/eventos/{id}/sede")
+    TrasladoSedeResponse trasladarSede(@PathVariable("id") Long id,@RequestBody TrasladoSedeRequest dto);
+
     @PutMapping("/api/inscripciones/coordinacion/agendas/{id}")
     AgendaDto actualizar(@PathVariable("id") Long id, @RequestBody AgendaDto dto);
 

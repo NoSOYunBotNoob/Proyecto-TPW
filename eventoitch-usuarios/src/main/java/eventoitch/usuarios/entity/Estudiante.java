@@ -17,13 +17,16 @@ import lombok.Setter;
 @Setter
 @Entity
 public class Estudiante {
+
 	@Id
 	@Column(name = "usuario_id")
 	private Long usuarioId;
+
 	@OneToOne(optional = false)
 	@MapsId
 	@JoinColumn(name = "usuario_id", nullable = false)
 	private Usuario usuario;
+
 	@Column(name = "numero_control", nullable = false, unique = true, length = 8)
 	private String numeroControl;
 }

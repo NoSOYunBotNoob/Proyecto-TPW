@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
-@FeignClient(name="eventoitch-clima",url="${microservicios.clima.url:}")
+@FeignClient(name="eventoitch-clima")
 public interface ClimaClient {
     @PostMapping("/api/clima/evaluaciones")
     Respuesta evaluar(@RequestBody Solicitud solicitud);

@@ -17,6 +17,11 @@ public class ApiExceptionHandler {
     }
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ErrorApi> negocio(ApiException ex, HttpServletRequest req) { return error(ex.getStatus(), ex.getMessage(), req, Map.of()); }
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ErrorApi> accesoDenegado(
+            org.springframework.security.access.AccessDeniedException ex, HttpServletRequest req) {
+        return error(HttpStatus.FORBIDDEN, ex.getMessage(), req, Map.of());
+    }
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorApi> validar(MethodArgumentNotValidException ex, HttpServletRequest req) {
         Map<String,String> campos = new LinkedHashMap<>();
@@ -24,7 +29,7 @@ public class ApiExceptionHandler {
         return error(HttpStatus.BAD_REQUEST, "Datos invalidos", req, campos);
     }
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
-    public ResponseEntity<ErrorApi> formato(Exception ex, HttpServletRequest req) { return error(HttpStatus.BAD_REQUEST, "JSON, tipo de dato o estado invalido. Estados: INSCRITO, CANCELADO, EN_LISTA_ESPERA", req, Map.of()); }
+    public ResponseEntity<ErrorApi> formato(Exception ex, HttpServletRequest req) { return error(HttpStatus.BAD_REQUEST, "JSON, tipo de dato o estado invalido para esta operacion", req, Map.of()); }
     @ExceptionHandler({DataIntegrityViolationException.class, ConcurrencyFailureException.class})
     public ResponseEntity<ErrorApi> conflicto(Exception ex, HttpServletRequest req) { return error(HttpStatus.CONFLICT, "Conflicto de inscripcion o modificacion concurrente; consulte el registro antes de reintentar", req, Map.of()); }
     @ExceptionHandler(DataAccessException.class)

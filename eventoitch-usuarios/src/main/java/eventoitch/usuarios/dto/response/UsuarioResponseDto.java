@@ -10,13 +10,13 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UsuarioResponseDto {
-	
+
 	private Long usuarioId;
 	private String nombre;
 	private String apellidos;
 	private String email;
 	private String telefono;
+	private String urlFotografia;
 	private Boolean estatus;
-	private String categoriaUsuario;
-
+	private String tipoUsuario;
 }

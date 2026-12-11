@@ -32,9 +32,10 @@ build/
 ### VS Code ###
 .vscode/
 
+
+
+# Fotografias de usuarios; archivos de ejecucion fuera del codigo.
+/var/usuarios/fotos/
+
+# Configuracion y credenciales de la prueba local
 .env
-keys/
-
-
-
-

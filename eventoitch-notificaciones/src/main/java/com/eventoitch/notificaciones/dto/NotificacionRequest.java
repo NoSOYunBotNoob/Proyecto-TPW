@@ -7,6 +7,12 @@ import jakarta.validation.constraints.Positive;
 
 public class NotificacionRequest {
 
+    @Positive
+    private Long eventoId;
+
+    public Long getEventoId() { return eventoId; }
+    public void setEventoId(Long eventoId) { this.eventoId = eventoId; }
+
     @NotNull(message = "El ID del usuario es obligatorio")
     @Positive(message = "El ID del usuario debe ser mayor a cero")
     private Long usuarioId;

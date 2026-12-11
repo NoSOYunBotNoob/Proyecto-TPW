@@ -9,8 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import eventoitch.reportes.dto.client.InscripcionClientDto;
 
-@FeignClient(name = "${microservicios.inscripciones.nombre:eventoitchInscripciones2}",
-		url = "${microservicios.inscripciones.url:}")
+@FeignClient(name="eventoitchInscripciones2")
 public interface InscripcionClient {
 
 	@GetMapping("/api/inscripciones")

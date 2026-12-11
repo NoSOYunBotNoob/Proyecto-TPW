@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -17,6 +18,6 @@ public class UsuarioResponseDto {
 	private String email;
 	private String telefono;
 	private Boolean estatus;
-	private String categoriaUsuario;
+	private String tipoUsuario;
 	
 }

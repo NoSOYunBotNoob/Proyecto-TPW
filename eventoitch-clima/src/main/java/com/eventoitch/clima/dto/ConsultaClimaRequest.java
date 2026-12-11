@@ -1,18 +1,17 @@
 
 package com.eventoitch.clima.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+// Compatibilidad: una ciudad enviada por clientes antiguos no selecciona otra ubicacion.
+@JsonIgnoreProperties({"ciudad"})
 public class ConsultaClimaRequest {
 
     @NotNull(message = "El ID del evento es obligatorio")
     @Positive(message = "El ID del evento debe ser mayor a cero")
     private Long eventoId;
-
-    @NotBlank(message = "La ciudad es obligatoria")
-    private String ciudad;
 
     public ConsultaClimaRequest() {
     }
@@ -25,11 +24,4 @@ public class ConsultaClimaRequest {
         this.eventoId = eventoId;
     }
 
-    public String getCiudad() {
-        return ciudad;
-    }
-
-    public void setCiudad(String ciudad) {
-        this.ciudad = ciudad;
-    }
 }

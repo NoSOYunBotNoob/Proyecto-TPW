@@ -12,8 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import eventoitch.reportes.dto.client.AgendaClientDto;
 import eventoitch.reportes.dto.client.SesionAgendaClientDto;
 
-@FeignClient(name = "${microservicios.agenda.nombre:eventoitchAgenda2}",
-		url = "${microservicios.agenda.url:}")
+@FeignClient(name="eventoitchAgenda2")
 public interface AgendaClient {
 
 	@GetMapping("/api/agenda")

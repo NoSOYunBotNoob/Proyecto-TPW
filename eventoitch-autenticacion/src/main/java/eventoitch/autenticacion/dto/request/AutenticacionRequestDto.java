@@ -14,6 +14,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class AutenticacionRequestDto {
+    private Boolean solicitaOrganizador = false;
 	//id se genera automaticamente
 	@Positive(message = "El id de la autenticacion no es valido")
 	private Long id;

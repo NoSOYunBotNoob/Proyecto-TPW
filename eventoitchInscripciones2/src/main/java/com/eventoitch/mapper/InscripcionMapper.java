@@ -6,9 +6,15 @@ public final class InscripcionMapper {
     public static InscripcionDto toDto(Inscripcion e) {
         if (e == null) return null;
         InscripcionDto d = new InscripcionDto();
-        d.setId(e.getId()); d.setEventoId(e.getEventoId()); d.setAgendaId(e.getAgendaId()); d.setEstudianteId(e.getEstudianteId());
-        d.setEstado(e.getEstado()); d.setFechaInscripcion(e.getFechaInscripcion());
-        d.setEliminado(e.getEliminado()); d.setFechaEliminacion(e.getFechaEliminacion()); return d;
+        d.setId(e.getId());
+        d.setEventoId(e.getEventoId());
+        d.setAgendaId(e.getAgendaId());
+        d.setEstudianteId(e.getEstudianteId());
+        d.setEstado(e.getEstado());
+        d.setFechaInscripcion(e.getFechaInscripcion());
+        d.setEliminado(e.getEliminado());
+        d.setFechaEliminacion(e.getFechaEliminacion());
+        return d;
     }
     public static Inscripcion toEntity(InscripcionDto d) {
         if (d == null) return null;

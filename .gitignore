@@ -1,0 +1,25 @@
+# Archivos locales del IDE, dependencias y ejecucion
+.metadata/
+**/target/
+**/build/
+**/.idea/
+**/.vscode/
+**/.settings/
+**/.classpath
+**/.project
+**/.factorypath
+**/node_modules/
+**/dist/
+**/.vercel/
+**/uploads/
+**/var/
+**/keys/
+*.log
+Thumbs.db
+.DS_Store
+
+# Secretos y configuraciones locales (conservar solo .env.example)
+**/.env
+**/.env.*
+!**/.env.example
+*.pem

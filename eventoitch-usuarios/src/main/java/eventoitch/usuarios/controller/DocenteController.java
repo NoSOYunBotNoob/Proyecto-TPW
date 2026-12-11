@@ -4,8 +4,6 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,68 +16,54 @@ import org.springframework.web.bind.annotation.RestController;
 import eventoitch.usuarios.dto.request.DocenteRequestDto;
 import eventoitch.usuarios.dto.response.DocenteResponseDto;
 import eventoitch.usuarios.service.DocenteService;
-import lombok.AllArgsConstructor;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/docentes")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class DocenteController {
-	
-	private DocenteService docenteService;
-	
-	//Crear docente
+
+	private final DocenteService docenteService;
+
 	@PostMapping
-	public ResponseEntity<DocenteRequestDto> crearDocente(
-			@Valid @RequestBody DocenteRequestDto dto){
-		DocenteRequestDto nuevoDocente = docenteService.crearDocente(dto);
-		return new ResponseEntity<>(nuevoDocente, HttpStatus.CREATED);
-	}
-	
-	//Listar/Buscar docentes
-	@GetMapping
-	public ResponseEntity<List<DocenteResponseDto>> listarTodosDocentes (){
-		List<DocenteResponseDto> docentes = docenteService.listarTodosDocentes();
-		return ResponseEntity.ok(docentes);
-	}
-	
-	@GetMapping("{id}")
-	public ResponseEntity<DocenteResponseDto> buscarDocentePorId(
-			@PathVariable @Positive(message = "El id no es valido") Long id) {
-		DocenteResponseDto docente = docenteService.buscarDocentePorId(id);
-		return ResponseEntity.ok(docente);
+	public ResponseEntity<DocenteResponseDto> crearDocente(@Valid @RequestBody DocenteRequestDto dto) {
+		return new ResponseEntity<>(docenteService.crearDocente(dto), HttpStatus.CREATED);
 	}
 
-	@GetMapping("/me")
-	public ResponseEntity<DocenteResponseDto> buscarMiPerfil(
-			@AuthenticationPrincipal Jwt jwt) {
-		Number usuarioId = jwt.getClaim("usuarioId");
-		return ResponseEntity.ok(
-				docenteService.buscarDocentePorId(usuarioId.longValue()));
+	@GetMapping
+	public ResponseEntity<List<DocenteResponseDto>> listarTodosDocentes() {
+		return ResponseEntity.ok(docenteService.listarTodosDocentes());
 	}
-	
+
+	@GetMapping("/{id}")
+	public ResponseEntity<DocenteResponseDto> buscarDocentePorId(
+			@PathVariable("id") @Positive(message = "El id no es valido") Long id) {
+		return ResponseEntity.ok(docenteService.buscarDocentePorId(id));
+	}
+
 	@GetMapping("/activos")
-	public ResponseEntity<List<DocenteResponseDto>> listarDocentesActivos (){
-		List<DocenteResponseDto> docentes = docenteService.listarPorEstatus(true);
-		return ResponseEntity.ok(docentes);
+	public ResponseEntity<List<DocenteResponseDto>> listarDocentesActivos() {
+		return ResponseEntity.ok(docenteService.listarPorEstatus(true));
 	}
-	
-	//Modificar docente
-	@PutMapping("{id}")
-	public ResponseEntity<DocenteRequestDto> modificarDocente(
-			@PathVariable @Positive(message = "El id no es valido") Long id,
-			@Valid @RequestBody DocenteRequestDto dto){
-		DocenteRequestDto docente = docenteService.modificarDocente(id, dto);
-		return ResponseEntity.ok(docente);
+
+	@PutMapping("/{id}")
+	public ResponseEntity<DocenteResponseDto> modificarDocente(
+			@PathVariable("id") @Positive(message = "El id no es valido") Long id,
+			@Valid @RequestBody DocenteRequestDto dto) {
+		return ResponseEntity.ok(docenteService.modificarDocente(id, dto));
 	}
-	
-	//Eliminar docente
-	@DeleteMapping("{id}")
+
+	@DeleteMapping("/{id}")
 	public ResponseEntity<String> eliminarDocente(
-			@PathVariable @Positive(message = "El id no es valido") Long id){
+			@PathVariable("id") @Positive(message = "El id no es valido") Long id) {
 		docenteService.eliminarDocente(id);
 		return ResponseEntity.ok("Docente eliminado correctamente");
 	}
-	
+
+	@GetMapping("/me")
+	public ResponseEntity<DocenteResponseDto> buscarMiPerfil() {
+        return ResponseEntity.ok(docenteService.buscarDocentePorId(eventoitch.usuarios.security.Identidad.usuarioId()));
+    }
 }

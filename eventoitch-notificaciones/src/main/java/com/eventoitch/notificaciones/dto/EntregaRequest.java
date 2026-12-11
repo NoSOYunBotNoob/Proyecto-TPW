@@ -9,4 +9,5 @@ public record EntregaRequest(
     @NotNull @Positive Long eventoId,
     @Positive Long agendaId,
     @Positive Long sesionId,
+    // Se acepta por compatibilidad; el receptor solo crea el aviso interno.
     boolean correo) {}

@@ -14,12 +14,12 @@ import lombok.Setter;
 @Getter
 @Setter
 public class DocenteRequestDto {
-	
+
 	@NotBlank(message = "El RFC es obligatorio")
-	@Pattern(regexp = "^[A-Z0-9]{13}$", message = "El RFC debe contener 13 caracteres alfanumericos")
+	@Pattern(regexp = "^[A-Za-z0-9]{13}$", message = "El RFC debe contener 13 caracteres alfanumericos")
 	private String rfc;
+
 	@Valid
 	@NotNull(message = "Los datos del usuario son obligatorios")
 	private UsuarioRequestDto usuario;
-
 }

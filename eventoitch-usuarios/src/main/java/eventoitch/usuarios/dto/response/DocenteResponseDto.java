@@ -10,8 +10,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class DocenteResponseDto {
-	
+
 	private String rfc;
 	private UsuarioResponseDto usuario;
-
 }

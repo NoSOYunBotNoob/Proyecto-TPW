@@ -32,12 +32,8 @@ build/
 ### VS Code ###
 .vscode/
 
-# Claves RSA locales de desarrollo
-/keys/
-
+# Configuracion y credenciales de la prueba local
 .env
+.env.*
+!.env.example
 keys/
-
-
-
-

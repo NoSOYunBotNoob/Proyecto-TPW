@@ -10,5 +10,5 @@ public record ReporteCategoriasDto(
 
 	public record PorCategoria(Long categoriaId, String categoria,
 			long eventos, long inscripciones, long asistentes,
-			double porcentajeAsistencia) { }
+			Double porcentajeAsistencia, long personasConfirmadas, MetricasSesionesDto sesiones) { }
 }

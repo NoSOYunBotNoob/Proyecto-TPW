@@ -5,33 +5,16 @@ import eventoitch.usuarios.dto.response.UsuarioResponseDto;
 import eventoitch.usuarios.entity.Usuario;
 
 public class UsuarioMapper {
-	
-	public static UsuarioRequestDto mapToUsuarioRequestDto(Usuario usuario) {
-		return new UsuarioRequestDto(
-				usuario.getUsuarioId(),
-				usuario.getNombre(),
-				usuario.getApellidos(),
-				usuario.getEmail(),
-				usuario.getTelefono(),
-				usuario.getFotografia(),
-				usuario.getEstatus(),
-				usuario.getCategoriaUsuario()
-				);
-	}
-	
+
 	public static Usuario mapToUsuario(UsuarioRequestDto dto) {
-		return new Usuario(
-				null,
-				dto.getNombre(),
-				dto.getApellidos(),
-				dto.getEmail(),
-				dto.getTelefono(),
-				dto.getFotografia(),
-				dto.getEstatus(),
-				dto.getCategoriaUsuario()
-				);
+		Usuario usuario = new Usuario();
+		usuario.setNombre(dto.getNombre());
+		usuario.setApellidos(dto.getApellidos());
+		usuario.setEmail(dto.getEmail());
+		usuario.setTelefono(dto.getTelefono());
+		return usuario;
 	}
-	
+
 	public static UsuarioResponseDto mapToUsuarioResponseDto(Usuario usuario) {
 		return new UsuarioResponseDto(
 				usuario.getUsuarioId(),
@@ -39,11 +22,15 @@ public class UsuarioMapper {
 				usuario.getApellidos(),
 				usuario.getEmail(),
 				usuario.getTelefono(),
+				urlFoto(usuario),
 				usuario.getEstatus(),
-				usuario.getCategoriaUsuario().toString()
+				usuario.getTipoUsuario().name()
 				);
 	}
-	
-	
 
+    private static String urlFoto(Usuario usuario) {
+        String referencia=usuario.getUrlFotografia();
+        if (referencia==null || !referencia.matches("[a-f0-9-]{36}\\.(png|jpg|gif)")) return null;
+        return "/api/usuarios/" + usuario.getUsuarioId() + "/foto";
+    }
 }

@@ -17,11 +17,14 @@ public class PronosticoSesionClient {
     private final RestClient http;
     private final String url;
 
-    public PronosticoSesionClient(@Value("${clima.proveedor.url:https://api.open-meteo.com/v1/forecast}") String url) {
+    public PronosticoSesionClient(@Value("${clima.proveedor.url}") String url,
+            @Value("${clima.http.connect-timeout-ms}") long connectMs,
+            @Value("${clima.http.read-timeout-ms}") long readMs) {
         this.url=url;
-        var cliente=java.net.http.HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+        if(connectMs<=0 || readMs<=0)throw new IllegalArgumentException("Los tiempos del proveedor climatico deben ser positivos");
+        var cliente=java.net.http.HttpClient.newBuilder().connectTimeout(Duration.ofMillis(connectMs)).build();
         var fabrica=new JdkClientHttpRequestFactory(cliente);
-        fabrica.setReadTimeout(Duration.ofSeconds(5));
+        fabrica.setReadTimeout(Duration.ofMillis(readMs));
         this.http=RestClient.builder().requestFactory(fabrica).build();
     }
 

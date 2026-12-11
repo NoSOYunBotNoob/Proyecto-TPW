@@ -11,11 +11,11 @@ public record FiltrosAplicadosDto(
 		Long categoriaId,
 		Long espacioId,
 		String estadoEvento,
-		String estadoInscripcion) {
+		String estadoInscripcion, String criterioFecha, String zonaHoraria) {
 
 	public static FiltrosAplicadosDto desde(ReporteFiltroDto filtro) {
 		return new FiltrosAplicadosDto(filtro.getFechaInicio(), filtro.getFechaFin(),
 				filtro.getEventoId(), filtro.getCategoriaId(), filtro.getEspacioId(),
-				filtro.getEstadoEvento(), filtro.getEstadoInscripcion());
+				filtro.getEstadoEvento(), filtro.getEstadoInscripcion(), "FECHA_SESION", "America/Mexico_City");
 	}
 }

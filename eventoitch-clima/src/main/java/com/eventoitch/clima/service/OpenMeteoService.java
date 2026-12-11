@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -14,9 +15,29 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class OpenMeteoService {
 
     private final RestClient restClient;
+    private final BigDecimal latitud;
+    private final BigDecimal longitud;
+    private final String proveedorUrl;
+    private final String ciudad;
+    private final String zonaHoraria;
 
-    public OpenMeteoService() {
-        this.restClient = RestClient.create();
+    public OpenMeteoService(@Value("${app.clima.latitud:17.55}") BigDecimal latitud,
+            @Value("${app.clima.longitud:-99.5}") BigDecimal longitud,
+            @Value("${clima.proveedor.url}") String proveedorUrl,
+            @Value("${app.clima.ciudad}") String ciudad,
+            @Value("${app.zona-horaria}") String zonaHoraria,
+            @Value("${clima.http.connect-timeout-ms}") long connectMs,
+            @Value("${clima.http.read-timeout-ms}") long readMs) {
+        if(connectMs<=0 || readMs<=0)throw new IllegalArgumentException("Los tiempos del proveedor climatico deben ser positivos");
+        var cliente=java.net.http.HttpClient.newBuilder().connectTimeout(java.time.Duration.ofMillis(connectMs)).build();
+        var fabrica=new org.springframework.http.client.JdkClientHttpRequestFactory(cliente);
+        fabrica.setReadTimeout(java.time.Duration.ofMillis(readMs));
+        this.restClient = RestClient.builder().requestFactory(fabrica).build();
+        this.latitud=latitud;
+        this.longitud=longitud;
+        this.proveedorUrl=proveedorUrl;
+        this.ciudad=ciudad;
+        this.zonaHoraria=java.time.ZoneId.of(zonaHoraria).getId();
     }
 
     public record ClimaActual(
@@ -29,57 +50,16 @@ public class OpenMeteoService {
             Integer codigoClimatico) {
     }
 
-    public ClimaActual consultarClima(String ciudad) {
-
-        // 1. Buscar la ciudad mediante Geocoding API
-        URI geocodingUri = UriComponentsBuilder
-                .fromUriString("https://geocoding-api.open-meteo.com/v1/search")
-                .queryParam("name", ciudad)
-                .queryParam("count", 1)
-                .queryParam("language", "es")
-                .queryParam("format", "json")
-                .queryParam("countryCode", "MX")
-                .build()
-                .encode()
-                .toUri();
-
-        Map<?, ?> geocoding = restClient.get()
-                .uri(geocodingUri)
-                .retrieve()
-                .body(Map.class);
-
-        if (geocoding == null || !(geocoding.get("results") instanceof List<?>)) {
-            throw new IllegalArgumentException(
-                    "No se encontró la ciudad: " + ciudad);
-        }
-
-        List<?> resultados = (List<?>) geocoding.get("results");
-
-        if (resultados.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "No se encontró la ciudad: " + ciudad);
-        }
-
-        Map<?, ?> ubicacion = (Map<?, ?>) resultados.get(0);
-
-        BigDecimal latitud = convertirDecimal(ubicacion.get("latitude"));
-        BigDecimal longitud = convertirDecimal(ubicacion.get("longitude"));
-
-        String nombreCiudad = ubicacion.get("name").toString();
-
-        if (ubicacion.get("admin1") != null) {
-            nombreCiudad += ", " + ubicacion.get("admin1");
-        }
-
-        // 2. Consultar el clima actual
+    public ClimaActual consultarClima() {
+        // Ubicacion institucional configurada; no se geocodifica una ciudad del cliente.
         URI weatherUri = UriComponentsBuilder
-                .fromUriString("https://api.open-meteo.com/v1/forecast")
+                .fromUriString(proveedorUrl)
                 .queryParam("latitude", latitud)
                 .queryParam("longitude", longitud)
                 .queryParam("current",
                         "temperature_2m,weather_code,wind_speed_10m")
                 .queryParam("hourly", "precipitation_probability")
-                .queryParam("timezone", "auto")
+                .queryParam("timezone", zonaHoraria)
                 .queryParam("forecast_days", 1)
                 .build()
                 .encode()
@@ -130,7 +110,7 @@ public class OpenMeteoService {
      }
 
         return new ClimaActual(
-                nombreCiudad,
+                ciudad,
                 latitud,
                 longitud,
                 convertirDecimal(current.get("temperature_2m")),

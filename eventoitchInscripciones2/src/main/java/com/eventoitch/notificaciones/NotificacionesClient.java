@@ -2,8 +2,7 @@ package com.eventoitch.notificaciones;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
-@FeignClient(name="eventoitch-notificaciones",contextId="notificacionesInscripciones",
-    url="${microservicios.notificaciones.url:}")
+@FeignClient(name="eventoitch-notificaciones",contextId="notificacionesInscripciones")
 public interface NotificacionesClient {
     @PostMapping("/api/notificaciones/entregas")
     Respuesta entregar(@RequestBody Solicitud solicitud);

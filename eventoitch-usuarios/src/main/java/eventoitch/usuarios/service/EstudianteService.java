@@ -6,21 +6,16 @@ import eventoitch.usuarios.dto.request.EstudianteRequestDto;
 import eventoitch.usuarios.dto.response.EstudianteResponseDto;
 
 public interface EstudianteService {
-	
-	//Crear estudiante
-	EstudianteRequestDto crearEstudiante (EstudianteRequestDto dto);
-	
-	//Listar/Buscar estudiantes
+
+	EstudianteResponseDto crearEstudiante(EstudianteRequestDto dto);
+
 	List<EstudianteResponseDto> listarTodosEstudiantes();
-	
+
 	EstudianteResponseDto buscarEstudiantePorId(Long usuarioId);
-	//Listar por estatus
+
 	List<EstudianteResponseDto> listarPorEstatus(Boolean estatus);
-	
-	//Modificar estudiante
-	EstudianteRequestDto modificarEstudiante(Long usuarioId, EstudianteRequestDto dto);
-	
-	//Eliminar estudiante
+
+	EstudianteResponseDto modificarEstudiante(Long usuarioId, EstudianteRequestDto dto);
+
 	void eliminarEstudiante(Long usuarioId);
-	
 }

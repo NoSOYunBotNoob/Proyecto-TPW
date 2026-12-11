@@ -24,6 +24,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 
+// Identidad y alcance verificados antes de agregar datos y generar PDFs.
 @RestController
 @RequestMapping("/api/reportes")
 @RequiredArgsConstructor
