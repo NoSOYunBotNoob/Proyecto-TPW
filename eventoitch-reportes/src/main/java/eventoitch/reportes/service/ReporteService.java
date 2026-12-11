@@ -1,4 +1,5 @@
 package eventoitch.reportes.service;
+import eventoitch.reportes.security.Identidad;
 
 import eventoitch.reportes.dto.request.ReporteFiltroDto;
 import eventoitch.reportes.dto.response.ReporteAsistenciaResumenDto;
@@ -22,4 +23,8 @@ public interface ReporteService {
 	ReporteCategoriasDto generarReporteCategorias(ReporteFiltroDto filtro);
 
 	ReporteEspaciosDto generarReporteEspacios(ReporteFiltroDto filtro);
+
+    boolean puedeGestionarEvento(Long eventoId);
+    boolean puedeConsultarAsistenciaEvento(Long eventoId);
+    boolean puedeConsultarParticipacion(Long estudianteId, Long eventoId);
 }

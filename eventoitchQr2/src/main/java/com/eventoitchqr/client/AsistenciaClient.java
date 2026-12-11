@@ -34,7 +34,8 @@ public class AsistenciaClient {
     }
 
     private static boolean corresponde(AsistenciaApi.Registro registro, Solicitud solicitud) {
-        return registro != null && registro.id() != null && registro.fechaHoraEntrada() != null
+        return registro != null && registro.id() != null
+            && (registro.fechaHoraEntrada() != null || "MANUAL".equals(registro.metodoValidacion()))
             && solicitud.inscripcionId().equals(registro.idInscripcion())
             && solicitud.eventoId().equals(registro.idEvento())
             && solicitud.estudianteId().equals(registro.idEstudiante())

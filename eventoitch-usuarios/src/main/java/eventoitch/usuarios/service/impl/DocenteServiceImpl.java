@@ -1,6 +1,7 @@
 package eventoitch.usuarios.service.impl;
 
 import java.util.List;
+import eventoitch.usuarios.client.SesionesAutenticacionClient;
 import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -28,20 +29,22 @@ public class DocenteServiceImpl implements DocenteService {
 
 	private final DocenteRepository docenteRepository;
 	private final UsuarioRepository usuarioRepository;
+    private final SesionesAutenticacionClient sesiones;
 	private final FotoUsuarioService fotos;
 
 	@Override
 	@Transactional
 	public DocenteResponseDto crearDocente(DocenteRequestDto dto) {
-		if (docenteRepository.existsByRfc(dto.getRfc())) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT,
-					"El RFC ya esta registrado");
-		}
-		if (usuarioRepository.existsByEmail(dto.getUsuario().getEmail())) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT,
-					"El correo electronico ya esta registrado");
-		}
+		String email = ValidacionUnicidadUsuario.normalizarTexto(dto.getUsuario().getEmail());
+		String rfc = ValidacionUnicidadUsuario.normalizarMayusculas(dto.getRfc());
+		ValidacionUnicidadUsuario.validarDocenteDisponible(
+				usuarioRepository, docenteRepository, email, rfc);
 		Docente docente = DocenteMapper.mapToDocente(dto);
+		docente.setRfc(rfc);
+		docente.getUsuario().setNombre(ValidacionUnicidadUsuario.normalizarTexto(dto.getUsuario().getNombre()));
+		docente.getUsuario().setApellidos(ValidacionUnicidadUsuario.normalizarTexto(dto.getUsuario().getApellidos()));
+		docente.getUsuario().setEmail(email);
+		docente.getUsuario().setTelefono(ValidacionUnicidadUsuario.normalizarOpcional(dto.getUsuario().getTelefono()));
 		docente.getUsuario().setEstatus(true);
 		docente.getUsuario().setTipoUsuario(TipoUsuario.DOCENTE);
 		return DocenteMapper.mapToDocenteResponseDto(guardarDocente(docente));
@@ -71,27 +74,30 @@ public class DocenteServiceImpl implements DocenteService {
 	public DocenteResponseDto modificarDocente(Long usuarioId, DocenteRequestDto dto) {
 		bloquearUsuario(usuarioId);
 		Docente docente = buscarDocente(usuarioId);
-		if (docenteRepository.existsByRfcAndUsuarioIdNot(dto.getRfc(), usuarioId)) {
+		String rfc = ValidacionUnicidadUsuario.normalizarMayusculas(dto.getRfc());
+		String email = ValidacionUnicidadUsuario.normalizarTexto(dto.getUsuario().getEmail());
+		if (docenteRepository.existsByRfcIgnoreCaseAndUsuarioIdNot(rfc, usuarioId)) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT,
 					"El RFC ya esta registrado");
 		}
-		if (usuarioRepository.existsByEmailAndUsuarioIdNot(dto.getUsuario().getEmail(), usuarioId)) {
+		if (usuarioRepository.existsByEmailIgnoreCaseAndUsuarioIdNot(email, usuarioId)) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT,
 					"El correo electronico ya esta registrado");
 		}
 		Usuario usuario = docente.getUsuario();
 		UsuarioRequestDto datosUsuario = dto.getUsuario();
-		docente.setRfc(dto.getRfc());
-		usuario.setNombre(datosUsuario.getNombre());
-		usuario.setApellidos(datosUsuario.getApellidos());
-		usuario.setEmail(datosUsuario.getEmail());
-		usuario.setTelefono(datosUsuario.getTelefono());
+		docente.setRfc(rfc);
+		usuario.setNombre(ValidacionUnicidadUsuario.normalizarTexto(datosUsuario.getNombre()));
+		usuario.setApellidos(ValidacionUnicidadUsuario.normalizarTexto(datosUsuario.getApellidos()));
+		usuario.setEmail(email);
+		usuario.setTelefono(ValidacionUnicidadUsuario.normalizarOpcional(datosUsuario.getTelefono()));
 		return DocenteMapper.mapToDocenteResponseDto(guardarDocente(docente));
 	}
 
 	@Override
 	@Transactional
 	public void eliminarDocente(Long usuarioId) {
+        sesiones.suspenderUsuario(usuarioId);
 		bloquearUsuario(usuarioId);
 		Docente docente = buscarDocente(usuarioId);
 		Usuario usuario = docente.getUsuario();

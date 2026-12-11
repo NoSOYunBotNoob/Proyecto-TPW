@@ -22,24 +22,26 @@ public class SincronizadorEstadoEvento {
     private final ApplicationEventPublisher publicador;
     private final TransactionTemplate tx;
 
-    public SincronizadorEstadoEvento(SolicitudEstadoEventoRepository pendientes,EventoApi eventos,
-            ApplicationEventPublisher publicador,PlatformTransactionManager manager) {
-        this.pendientes=pendientes;this.eventos=eventos;this.publicador=publicador;
-        tx=new TransactionTemplate(manager);
+    public SincronizadorEstadoEvento(SolicitudEstadoEventoRepository pendientes, EventoApi eventos,
+        ApplicationEventPublisher publicador, PlatformTransactionManager manager) {
+        this.pendientes = pendientes;
+        this.eventos = eventos;
+        this.publicador = publicador;
+        tx = new TransactionTemplate(manager);
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
-    @Transactional(propagation=Propagation.MANDATORY)
-    public void registrar(Long eventoId,String estado) {
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void registrar(Long eventoId, String estado) {
         if (!"REPROGRAMADO".equals(estado) && !"CANCELADO".equals(estado))
             throw new IllegalArgumentException("Estado de confirmacion de Agenda invalido");
-        pendientes.save(new SolicitudEstadoEvento(eventoId,estado));
+        pendientes.save(new SolicitudEstadoEvento(eventoId, estado));
         publicador.publishEvent(new CambioConfirmado(eventoId));
     }
 
-    @Transactional(propagation=Propagation.MANDATORY)
-    public void registrarSede(Long eventoId,Long espacioId,Long espacioAnteriorId) {
-        pendientes.save(new SolicitudEstadoEvento(eventoId,espacioId,espacioAnteriorId));
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void registrarSede(Long eventoId, Long espacioId, Long espacioAnteriorId) {
+        pendientes.save(new SolicitudEstadoEvento(eventoId, espacioId, espacioAnteriorId));
         publicador.publishEvent(new CambioConfirmado(eventoId));
     }
 
@@ -52,31 +54,31 @@ public class SincronizadorEstadoEvento {
     }
 
     // Nunca se envia un cambio de Agenda que todavia pueda revertirse.
-    @TransactionalEventListener(phase=TransactionPhase.AFTER_COMMIT)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void confirmar(CambioConfirmado cambio) {
         publicar();
     }
 
     @Scheduled(fixedDelayString="${app.eventos.sincronizacion-intervalo-ms:5000}",
-        initialDelayString="${app.eventos.sincronizacion-intervalo-ms:5000}")
-    public void publicar() {
+    initialDelayString="${app.eventos.sincronizacion-intervalo-ms:5000}")
+        public void publicar() {
         try {
-            var solicitudes=tx.execute(status -> pendientes.findTop10ByCompletadaFalseOrderByIdAsc());
-            if (solicitudes==null) return;
+            var solicitudes = tx.execute(status -> pendientes.findTop10ByCompletadaFalseOrderByIdAsc());
+            if (solicitudes == null) return;
             for (var solicitud:solicitudes) {
                 tx.executeWithoutResult(status -> {
-                    var actual=pendientes.bloquear(solicitud.getId()).orElse(null);
-                    if (actual==null || actual.isCompletada()) return;
+                    var actual = pendientes.bloquear(solicitud.getId()).orElse(null);
+                    if (actual == null || actual.isCompletada()) return;
                     // Un reintento antiguo nunca debe sobreescribir una confirmacion posterior.
-                    if (pendientes.existsByEventoIdAndCompletadaFalseAndIdLessThan(actual.getEventoId(),actual.getId())) return;
+                    if (pendientes.existsByEventoIdAndCompletadaFalseAndIdLessThan(actual.getEventoId(), actual.getId())) return;
                     actual.setIntentos(actual.getIntentos()+1);
                     try {
-                        var respuesta=actual.getEspacioId()==null
-                            ? eventos.actualizarEstado(actual.getEventoId(),new EventoApi.CambioEstado(actual.getEstado()))
-                            : eventos.actualizarSede(actual.getEventoId(),new EventoApi.CambioSede(actual.getEspacioId(),actual.getEspacioAnteriorId()));
-                        if (respuesta==null || !Objects.equals(actual.getEventoId(),respuesta.id())
-                                || (actual.getEspacioId()==null ? !actual.getEstado().equals(respuesta.estado())
-                                    : !actual.getEspacioId().equals(respuesta.espacioId()) || respuesta.esAlAireLibre()==null))
+                        var respuesta = actual.getEspacioId() == null
+                            ? eventos.actualizarEstado(actual.getEventoId(), new EventoApi.CambioEstado(actual.getEstado()))
+                            : eventos.actualizarSede(actual.getEventoId(), new EventoApi.CambioSede(actual.getEspacioId(), actual.getEspacioAnteriorId()));
+                        if (respuesta == null || !Objects.equals(actual.getEventoId(), respuesta.id())
+                            || (actual.getEspacioId() == null ? !actual.getEstado().equals(respuesta.estado())
+                            : !actual.getEspacioId().equals(respuesta.espacioId()) || respuesta.esAlAireLibre() == null))
                             throw new IllegalStateException("Eventos no confirmo el estado solicitado");
                         actual.setCompletada(true);
                         actual.setUltimoError(null);
@@ -88,7 +90,7 @@ public class SincronizadorEstadoEvento {
             }
         } catch (RuntimeException ex) {
             // Agenda ya confirmo: conservar la solicitud para el proximo ciclo.
-            org.slf4j.LoggerFactory.getLogger(getClass()).warn("Sincronizacion de Eventos pendiente ({})",ex.getClass().getSimpleName());
+            org.slf4j.LoggerFactory.getLogger(getClass()).warn("Sincronizacion de Eventos pendiente ({})", ex.getClass().getSimpleName());
         }
     }
 

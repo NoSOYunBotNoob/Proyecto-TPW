@@ -3,9 +3,20 @@ package eventoitch.autenticacion.service;
 import java.util.List;
 
 import eventoitch.autenticacion.dto.request.AutenticacionRequestDto;
+import eventoitch.autenticacion.dto.request.RegistroPublicoRequestDto;
 import eventoitch.autenticacion.dto.response.AutenticacionResponseDto;
+import eventoitch.autenticacion.dto.response.RegistroPublicoResponseDto;
 
 public interface AutenticacionService {
+    eventoitch.autenticacion.dto.response.SesionValidadaResponseDto validarSesion(String token);
+    void cerrarSesion(String jti, Long usuarioId);
+    void suspenderUsuario(Long usuarioId);
+    List<Long> listarOrganizadoresAprobados();
+    eventoitch.autenticacion.dto.response.EstadoCuentaInternaDto estadoCuentaInterna(Long usuarioId);
+
+    void inicializarAdministrador(String username, String password);
+
+    RegistroPublicoResponseDto registrarPublico(RegistroPublicoRequestDto dto);
 
     eventoitch.autenticacion.dto.response.LoginResponseDto iniciarSesion(
         eventoitch.autenticacion.dto.request.LoginRequestDto dto);
@@ -28,9 +39,6 @@ public interface AutenticacionService {
 	//Eliminar autenticacion
 	void eliminarAutenticacion(Long id);
 
-	//Asignar/Eliminar roles
-	AutenticacionResponseDto asignarRol(Long autenticacionId, Long rolId);
-	
-	AutenticacionResponseDto eliminarRol(Long autenticacionId, Long rolId);
-	
+    AutenticacionResponseDto solicitarOrganizador(Long usuarioId);
+    AutenticacionResponseDto resolverSolicitudOrganizador(Long id, boolean aprobada);
 }

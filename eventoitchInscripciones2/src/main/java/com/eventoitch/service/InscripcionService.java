@@ -16,5 +16,13 @@ public interface InscripcionService {
     InscripcionDto crear(InscripcionDto dto);
     InscripcionDto actualizar(Long id, InscripcionDto dto);
     void eliminar(Long id);
-}
 
+    boolean puedeGestionarEvento(Long eventoId);
+    boolean puedeAccederInscripcion(Long id, boolean permitePropia);
+    boolean puedeConsultarInscripcion(Long id);
+    boolean puedeConsultarInscripcionesEvento();
+    boolean puedeConsultarAlumno(Long estudianteId);
+    boolean puedeBuscarInscripcion(Long estudianteId, Long eventoId);
+    void validarSolicitudInscripcion(InscripcionDto dto, boolean modificacion);
+    List<InscripcionDto> filtrarInscripciones(List<InscripcionDto> filas);
+}

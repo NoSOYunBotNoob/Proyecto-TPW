@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
-// Contratos exclusivos para tokens internos; no representan identidad de una persona.
+// El contrato de asistencia es interno; el historico admite tambien lectura administrativa y de organizadores.
 @RestController
 @RequiredArgsConstructor
 public class InscripcionAsistenciaController {

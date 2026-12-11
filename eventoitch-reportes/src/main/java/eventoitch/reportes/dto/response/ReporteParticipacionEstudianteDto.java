@@ -8,13 +8,14 @@ public record ReporteParticipacionEstudianteDto(
 		FiltrosAplicadosDto filtros,
 		Long estudianteId,
 		String estudiante,
+		String tipoParticipante,
 		Resumen resumen,
 		List<EventoParticipacion> eventos) {
 
 	public record Resumen(long eventosInscritos, long eventosAsistidos,
-			long inasistencias, double porcentajeParticipacion) { }
+			long inasistencias, Double porcentajeParticipacion, MetricasSesionesDto sesiones) { }
 
 	public record EventoParticipacion(Long eventoId, String evento,
 			String estadoInscripcion, LocalDateTime fechaInscripcion,
-			boolean asistio, long registrosAsistencia) { }
+			boolean asistio, long registrosAsistencia, MetricasSesionesDto sesiones) { }
 }

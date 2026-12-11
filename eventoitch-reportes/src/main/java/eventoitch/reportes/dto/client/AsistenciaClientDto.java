@@ -16,5 +16,6 @@ public record AsistenciaClientDto(
 		String metodoValidacion,
 		Boolean asistio,
 		Integer estatus,
-		Long sesionId) {
+		Long sesionId,
+		LocalDateTime fechaRegistro) {
 }

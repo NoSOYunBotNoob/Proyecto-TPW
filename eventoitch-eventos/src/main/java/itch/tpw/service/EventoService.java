@@ -1,5 +1,6 @@
 
 package itch.tpw.service;
+import itch.tpw.security.Identidad;
 
 import java.util.List;
 
@@ -37,4 +38,7 @@ public interface EventoService {
     EventoResponseDto confirmarSede(Long eventoId,CambioSedeDto cambio);
 
     void deleteEvento(Long eventoId);
+
+    boolean puedeGestionarEvento(Long eventoId);
+    void validarOrganizadorSolicitado(Long organizadorId, boolean alta);
 }

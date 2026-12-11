@@ -1,25 +1,33 @@
 package com.eventoitchagenda.controller;
 
-import com.eventoitchagenda.dto.*;
+import com.eventoitchagenda.dto.AgendaDto;
+import com.eventoitchagenda.dto.SesionAgendaDto;
+import com.eventoitchagenda.dto.SesionAgendaRequestDto;
+import com.eventoitchagenda.dto.TrasladoSedeRequest;
+import com.eventoitchagenda.dto.TrasladoSedeResponse;
 import com.eventoitchagenda.service.AgendaService;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/interno/agenda")
 @RequiredArgsConstructor
 public class AgendaCoordinadaController {
-    @org.springframework.beans.factory.annotation.Autowired
-    private com.eventoitchagenda.security.AccesoRecursos accesoSeguridad;
     private final AgendaService service;
 
     @PutMapping("/evento/{id}/sede")
     public TrasladoSedeResponse trasladarSede(@PathVariable("id") Long id,
             @Valid @RequestBody TrasladoSedeRequest dto,
             @RequestHeader("X-Confirmados-Maximos") long confirmados) {
-        accesoSeguridad.validarCuerpo(dto);
         return service.trasladarSede(id,dto,confirmados);
     }
 
@@ -27,14 +35,12 @@ public class AgendaCoordinadaController {
 
     @PutMapping("/{id}")
     public AgendaDto actualizar(@PathVariable("id") Long id, @RequestBody AgendaDto dto) {
-        accesoSeguridad.validarCuerpo(dto);
         return service.actualizar(id,dto);
     }
 
     @PostMapping("/{id}/prever-ampliacion")
     public java.util.List<SesionAgendaRequestDto> preverAmpliacion(@PathVariable("id") Long id, @RequestBody AgendaDto dto) {
-        accesoSeguridad.validarCuerpo(dto);
-        return accesoSeguridad.filtrar(service.preverAmpliacion(id, dto));
+        return service.preverAmpliacion(id, dto);
     }
 
     @DeleteMapping("/{id}")
@@ -51,7 +57,6 @@ public class AgendaCoordinadaController {
     public SesionAgendaDto reprogramar(@RequestHeader(value="X-Sin-Inscripciones",defaultValue="false") boolean sinInscripciones,
             @PathVariable("id") Long id, @PathVariable("original") String original,
             @RequestBody SesionAgendaRequestDto dto) {
-        accesoSeguridad.validarCuerpo(dto);
         return service.reprogramarVerificada(id,LocalDate.parse(original),dto,sinInscripciones);
     }
 

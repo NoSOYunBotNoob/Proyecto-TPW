@@ -40,7 +40,8 @@ public class Notificacion {
     @Column(name="agenda_id") public Long agendaId;
     @Column(name="sesion_id") public Long sesionId;
     @Column(name="correo_estado",nullable=false,length=30)
-    public String correoEstado="NO_SOLICITADO";
+    // Solo avisos internos; las filas antiguas conservan su estado de correo.
+    public String correoEstado="DESACTIVADO";
     @Column(name="correo_destinatario",length=254)
     public String correoDestinatario;
     @Column(name="correo_intentos",nullable=false)

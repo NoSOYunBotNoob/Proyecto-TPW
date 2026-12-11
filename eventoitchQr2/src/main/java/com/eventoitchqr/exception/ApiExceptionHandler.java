@@ -31,6 +31,12 @@ public class ApiExceptionHandler {
         return error(ex.getStatus(), ex.getMessage(), request, Map.of());
     }
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ErrorApi> accesoDenegado(org.springframework.security.access.AccessDeniedException ex,
+                                                  HttpServletRequest request) {
+        return error(HttpStatus.FORBIDDEN, "No tiene permiso para realizar esta operacion", request, Map.of());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorApi> validar(MethodArgumentNotValidException ex, HttpServletRequest request) {
         Map<String, String> errores = new LinkedHashMap<>();

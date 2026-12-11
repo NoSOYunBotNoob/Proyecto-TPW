@@ -13,6 +13,8 @@ public class CorreccionAsistencia {
     private Long asistenciaId;
     @Column(nullable=false)
     private LocalDateTime fechaCorreccion;
+    @Column(name="realizada_por")
+    private Long realizadaPor;
     @Column(nullable=false,length=500)
     private String motivo;
     @Column(nullable=false,length=1000)

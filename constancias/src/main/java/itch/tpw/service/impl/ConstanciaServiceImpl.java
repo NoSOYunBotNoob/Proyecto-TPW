@@ -1,16 +1,26 @@
 package itch.tpw.service.impl;
+import itch.tpw.client.EventoClient;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.List;
+import itch.tpw.dto.ConstanciaDto;
+import itch.tpw.security.Identidad;
 
-import java.time.*;
-import java.util.*;
+import java.time.LocalDateTime;
+import java.time.Year;
+import java.time.ZoneId;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
-import java.io.ByteArrayOutputStream;
 
-import com.lowagie.text.Document;
-import com.lowagie.text.Element;
-import com.lowagie.text.FontFactory;
-import com.lowagie.text.PageSize;
-import com.lowagie.text.Paragraph;
-import com.lowagie.text.pdf.PdfWriter;
+
+
+
+
+
+
+
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -18,10 +28,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import feign.FeignException;
-import itch.tpw.client.*;
+import itch.tpw.client.AsistenciaClient;
+import itch.tpw.client.UsuarioClient;
 import itch.tpw.util.FeignErrores;
-import itch.tpw.dto.*;
-import itch.tpw.entity.*;
+import itch.tpw.dto.EventoClienteDto;
+import itch.tpw.dto.ResumenAsistenciaClienteDto;
+import itch.tpw.dto.UsuarioClienteDto;
+import itch.tpw.entity.Constancia;
+import itch.tpw.entity.RevisionConstancia;
 import itch.tpw.mapper.ConstanciaMapper;
 import itch.tpw.repository.ConstanciaRepository;
 import itch.tpw.service.ConstanciaService;
@@ -38,6 +52,7 @@ public class ConstanciaServiceImpl implements ConstanciaService {
     private EventoClient eventoClient;
     private UsuarioClient usuarioClient;
     private itch.tpw.repository.RevisionConstanciaRepository revisiones;
+    private DisenoConstanciaPdf disenoPdf;
 
     /** POST /api/constancia emite (o devuelve) la constancia de un estudiante que asistio al evento. */
     @Override
@@ -46,7 +61,7 @@ public class ConstanciaServiceImpl implements ConstanciaService {
         if (dto.getIdEstudiante() == null || dto.getIdEvento() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idEstudiante e idEvento son obligatorios");
         }
-        var resumen=comprobarResumen(dto.getIdEvento(),dto.getIdEstudiante());
+        ResumenAsistenciaClienteDto resumen=comprobarResumen(dto.getIdEvento(),dto.getIdEstudiante());
         Optional<Constancia> previa=constanciaRepository.findByIdEstudianteAndIdEvento(dto.getIdEstudiante(),dto.getIdEvento());
         if (previa.isPresent() && Integer.valueOf(1).equals(previa.get().getEstatus())
                 && Objects.equals(previa.get().getHuellaResumen(),resumen.getHuella())) {
@@ -63,7 +78,7 @@ public class ConstanciaServiceImpl implements ConstanciaService {
         }
         Constancia constancia = previa.orElse(new Constancia());
         if (constancia.getId()!=null) {
-            var revision=new RevisionConstancia();
+            RevisionConstancia revision=new RevisionConstancia();
             revision.setConstanciaId(constancia.getId());
             revision.setFolioAnterior(constancia.getFolioUnico());
             revision.setFechaEmisionAnterior(constancia.getFechaEmision());
@@ -91,7 +106,7 @@ public class ConstanciaServiceImpl implements ConstanciaService {
 
     @Override
     public ConstanciaDto getConstanciaById(Long id) {
-        var constancia=buscar(id);
+        Constancia constancia=buscar(id);
         validarDocumento(constancia);
         return ConstanciaMapper.mapToConstanciaDto(constancia);
     }
@@ -138,29 +153,12 @@ public class ConstanciaServiceImpl implements ConstanciaService {
                 .stream().filter(this::vigente).map(ConstanciaMapper::mapToConstanciaDto).collect(Collectors.toList());
     }
 
-    /** El PDF se genera dinamicamente con los datos guardados. */
+    /** Conserva la revalidacion de negocio antes de renderizar. */
     @Override
     public byte[] generarPdf(Long id) {
-        Constancia c = buscar(id);
-        validarDocumento(c);
-        try {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            Document doc = new Document(PageSize.A4.rotate(), 50, 50, 60, 60);
-            PdfWriter.getInstance(doc, out);
-            doc.open();
-            doc.add(centrado("Instituto Tecnologico de Chilpancingo", FontFactory.HELVETICA_BOLD, 20, 30));
-            doc.add(centrado("CONSTANCIA", FontFactory.HELVETICA_BOLD, 34, 30));
-            doc.add(centrado("Se otorga la presente a", FontFactory.HELVETICA, 14, 15));
-            doc.add(centrado(c.getNombreEstudiante(), FontFactory.HELVETICA_BOLD, 26, 15));
-            doc.add(centrado("por su asistencia al evento", FontFactory.HELVETICA, 14, 15));
-            doc.add(centrado(c.getTituloEvento(), FontFactory.HELVETICA_BOLD, 22, 40));
-            doc.add(centrado("Folio: " + c.getFolioUnico() + "   |   Emitida: " + c.getFechaEmision().toLocalDate(),
-                    FontFactory.HELVETICA, 11, 0));
-            doc.close();
-            return out.toByteArray();
-        } catch (Exception ex) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo generar el PDF de la constancia");
-        }
+        Constancia constancia = buscar(id);
+        ResumenAsistenciaClienteDto resumen = validarDocumento(constancia);
+        return disenoPdf.generar(constancia, resumen.getPorcentaje());
     }
 
     private ResumenAsistenciaClienteDto comprobarResumen(Long eventoId,Long estudianteId) {
@@ -182,11 +180,12 @@ public class ConstanciaServiceImpl implements ConstanciaService {
         return resumen;
     }
 
-    private void validarDocumento(Constancia constancia) {
-        var resumen=comprobarResumen(constancia.getIdEvento(),constancia.getIdEstudiante());
+    private ResumenAsistenciaClienteDto validarDocumento(Constancia constancia) {
+        ResumenAsistenciaClienteDto resumen=comprobarResumen(constancia.getIdEvento(),constancia.getIdEstudiante());
         if (!Objects.equals(constancia.getHuellaResumen(),resumen.getHuella()))
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "La programacion o asistencia cambio; solicite una nueva emision con POST /api/constancia");
+        return resumen;
     }
 
     private boolean vigente(Constancia constancia) {
@@ -199,10 +198,43 @@ public class ConstanciaServiceImpl implements ConstanciaService {
         }
     }
 
-    private Paragraph centrado(String texto, String fuente, float tam, float espacioDespues) {
-        Paragraph p = new Paragraph(texto, FontFactory.getFont(fuente, tam));
-        p.setAlignment(Element.ALIGN_CENTER);
-        p.setSpacingAfter(espacioDespues);
-        return p;
+    public boolean puedeGestionarEvento(Long eventoId) {
+        if (Identidad.administrador()) { return true; }
+        if (!Identidad.organizador() || eventoId == null) { return false; }
+        try {
+            EventoClient.AccesoEvento evento = eventoClient.accesoEvento(eventoId);
+            return evento != null && Identidad.usuarioId().equals(evento.organizadorId());
+        } catch (feign.FeignException ex) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                    "No fue posible comprobar el evento a cargo");
+        }
     }
+
+    public boolean puedeAccederConstancia(Long id, boolean lectura) {
+        if (Identidad.administrador()) { return true; }
+        if (id == null) { return false; }
+        return constanciaRepository.findById(id).map(fila ->
+                lectura && Identidad.usuarioId().equals(fila.getIdEstudiante())
+                || puedeGestionarEvento(fila.getIdEvento())).orElse(false);
+    }
+
+    public boolean puedeConsultarConstanciasEstudiante(Long estudianteId) {
+        return Identidad.administrador() || Identidad.organizador() || Identidad.usuarioId().equals(estudianteId);
+    }
+
+    public void validarSolicitudConstancia(ConstanciaDto dto, boolean alta) {
+        if (Identidad.interno() || Identidad.administrador()) { return; }
+        if ((alta && dto.getIdEvento() == null)
+                || dto.getIdEvento() != null && !puedeGestionarEvento(dto.getIdEvento())) {
+            throw new org.springframework.security.access.AccessDeniedException("Evento fuera del alcance del solicitante");
+        }
+    }
+
+    public List<ConstanciaDto> filtrarConstancias(List<ConstanciaDto> filas) {
+        if (Identidad.interno() || Identidad.administrador()) { return filas; }
+        Map<Long, Boolean> eventos = new HashMap<>();
+        return filas.stream().filter(fila -> Identidad.usuarioId().equals(fila.getIdEstudiante())
+                || fila.getIdEvento() != null && eventos.computeIfAbsent(fila.getIdEvento(), this::puedeGestionarEvento)).toList();
+    }
+
 }

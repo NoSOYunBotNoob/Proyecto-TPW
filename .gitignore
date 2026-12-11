@@ -1,4 +1,4 @@
-# Archivos locales del IDE y de ejecucion.
+# Archivos locales del IDE, dependencias y ejecucion
 .metadata/
 **/target/
 **/build/
@@ -9,14 +9,17 @@
 **/.project
 **/.factorypath
 **/node_modules/
+**/dist/
+**/.vercel/
 **/uploads/
 **/var/
+**/keys/
 *.log
 Thumbs.db
 .DS_Store
 
-# Las plantillas se incluyen normalmente. Los .env reales se agregan
-# explicitamente con git add -f por instruccion del usuario.
+# Secretos y configuraciones locales (conservar solo .env.example)
 **/.env
-**/keys/
+**/.env.*
+!**/.env.example
 *.pem

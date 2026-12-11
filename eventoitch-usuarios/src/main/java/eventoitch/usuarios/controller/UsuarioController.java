@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import eventoitch.usuarios.dto.request.RegistroUsuarioInternoRequestDto;
 import eventoitch.usuarios.dto.request.UsuarioRequestDto;
+import eventoitch.usuarios.dto.response.RegistroUsuarioInternoResponseDto;
 import eventoitch.usuarios.dto.response.UsuarioResponseDto;
 import eventoitch.usuarios.service.UsuarioService;
 import jakarta.validation.Valid;
@@ -28,10 +30,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/usuarios")
 @RequiredArgsConstructor
 public class UsuarioController {
-    @org.springframework.beans.factory.annotation.Autowired
-    private eventoitch.usuarios.security.SesionesUsuario sesionesSeguridad;
-    @org.springframework.beans.factory.annotation.Autowired
-    private eventoitch.usuarios.security.AccesoRecursos accesoSeguridad;
 
 	private final UsuarioService usuarioService;
 
@@ -64,10 +62,35 @@ public class UsuarioController {
 		return ResponseEntity.ok(usuarioService.buscarUsuarioPorId(id));
 	}
 
+	@PostMapping("/internal/registro/validar")
+	public ResponseEntity<Void> validarDisponibilidadRegistro(
+			@Valid @RequestBody RegistroUsuarioInternoRequestDto dto) {
+		usuarioService.validarDisponibilidadRegistro(dto);
+		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/internal/registro")
+	public ResponseEntity<RegistroUsuarioInternoResponseDto> registrarPersonaPublica(
+			@Valid @RequestBody RegistroUsuarioInternoRequestDto dto) {
+		return new ResponseEntity<>(usuarioService.registrarPersonaPublica(dto), HttpStatus.CREATED);
+	}
+
+	@DeleteMapping("/internal/registro/{id}")
+	public ResponseEntity<Void> revertirRegistroPublico(
+			@PathVariable("id") @Positive(message = "El id no es valido") Long id) {
+		usuarioService.revertirRegistroPublico(id);
+		return ResponseEntity.noContent().build();
+	}
+
 	@GetMapping("/admin-base")
 	public ResponseEntity<UsuarioResponseDto> buscarAdministradorBase() {
 		return ResponseEntity.ok(usuarioService.buscarAdministradorBase());
 	}
+
+    @PostMapping("/admin-base")
+    public ResponseEntity<UsuarioResponseDto> inicializarAdministradorBase() {
+        return ResponseEntity.ok(usuarioService.inicializarAdministradorBase());
+    }
 
 	@GetMapping("/nombre/{nombre}")
 	public ResponseEntity<List<UsuarioResponseDto>> buscarPorNombre(
@@ -106,7 +129,6 @@ public class UsuarioController {
 	@PutMapping("/{id}/organizador")
 	public ResponseEntity<UsuarioResponseDto> convertirEnOrganizador(
 			@PathVariable("id") @Positive(message = "El id no es valido") Long id) {
-        sesionesSeguridad.revocarUsuario(id);
 		return ResponseEntity.ok(usuarioService.convertirEnOrganizador(id));
 	}
 
@@ -120,7 +142,6 @@ public class UsuarioController {
 	@DeleteMapping("/{id}")
 	public ResponseEntity<String> eliminarUsuario(
 			@PathVariable("id") @Positive(message = "El id no es valido") Long id) {
-        sesionesSeguridad.suspenderUsuario(id);
 		usuarioService.eliminarUsuario(id);
 		return ResponseEntity.ok("Usuario eliminado correctamente");
 	}

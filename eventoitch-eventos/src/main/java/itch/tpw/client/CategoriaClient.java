@@ -9,6 +9,8 @@ import itch.tpw.dto.client.CategoriaClientDto;
 
 @FeignClient(name = "eventoitch-categorias")
 public interface CategoriaClient {
+    @GetMapping("/api/categoria")
+    java.util.List<CategoriaClientDto> listar();
 
     @GetMapping("/api/categoria/{id}")
     CategoriaClientDto getCategoriaById(

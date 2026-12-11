@@ -29,4 +29,9 @@ public interface EventoApi {
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Respuesta(Long id, Long espacioId, String titulo, Boolean estatus, String estado,
         Integer cupoMaximo,Boolean esAlAireLibre) {}
+
+    @org.springframework.web.bind.annotation.GetMapping("/{id}")
+    AccesoEvento accesoEvento(@org.springframework.web.bind.annotation.PathVariable("id") Long id);
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    record AccesoEvento(Long id, Long organizadorId) {}
 }

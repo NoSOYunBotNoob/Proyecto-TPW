@@ -1,5 +1,8 @@
 
 package com.eventoitch.notificaciones.service;
+import com.eventoitch.notificaciones.client.InscripcionClient;
+import com.eventoitch.notificaciones.client.EventoClient;
+import com.eventoitch.notificaciones.security.Identidad;
 
 import java.util.List;
 
@@ -14,13 +17,19 @@ import com.eventoitch.notificaciones.repository.TipoNotificacionRepository;
 
 @Service
 public class NotificacionService {
+    private final InscripcionClient inscripcionesAcceso;
+    private final EventoClient eventosAcceso;
 
     private final NotificacionRepository notificacionRepository;
     private final TipoNotificacionRepository tipoRepository;
 
     public NotificacionService(
             NotificacionRepository notificacionRepository,
-            TipoNotificacionRepository tipoRepository) {
+            TipoNotificacionRepository tipoRepository,
+            EventoClient eventosAcceso,
+            InscripcionClient inscripcionesAcceso) {
+        this.eventosAcceso = eventosAcceso;
+        this.inscripcionesAcceso = inscripcionesAcceso;
 
         this.notificacionRepository = notificacionRepository;
         this.tipoRepository = tipoRepository;
@@ -86,9 +95,66 @@ public class NotificacionService {
     @Transactional
     public void eliminar(Long id) {
 
-        var notificacion=buscarPorId(id);
+        Notificacion notificacion=buscarPorId(id);
         notificacion.eliminado=true;
-        if ("PENDIENTE".equals(notificacion.correoEstado)) notificacion.correoEstado="CANCELADO";
         notificacionRepository.save(notificacion);
     }
+
+
+    public boolean puedeGestionarEvento(Long eventoId) {
+        if (Identidad.administrador()) { return true; }
+        if (!Identidad.organizador() || eventoId == null) { return false; }
+        try {
+            EventoClient.AccesoEvento evento = eventosAcceso.accesoEvento(eventoId);
+            return evento != null && Identidad.usuarioId().equals(evento.organizadorId());
+        } catch (feign.FeignException ex) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                    "No fue posible comprobar el evento a cargo");
+        }
+    }
+
+    public boolean puedeAccederNotificacion(Long id) {
+        if (Identidad.administrador()) { return true; }
+        return id != null && notificacionRepository.findById(id)
+                .map(fila -> Identidad.usuarioId().equals(fila.getUsuarioId())).orElse(false);
+    }
+
+    public boolean puedeConsultarNotificacionesUsuario(Long usuarioId) {
+        return Identidad.administrador() || Identidad.usuarioId().equals(usuarioId);
+    }
+
+    public boolean puedeEnviarNotificacion(Long id) {
+        if (Identidad.administrador()) { return true; }
+        return id != null && notificacionRepository.findById(id)
+                .map(fila -> puedeGestionarEvento(fila.eventoId)).orElse(false);
+    }
+
+    public void validarDestinatarioNotificacion(NotificacionRequest solicitud) {
+        if (Identidad.interno() || Identidad.administrador()) { return; }
+        if (solicitud.getEventoId() == null || solicitud.getUsuarioId() == null
+                || !puedeGestionarEvento(solicitud.getEventoId())) {
+            throw new org.springframework.security.access.AccessDeniedException("Destinatario fuera del evento a cargo");
+        }
+        try {
+            List<InscripcionClient.Participacion> filas =
+                    inscripcionesAcceso.listarParticipacion(solicitud.getEventoId(), solicitud.getUsuarioId());
+            if (filas == null || filas.stream().noneMatch(fila -> "INSCRITO".equals(fila.estado()))) {
+                throw new org.springframework.security.access.AccessDeniedException("El destinatario debe estar inscrito");
+            }
+        } catch (feign.FeignException ex) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                    "No fue posible comprobar la inscripcion del destinatario");
+        }
+    }
+
+    public List<Notificacion> filtrarNotificaciones(List<Notificacion> filas) {
+        if (Identidad.interno() || Identidad.administrador()) { return filas; }
+        return filas.stream().filter(fila -> Identidad.usuarioId().equals(fila.getUsuarioId())).toList();
+    }
+
+    public List<TipoNotificacion> filtrarTiposNotificacion(List<TipoNotificacion> filas) {
+        // Conserva el resultado del filtro anterior: catalogo visible solo para admin/interno.
+        return Identidad.interno() || Identidad.administrador() ? filas : List.of();
+    }
+
 }

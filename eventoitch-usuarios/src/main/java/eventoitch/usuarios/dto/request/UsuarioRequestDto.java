@@ -44,6 +44,6 @@ public class UsuarioRequestDto {
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	private Boolean estatus;
 
-	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	@Size(max = 40, message = "El tipo de usuario no es valido")
 	private String tipoUsuario;
 }

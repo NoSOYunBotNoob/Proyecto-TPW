@@ -12,6 +12,8 @@ import itch.tpw.dto.client.EspacioClientDto;
 
 @FeignClient(name = "eventoitch-espacios")
 public interface EspacioClient {
+    @GetMapping("/api/espacio")
+    List<EspacioClientDto> listar();
 
     // buscar espacio por ID
     @GetMapping("/api/espacio/{id}")

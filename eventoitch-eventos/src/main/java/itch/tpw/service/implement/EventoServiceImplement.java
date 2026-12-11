@@ -1,5 +1,6 @@
 
 package itch.tpw.service.implement;
+import itch.tpw.security.Identidad;
 
 import java.util.List;
 import itch.tpw.repository.UsuarioConsultaRepository;
@@ -457,6 +458,21 @@ public EventoResponseDto createEvento(EventoRequestDto dto) {
 	    }
 	}
 
+
+
+    public boolean puedeGestionarEvento(Long eventoId) {
+        if (Identidad.administrador()) { return true; }
+        if (!Identidad.organizador() || eventoId == null) { return false; }
+        return eventoRepository.findById(eventoId)
+                .map(evento -> Identidad.usuarioId().equals(evento.getOrganizadorId())).orElse(false);
+    }
+
+    public void validarOrganizadorSolicitado(Long organizadorId, boolean alta) {
+        if (Identidad.interno() || Identidad.administrador()) { return; }
+        if ((alta && organizadorId == null)
+                || (organizadorId != null && !Identidad.usuarioId().equals(organizadorId))) {
+            throw new org.springframework.security.access.AccessDeniedException("El organizador debe ser el solicitante");
+        }
+    }
+
 }
-
-

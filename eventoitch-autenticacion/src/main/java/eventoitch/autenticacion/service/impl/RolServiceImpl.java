@@ -1,107 +1,130 @@
 package eventoitch.autenticacion.service.impl;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.stream.Collectors;
-
+import java.util.Map;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import eventoitch.autenticacion.dto.request.RolRequestDto;
+import eventoitch.autenticacion.dto.request.RolDescripcionRequestDto;
 import eventoitch.autenticacion.dto.response.RolResponseDto;
+import eventoitch.autenticacion.entity.Autenticacion;
+import eventoitch.autenticacion.entity.AutenticacionRol;
+import eventoitch.autenticacion.entity.AutenticacionRolId;
 import eventoitch.autenticacion.entity.Rol;
 import eventoitch.autenticacion.mapper.RolMapper;
+import eventoitch.autenticacion.repository.AutenticacionRolRepository;
 import eventoitch.autenticacion.repository.RolRepository;
+import eventoitch.autenticacion.service.ReglasRolesUsuario;
+import eventoitch.autenticacion.repository.SesionUsuarioRepository;
 import eventoitch.autenticacion.service.RolService;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.EntityManager;
+import lombok.RequiredArgsConstructor;
 
 @Service
-@AllArgsConstructor
-public class RolServiceImpl implements RolService{
-	
-	private RolRepository rolRepository;
-	private eventoitch.autenticacion.security.SesionesUsuario sesiones;
-	
-	//Crear rol
-	@Override
-	public RolResponseDto crearRol(RolRequestDto dto) {
-		// TODO Auto-generated method stub
-		if (rolRepository.findByNombre(dto.getNombre()).isPresent()) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT,
-					"El nombre del rol ya se encuentra registrado");
-		}
-		if (!eventoitch.autenticacion.security.RolesUsuario.CATALOGO.contains(dto.getNombre())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Nombre fuera del catalogo autorizado");
-		Rol rol = RolMapper.mapToRol(dto);
-		Rol nuevoRol = rolRepository.save(rol);
-		System.out.println("Id:\n" + nuevoRol.getId());
-		return RolMapper.mapToRolResponseDto(nuevoRol);
-	}
-	
-	//Listar/Buscar roles
-	@Override
-	public List<RolResponseDto> listarTodosRoles() {
-		// TODO Auto-generated method stub
-		List<Rol> roles = rolRepository.findAll();
-		return roles.stream().map(
-				(rol) -> RolMapper.mapToRolResponseDto(rol))
-				.collect(Collectors.toList());
-	}
-	
-	@Override
-	public RolResponseDto buscarRolPorId(Long id) {
-		// TODO Auto-generated method stub
-		Rol rol = buscarRol(id);
-		return RolMapper.mapToRolResponseDto(rol);
-	}
-	
-	@Override
-	public List<RolResponseDto> listarPorActivo(Boolean activo) {
-		// TODO Auto-generated method stub
-		List<Rol> roles = rolRepository.findByActivo(activo);
-		return roles.stream().map(
-				(rol) -> RolMapper.mapToRolResponseDto(rol))
-				.collect(Collectors.toList());
-	}
-	
-	//Modificar rol
-	@Override
-	public RolResponseDto modificarRol(Long id, RolRequestDto dto) {
-		// TODO Auto-generated method stub
-		Rol rol = buscarRol(id);
-		rolRepository.findByNombre(dto.getNombre())
-				.filter((rolEncontrado) -> !rolEncontrado.getId().equals(id))
-				.ifPresent((rolEncontrado) -> {
-					throw new ResponseStatusException(HttpStatus.CONFLICT,
-							"El nombre del rol ya se encuentra registrado");
-				});
-		if (!rol.getNombre().equals(dto.getNombre())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No se permite renombrar roles desde el CRUD");
-		sesiones.revocarTodas();
-		rol.setNombre(dto.getNombre());
-		rol.setDescripcion(dto.getDescripcion());
-		rol.setActivo(dto.getActivo());
-		Rol rolModificado = rolRepository.save(rol);
-		return RolMapper.mapToRolResponseDto(rolModificado);
-	}
-	
-	//Eliminar rol
-	@Override
-	public void eliminarRol(Long id) {
-		// TODO Auto-generated method stub
-		Rol rol = buscarRol(id);
-		sesiones.revocarTodas();
-		rol.setActivo(false);
-		rolRepository.save(rol);
-		System.out.println("Rol:" + rol.getNombre() + "\n"
-				+ "Activo: " + rol.getActivo());
-		System.out.println("Rol con id: " + id
-				+ " eliminado correctamente");
-	}
-	
-	private Rol buscarRol(Long id) {
-		return rolRepository.findById(id)
-				.orElseThrow(() -> new ResponseStatusException(
-						HttpStatus.NOT_FOUND,
-						"El rol con el id: " + id + " no existe"));
-	}
-	
+@RequiredArgsConstructor
+public class RolServiceImpl implements RolService {
+    private final RolRepository rolRepository;
+    private final AutenticacionRolRepository enlacesRepository;
+    private final EntityManager entityManager;
+    private final SesionUsuarioRepository sesionesRepository;
+
+    @Override
+    @Transactional
+    public void inicializarCatalogo() {
+        List<Rol> existentes = rolRepository.findAll();
+        if (estructuraValida(existentes)) {
+            return;
+        }
+        Map<String, String> descripciones = new HashMap<>();
+        for (Rol rol : existentes) {
+            String nombre = nombreCanonico(rol.getNombre());
+            if (ReglasRolesUsuario.CATALOGO.contains(nombre) && rol.getDescripcion() != null) {
+                descripciones.putIfAbsent(nombre, rol.getDescripcion());
+            }
+        }
+        Map<Long, Set<String>> asignaciones = new HashMap<>();
+        Set<Long> promocionesAnteriores = new HashSet<>();
+        for (AutenticacionRol enlace : enlacesRepository.findAll()) {
+            if (!Boolean.TRUE.equals(enlace.getRol().getActivo())) {
+                continue;
+            }
+            if (List.of("ROLE_ESTUDIANTE_ORGANIZADOR", "ROLE_DOCENTE_ORGANIZADOR").contains(enlace.getRol().getNombre())) {
+                promocionesAnteriores.add(enlace.getAutenticacion().getId());
+            }
+            String nombre = nombreCanonico(enlace.getRol().getNombre());
+            if (ReglasRolesUsuario.CATALOGO.contains(nombre)) {
+                asignaciones.computeIfAbsent(enlace.getAutenticacion().getId(), id -> new HashSet<>()).add(nombre);
+            }
+        }
+        // Los IDs anteriores nunca conceden permisos nuevos por coincidencia numerica.
+        sesionesRepository.revocarTodas();
+        enlacesRepository.deleteAllInBatch();
+        rolRepository.deleteAllInBatch();
+        entityManager.flush();
+        entityManager.clear();
+        Map<String, Rol> nuevos = new HashMap<>();
+        for (int indice = 0; indice < ReglasRolesUsuario.CATALOGO.size(); indice++) {
+            String nombre = ReglasRolesUsuario.CATALOGO.get(indice);
+            Rol rol = new Rol((long) indice + 1, nombre,
+                descripciones.getOrDefault(nombre, "Permisos de " + nombre), true, new ArrayList<>());
+            entityManager.persist(rol);
+            nuevos.put(nombre, rol);
+        }
+        entityManager.flush();
+        for (Map.Entry<Long, Set<String>> asignacion : asignaciones.entrySet()) {
+            Autenticacion cuenta = entityManager.find(Autenticacion.class, asignacion.getKey());
+            if (promocionesAnteriores.contains(cuenta.getId())
+                    && cuenta.getSolicitudOrganizador() == eventoitch.autenticacion.entity.EstadoSolicitudOrganizador.SIN_SOLICITUD) {
+                cuenta.setSolicitudOrganizador(eventoitch.autenticacion.entity.EstadoSolicitudOrganizador.APROBADA);
+            }
+            for (String nombre : asignacion.getValue()) {
+                Rol rol = nuevos.get(nombre);
+                AutenticacionRol enlace = new AutenticacionRol(
+                    new AutenticacionRolId(cuenta.getId(), rol.getId()), cuenta, rol);
+                entityManager.persist(enlace);
+            }
+        }
+        entityManager.flush();
+        if (!estructuraValida(rolRepository.findAll())) {
+            throw new IllegalStateException("No se pudo reconstruir el catalogo fijo de roles");
+        }
+    }
+
+    private boolean estructuraValida(List<Rol> roles) {
+        if (roles.size() != ReglasRolesUsuario.CATALOGO.size()) {
+            return false;
+        }
+        for (int indice = 0; indice < ReglasRolesUsuario.CATALOGO.size(); indice++) {
+            long id = indice + 1L;
+            String nombre = ReglasRolesUsuario.CATALOGO.get(indice);
+            if (roles.stream().noneMatch(rol -> Long.valueOf(id).equals(rol.getId())
+                    && nombre.equals(rol.getNombre()) && Boolean.TRUE.equals(rol.getActivo()))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private String nombreCanonico(String nombre) {
+        return switch (nombre) {
+            case "ROLE_ADMIN" -> "ROLE_ADMINISTRADOR";
+            case "ROLE_INVITADO" -> "ROLE_GENERAL_INVITADO";
+            case "ROLE_ESTUDIANTE_ORGANIZADOR", "ROLE_DOCENTE_ORGANIZADOR" -> "ROLE_ORGANIZADOR";
+            default -> nombre;
+        };
+    }
+
+    @Override
+    @Transactional
+    public RolResponseDto modificarDescripcion(Long id, RolDescripcionRequestDto dto) {
+        Rol rol = rolRepository.findById(id).orElseThrow(() ->
+            new ResponseStatusException(HttpStatus.NOT_FOUND, "Rol inexistente"));
+        rol.setDescripcion(dto.descripcion());
+        return RolMapper.mapToRolResponseDto(rolRepository.save(rol));
+    }
 }

@@ -44,6 +44,10 @@ public class ReporteAsistenciaServiceImpl implements ReporteAsistenciaService {
 			EventoClientDto evento = eventoClient.obtener(idEvento);
 			List<AsistenciaClientDto> asistencias = asistenciaClient
 					.listarPorEvento(idEvento);
+            if (evento == null || !idEvento.equals(evento.id()) || asistencias == null
+                    || asistencias.stream().anyMatch(a -> a == null || a.id() == null || !idEvento.equals(a.idEvento())
+                            || a.idEstudiante() == null || a.idInscripcion() == null || a.fechaAsistencia() == null))
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,"Datos incompletos para el registro de asistencias");
 			Map<Long, UsuarioClientDto> usuarios = new HashMap<>();
 			Map<Long, InscripcionClientDto> inscripciones = new HashMap<>();
 			List<AsistenciaReporteDto> filas = asistencias.stream()
@@ -85,23 +89,22 @@ public class ReporteAsistenciaServiceImpl implements ReporteAsistenciaService {
 				asistencia.asistio(),
 				asistencia.metodoValidacion() == null
 						? "No disponible" : asistencia.metodoValidacion(),
-				asistencia.estatus());
+				asistencia.estatus(), asistencia.sesionId(), usuario.tipoUsuario());
 	}
 
 	private UsuarioClientDto buscarUsuario(Long idEstudiante,
 			Map<Long, UsuarioClientDto> usuarios) {
-		if (idEstudiante == null) {
-			return null;
-		}
-		return usuarios.computeIfAbsent(idEstudiante, usuarioClient::obtenerInterno);
+        if (idEstudiante == null) throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,"Participante sin identificador");
+        UsuarioClientDto usuario = usuarios.computeIfAbsent(idEstudiante, usuarioClient::obtenerInterno);
+        if (usuario == null || !idEstudiante.equals(usuario.usuarioId()) || usuario.tipoUsuario() == null)
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,"Perfil de participante incompleto");
+        return usuario;
 	}
 
 	private InscripcionClientDto buscarInscripcion(Long idInscripcion,
 			Long idEstudiante, Long idEvento,
 			Map<Long, InscripcionClientDto> inscripciones) {
-		if (idInscripcion == null) {
-			return null;
-		}
+        if (idInscripcion == null) throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,"Asistencia sin referencia de inscripcion");
 		InscripcionClientDto inscripcion = inscripciones.computeIfAbsent(
 				idInscripcion, inscripcionClient::obtener);
 		if (inscripcion == null
@@ -109,7 +112,7 @@ public class ReporteAsistenciaServiceImpl implements ReporteAsistenciaService {
 				|| idEvento == null
 				|| !idEstudiante.equals(inscripcion.estudianteId())
 				|| !idEvento.equals(inscripcion.eventoId())) {
-			return null;
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,"Referencia de inscripcion incompatible con la asistencia");
 		}
 		return inscripcion;
 	}

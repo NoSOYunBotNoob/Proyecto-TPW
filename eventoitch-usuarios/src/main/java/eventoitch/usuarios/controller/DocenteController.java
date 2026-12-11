@@ -24,10 +24,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/docentes")
 @RequiredArgsConstructor
 public class DocenteController {
-    @org.springframework.beans.factory.annotation.Autowired
-    private eventoitch.usuarios.security.SesionesUsuario sesionesSeguridad;
-    @org.springframework.beans.factory.annotation.Autowired
-    private eventoitch.usuarios.security.AccesoRecursos accesoSeguridad;
 
 	private final DocenteService docenteService;
 
@@ -62,7 +58,6 @@ public class DocenteController {
 	@DeleteMapping("/{id}")
 	public ResponseEntity<String> eliminarDocente(
 			@PathVariable("id") @Positive(message = "El id no es valido") Long id) {
-        sesionesSeguridad.suspenderUsuario(id);
 		docenteService.eliminarDocente(id);
 		return ResponseEntity.ok("Docente eliminado correctamente");
 	}

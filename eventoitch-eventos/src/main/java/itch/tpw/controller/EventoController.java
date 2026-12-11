@@ -5,7 +5,15 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import itch.tpw.dto.client.EspacioClientDto;
 import itch.tpw.dto.request.EventoRequestDto;
@@ -20,8 +28,6 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 @RequestMapping("/api/evento")
 public class EventoController {
-    @org.springframework.beans.factory.annotation.Autowired
-    private itch.tpw.security.AccesoRecursos accesoSeguridad;
 
     private EventoService eventoService;
     private final itch.tpw.repository.EventoRepository repository;
@@ -30,7 +36,7 @@ public class EventoController {
     @PostMapping
     public ResponseEntity<EventoResponseDto> createEvento(
             @RequestBody EventoRequestDto dto) {
-        accesoSeguridad.validarCuerpo(dto);
+        eventoService.validarOrganizadorSolicitado(dto.getOrganizadorId(), true);
 
         EventoResponseDto guardado =
                 eventoService.createEvento(dto);
@@ -59,8 +65,7 @@ public class EventoController {
     @GetMapping
     public ResponseEntity<List<EventoResponseDto>> getAllEventos() {
 
-        return ResponseEntity.ok(accesoSeguridad.filtrar(
-                eventoService.getAllEventos()));
+        return ResponseEntity.ok(eventoService.getAllEventos());
     }
 
     // Buscar eventos por titulo
@@ -68,8 +73,7 @@ public class EventoController {
     public ResponseEntity<List<EventoResponseDto>> getEventosByTitulo(
             @RequestParam("titulo") String titulo) {
 
-        return ResponseEntity.ok(accesoSeguridad.filtrar(
-                eventoService.getEventosByTitulo(titulo)));
+        return ResponseEntity.ok(eventoService.getEventosByTitulo(titulo));
     }
 
     //buscar eventos por nombre del espacio
@@ -78,9 +82,8 @@ public class EventoController {
             getEventosByNombreEspacio(
                     @RequestParam("nombre") String nombreEspacio) {
 
-        return ResponseEntity.ok(accesoSeguridad.filtrar(
-                eventoService.getEventosByNombreEspacio(
-                        nombreEspacio)));
+        return ResponseEntity.ok(eventoService.getEventosByNombreEspacio(
+                        nombreEspacio));
     }
 
     //consultar el detalle del lugar de un evento
@@ -97,7 +100,7 @@ public class EventoController {
     public ResponseEntity<EventoResponseDto> updateEvento(
             @PathVariable("id") Long eventoId,
             @RequestBody EventoUpdateDto dto) {
-        accesoSeguridad.validarCuerpo(dto);
+        eventoService.validarOrganizadorSolicitado(dto.getOrganizadorId(), false);
 
         return ResponseEntity.ok(
                 eventoService.updateEvento(eventoId, dto));
@@ -106,7 +109,6 @@ public class EventoController {
     @PutMapping("/{id}/estado")
     public EventoResponseDto actualizarEstado(@PathVariable("id") Long eventoId,
                                               @RequestBody CambioEstado cambio) {
-        accesoSeguridad.validarCuerpo(cambio);
         return eventoService.actualizarEstado(eventoId, cambio.estado());
     }
 
@@ -115,7 +117,6 @@ public class EventoController {
     @PutMapping("/{id}/sede")
     public EventoResponseDto confirmarSede(@PathVariable("id") Long id,
             @Valid @RequestBody CambioSedeDto cambio) {
-        accesoSeguridad.validarCuerpo(cambio);
         return eventoService.confirmarSede(id,cambio);
     }
 

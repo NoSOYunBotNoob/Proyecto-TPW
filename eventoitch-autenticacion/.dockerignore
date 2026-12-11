@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+target/
+.settings/
+.classpath
+.project
+.factorypath
+.vscode/
+.idea/
+*.iml
+keys/

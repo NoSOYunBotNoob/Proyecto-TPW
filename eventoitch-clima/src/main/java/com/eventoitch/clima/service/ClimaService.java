@@ -1,5 +1,7 @@
 
 package com.eventoitch.clima.service;
+import com.eventoitch.clima.client.EventoClient;
+import com.eventoitch.clima.security.Identidad;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -16,6 +18,7 @@ import com.eventoitch.clima.repository.ConsultaClimaRepository;
 
 @Service
 public class ClimaService {
+    private final EventoClient eventosAcceso;
 
     private final OpenMeteoService openMeteoService;
     private final ConsultaClimaRepository consultaRepository;
@@ -24,7 +27,8 @@ public class ClimaService {
     public ClimaService(
             OpenMeteoService openMeteoService,
             ConsultaClimaRepository consultaRepository,
-            CondicionClimaticaRepository condicionRepository) {
+            CondicionClimaticaRepository condicionRepository, EventoClient eventosAcceso) {
+        this.eventosAcceso = eventosAcceso;
 
         this.openMeteoService = openMeteoService;
         this.consultaRepository = consultaRepository;
@@ -117,4 +121,39 @@ public class ClimaService {
 
         consultaRepository.deleteById(id);
     }
+
+
+    public boolean puedeGestionarEvento(Long eventoId) {
+        if (Identidad.administrador() || Identidad.organizador()) { return true; }
+        if (eventoId == null) { return false; }
+        try {
+            EventoClient.AccesoEvento evento = eventosAcceso.accesoEvento(eventoId);
+            return evento != null && Identidad.usuarioId().equals(evento.organizadorId());
+        } catch (feign.FeignException.NotFound ex) {
+            return false;
+        } catch (feign.FeignException ex) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "No fue posible comprobar el evento a cargo");
+        }
+    }
+
+    public boolean puedeConsultarClima(Long id) {
+        if (Identidad.administrador() || Identidad.organizador()) { return true; }
+        return id != null && consultaRepository.findById(id)
+                .map(fila -> puedeGestionarEvento(fila.getEventoId())).orElse(false);
+    }
+
+    public void validarSolicitudClima(Long eventoId) {
+        if (Identidad.interno() || Identidad.administrador() || Identidad.organizador()) { return; }
+        if (eventoId == null || !puedeGestionarEvento(eventoId)) {
+            throw new org.springframework.security.access.AccessDeniedException("Evento fuera del alcance del solicitante");
+        }
+    }
+
+    public List<ConsultaClima> filtrarConsultasClima(List<ConsultaClima> filas) {
+        if (Identidad.interno() || Identidad.administrador() || Identidad.organizador()) { return filas; }
+        java.util.Map<Long, Boolean> eventos = new java.util.HashMap<>();
+        return filas.stream().filter(fila -> fila.getEventoId() != null
+                && eventos.computeIfAbsent(fila.getEventoId(), this::puedeGestionarEvento)).toList();
+    }
+
 }

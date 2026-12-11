@@ -31,7 +31,8 @@ public class MigracionUnicidadInscripciones extends DataSourceScriptDatabaseInit
                 throw new IllegalStateException("La migracion de Inscripciones requiere MySQL o MariaDB");
             String esquema;
             try (var consulta = conexion.createStatement(); var fila = consulta.executeQuery("SELECT DATABASE()")) {
-                fila.next(); esquema = fila.getString(1);
+                fila.next();
+                esquema = fila.getString(1);
             }
             if (esquema == null) throw new IllegalStateException("DB_URL debe indicar el esquema de Inscripciones");
             String cerrojo = "eventoitch.inscripciones.agenda." + Integer.toUnsignedString(esquema.hashCode(), 16);
@@ -46,7 +47,8 @@ public class MigracionUnicidadInscripciones extends DataSourceScriptDatabaseInit
                 return migrar(conexion);
             } finally {
                 try (var consulta = conexion.prepareStatement("SELECT RELEASE_LOCK(?)")) {
-                    consulta.setString(1, cerrojo); consulta.execute();
+                    consulta.setString(1, cerrojo);
+                    consulta.execute();
                 } catch (SQLException ex) {
                     log.warn("No se pudo liberar explicitamente el cerrojo de migracion", ex);
                 }

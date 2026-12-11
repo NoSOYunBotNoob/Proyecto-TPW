@@ -11,5 +11,6 @@ public record ReporteEspaciosDto(
 	public record PorEspacio(Long espacioId, String espacio, String tipo,
 			Integer capacidad, long eventos, long sesiones,
 			long capacidadDisponible, long asistencias,
-			double porcentajeUtilizacion) { }
+			Double porcentajeUtilizacion, long sesionesProgramadas, long sesionesPendientes,
+            long personasUnicas, long registrosPorRevisar, boolean capacidadConocida) { }
 }

@@ -5,9 +5,18 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import itch.tpw.dto.*;
+import itch.tpw.dto.AsistenciaDto;
+import itch.tpw.dto.ConteoAsistenciaDto;
+import itch.tpw.dto.ResumenAsistenciaDto;
 import itch.tpw.service.AsistenciaService;
 import lombok.AllArgsConstructor;
 
@@ -16,8 +25,6 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 @RequestMapping("/api/asistencia")
 public class AsistenciaController {
-    @org.springframework.beans.factory.annotation.Autowired
-    private itch.tpw.security.AccesoRecursos accesoSeguridad;
 
     private final AsistenciaService asistenciaService;
 
@@ -25,7 +32,7 @@ public class AsistenciaController {
     @PostMapping
     public ResponseEntity<AsistenciaDto> createAsistencia(
             @RequestBody AsistenciaDto dto) {
-        accesoSeguridad.validarCuerpo(dto);
+        asistenciaService.validarSolicitudAsistencia(dto, true);
         return new ResponseEntity<>(
                 asistenciaService.createAsistencia(dto),
                 HttpStatus.CREATED);
@@ -42,7 +49,7 @@ public class AsistenciaController {
     // Consultar todas las asistencias
     @GetMapping
     public ResponseEntity<List<AsistenciaDto>> getAllAsistencias() {
-        return ResponseEntity.ok(accesoSeguridad.filtrar(
+        return ResponseEntity.ok(asistenciaService.filtrarAsistencias(
                 asistenciaService.getAllAsistencias()));
     }
 
@@ -51,7 +58,7 @@ public class AsistenciaController {
     public ResponseEntity<AsistenciaDto> updateAsistencia(
             @PathVariable("id") Long id,
             @RequestBody AsistenciaDto dto) {
-        accesoSeguridad.validarCuerpo(dto);
+        asistenciaService.validarSolicitudAsistencia(dto, false);
         return ResponseEntity.ok(
                 asistenciaService.updateAsistencia(id, dto));
     }
@@ -71,7 +78,7 @@ public class AsistenciaController {
     @GetMapping("/evento/{idEvento}")
     public ResponseEntity<List<AsistenciaDto>> getAsistenciasByEvento(
             @PathVariable("idEvento") Long idEvento) {
-        return ResponseEntity.ok(accesoSeguridad.filtrar(
+        return ResponseEntity.ok(asistenciaService.filtrarAsistencias(
                 asistenciaService.getAsistenciasByEvento(idEvento)));
     }
 
@@ -95,7 +102,7 @@ public class AsistenciaController {
     @GetMapping("/evento/{idEvento}/estudiante/{idEstudiante}")
     public ResponseEntity<List<AsistenciaDto>> getAsistenciasByEventoYEstudiante(
             @PathVariable("idEvento") Long idEvento,
-            @PathVariable("idEstudiante") Long idEstudiante) { return ResponseEntity.ok(accesoSeguridad.filtrar(
+            @PathVariable("idEstudiante") Long idEstudiante) { return ResponseEntity.ok(asistenciaService.filtrarAsistencias(
                 asistenciaService.getAsistenciasByEventoYEstudiante(
                         idEvento, idEstudiante)));
     }

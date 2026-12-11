@@ -1,6 +1,7 @@
 package eventoitch.usuarios.service.impl;
 
 import java.util.List;
+import eventoitch.usuarios.client.SesionesAutenticacionClient;
 import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -28,20 +29,22 @@ public class EstudianteServiceImpl implements EstudianteService {
 
 	private final EstudianteRepository estudianteRepository;
 	private final UsuarioRepository usuarioRepository;
+    private final SesionesAutenticacionClient sesiones;
 	private final FotoUsuarioService fotos;
 
 	@Override
 	@Transactional
 	public EstudianteResponseDto crearEstudiante(EstudianteRequestDto dto) {
-		if (estudianteRepository.existsByNumeroControl(dto.getNumeroControl())) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT,
-					"El numero de control ya esta registrado");
-		}
-		if (usuarioRepository.existsByEmail(dto.getUsuario().getEmail())) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT,
-					"El correo electronico ya esta registrado");
-		}
+		String email = ValidacionUnicidadUsuario.normalizarTexto(dto.getUsuario().getEmail());
+		String numeroControl = ValidacionUnicidadUsuario.normalizarTexto(dto.getNumeroControl());
+		ValidacionUnicidadUsuario.validarEstudianteDisponible(
+				usuarioRepository, estudianteRepository, email, numeroControl);
 		Estudiante estudiante = EstudianteMapper.mapToEstudiante(dto);
+		estudiante.setNumeroControl(numeroControl);
+		estudiante.getUsuario().setNombre(ValidacionUnicidadUsuario.normalizarTexto(dto.getUsuario().getNombre()));
+		estudiante.getUsuario().setApellidos(ValidacionUnicidadUsuario.normalizarTexto(dto.getUsuario().getApellidos()));
+		estudiante.getUsuario().setEmail(email);
+		estudiante.getUsuario().setTelefono(ValidacionUnicidadUsuario.normalizarOpcional(dto.getUsuario().getTelefono()));
 		estudiante.getUsuario().setEstatus(true);
 		estudiante.getUsuario().setTipoUsuario(TipoUsuario.ESTUDIANTE);
 		return EstudianteMapper.mapToEstudianteResponseDto(guardarEstudiante(estudiante));
@@ -71,27 +74,30 @@ public class EstudianteServiceImpl implements EstudianteService {
 	public EstudianteResponseDto modificarEstudiante(Long usuarioId, EstudianteRequestDto dto) {
 		bloquearUsuario(usuarioId);
 		Estudiante estudiante = buscarEstudiante(usuarioId);
-		if (estudianteRepository.existsByNumeroControlAndUsuarioIdNot(dto.getNumeroControl(), usuarioId)) {
+		String numeroControl = ValidacionUnicidadUsuario.normalizarTexto(dto.getNumeroControl());
+		String email = ValidacionUnicidadUsuario.normalizarTexto(dto.getUsuario().getEmail());
+		if (estudianteRepository.existsByNumeroControlAndUsuarioIdNot(numeroControl, usuarioId)) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT,
 					"El numero de control ya esta registrado");
 		}
-		if (usuarioRepository.existsByEmailAndUsuarioIdNot(dto.getUsuario().getEmail(), usuarioId)) {
+		if (usuarioRepository.existsByEmailIgnoreCaseAndUsuarioIdNot(email, usuarioId)) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT,
 					"El correo electronico ya esta registrado");
 		}
 		Usuario usuario = estudiante.getUsuario();
 		UsuarioRequestDto datosUsuario = dto.getUsuario();
-		estudiante.setNumeroControl(dto.getNumeroControl());
-		usuario.setNombre(datosUsuario.getNombre());
-		usuario.setApellidos(datosUsuario.getApellidos());
-		usuario.setEmail(datosUsuario.getEmail());
-		usuario.setTelefono(datosUsuario.getTelefono());
+		estudiante.setNumeroControl(numeroControl);
+		usuario.setNombre(ValidacionUnicidadUsuario.normalizarTexto(datosUsuario.getNombre()));
+		usuario.setApellidos(ValidacionUnicidadUsuario.normalizarTexto(datosUsuario.getApellidos()));
+		usuario.setEmail(email);
+		usuario.setTelefono(ValidacionUnicidadUsuario.normalizarOpcional(datosUsuario.getTelefono()));
 		return EstudianteMapper.mapToEstudianteResponseDto(guardarEstudiante(estudiante));
 	}
 
 	@Override
 	@Transactional
 	public void eliminarEstudiante(Long usuarioId) {
+        sesiones.suspenderUsuario(usuarioId);
 		bloquearUsuario(usuarioId);
 		Estudiante estudiante = buscarEstudiante(usuarioId);
 		Usuario usuario = estudiante.getUsuario();

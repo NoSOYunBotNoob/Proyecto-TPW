@@ -18,8 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 import eventoitch.autenticacion.dto.request.AutenticacionRequestDto;
 import eventoitch.autenticacion.dto.request.CredencialesRequestDto;
 import eventoitch.autenticacion.dto.request.LoginRequestDto;
+import eventoitch.autenticacion.dto.request.RegistroPublicoRequestDto;
 import eventoitch.autenticacion.dto.response.AutenticacionResponseDto;
 import eventoitch.autenticacion.dto.response.LoginResponseDto;
+import eventoitch.autenticacion.dto.response.RegistroPublicoResponseDto;
 import eventoitch.autenticacion.service.AutenticacionService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
@@ -31,7 +33,6 @@ import lombok.AllArgsConstructor;
 public class AutenticacionController {
 	
 	private AutenticacionService autenticacionService;
-	private eventoitch.autenticacion.security.SesionesUsuario sesiones;
 	
 	//Crear autenticacion
 	@PostMapping
@@ -96,7 +97,7 @@ public class AutenticacionController {
 	
 	@PostMapping("/logout")
     public ResponseEntity<Void> cerrarSesion(@AuthenticationPrincipal Jwt jwt) {
-        sesiones.revocar(jwt.getId(),eventoitch.autenticacion.security.Identidad.usuarioId());
+        autenticacionService.cerrarSesion(jwt.getId(), eventoitch.autenticacion.security.Identidad.usuarioId());
         return ResponseEntity.noContent().build();
     }
     public record AprobacionRequest(@jakarta.validation.constraints.NotNull Boolean aprobada) {}
@@ -111,24 +112,23 @@ public class AutenticacionController {
 		LoginResponseDto login = autenticacionService.iniciarSesion(dto);
 		return ResponseEntity.ok(login);
 	}
-	
-	//Asignar/Eliminar roles
-	@PostMapping("{id}/roles/{rolId}")
-	public ResponseEntity<AutenticacionResponseDto> asignarRol(
-			@PathVariable @Positive(message = "El id no es valido") Long id,
-			@PathVariable @Positive(message = "El id del rol no es valido") Long rolId){
-		AutenticacionResponseDto autenticacion =
-				autenticacionService.asignarRol(id, rolId);
-		return ResponseEntity.ok(autenticacion);
+
+	@PostMapping("/registro")
+	public ResponseEntity<RegistroPublicoResponseDto> registrarPublico(
+			@Valid @RequestBody RegistroPublicoRequestDto dto) {
+		RegistroPublicoResponseDto registrado = autenticacionService.registrarPublico(dto);
+		return new ResponseEntity<>(registrado, HttpStatus.CREATED);
 	}
 	
-	@DeleteMapping("{id}/roles/{rolId}")
-	public ResponseEntity<AutenticacionResponseDto> eliminarRol(
-			@PathVariable @Positive(message = "El id no es valido") Long id,
-			@PathVariable @Positive(message = "El id del rol no es valido") Long rolId){
-		AutenticacionResponseDto autenticacion =
-				autenticacionService.eliminarRol(id, rolId);
-		return ResponseEntity.ok(autenticacion);
-	}
-	
+    @PostMapping("/me/solicitud-organizador")
+    public ResponseEntity<AutenticacionResponseDto> solicitarOrganizador(@AuthenticationPrincipal Jwt jwt) {
+        Number usuarioId = jwt.getClaim("usuarioId");
+        return ResponseEntity.ok(autenticacionService.solicitarOrganizador(usuarioId.longValue()));
+    }
+
+    @PutMapping("/{id}/solicitud-organizador")
+    public ResponseEntity<AutenticacionResponseDto> resolverSolicitudOrganizador(
+            @PathVariable @Positive Long id, @Valid @RequestBody AprobacionRequest dto) {
+        return ResponseEntity.ok(autenticacionService.resolverSolicitudOrganizador(id, dto.aprobada()));
+    }
 }

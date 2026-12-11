@@ -1,0 +1,6 @@
+.tabla-evento { --bs-table-bg: #fff; --bs-table-hover-bg: #f0f5f2; --bs-table-border-color: #dbe4df; }
+.tabla-evento thead { --bs-table-bg: #f7f9f8; --bs-table-color: #556b61; }
+.tabla-evento th { font-size: .8rem; letter-spacing: .035em; text-transform: uppercase; white-space: nowrap; }
+.estado-activo, .estado-inactivo { display: inline-flex; padding: .35rem .65rem; border-radius: 2rem; font-size: .8rem; font-weight: 700; }
+.estado-activo { color: #244c42; background: #dfed9b; }
+.estado-inactivo { color: #872b2b; background: #fce7e7; }

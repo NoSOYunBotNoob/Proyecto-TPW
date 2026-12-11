@@ -53,6 +53,13 @@ public class Asistencia {
     @Column(name = "fechaHoraEntrada")
     private LocalDateTime fechaHoraEntrada;
 
+    // Momento de captura, distinto de una hora de entrada efectivamente conocida.
+    @Column(name = "fecha_registro")
+    private LocalDateTime fechaRegistro;
+
+    @Column(name = "registrado_por")
+    private Long registradoPor;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "metodoValidacion")
     private MetodoValidacion metodoValidacion;

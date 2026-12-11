@@ -5,9 +5,9 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 @FeignClient(name="eventoitchAgenda2")
 public interface AgendaClient {
- @GetMapping("/api/agenda")
- List<Agenda> agendas(@RequestParam("eventoId") Long eventoId);
- @JsonIgnoreProperties(ignoreUnknown=true)
- record Agenda(String estadoDisponibilidad){}
+    @GetMapping("/api/agenda")
+    List<Agenda> agendas(@RequestParam("eventoId") Long eventoId);
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Agenda(String estadoDisponibilidad) {}
 }
 

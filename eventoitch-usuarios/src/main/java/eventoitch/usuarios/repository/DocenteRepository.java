@@ -15,7 +15,11 @@ public interface DocenteRepository extends JpaRepository<Docente, Long> {
 
 	Optional<Docente> findByRfc(String rfc);
 
+	Optional<Docente> findByRfcIgnoreCase(String rfc);
+
 	boolean existsByRfc(String rfc);
 
 	boolean existsByRfcAndUsuarioIdNot(String rfc, Long usuarioId);
+
+	boolean existsByRfcIgnoreCaseAndUsuarioIdNot(String rfc, Long usuarioId);
 }

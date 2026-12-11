@@ -24,7 +24,8 @@ import lombok.Setter;
 public class Autenticacion {
     @jakarta.persistence.Version
     @Column(nullable=false, columnDefinition="bigint default 0")
-    private Long version = 0L;
+    // null identifica una entidad nueva; JPA asigna la version al persistir.
+    private Long version;
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -36,8 +37,11 @@ public class Autenticacion {
 	private String passwordHash;
 	@Column(name = "ultimo_acceso")
 	private LocalDateTime ultimoAcceso;
-	@Column(nullable=false, columnDefinition="boolean default true")
-	private Boolean aprobada = true;
+	@Column(nullable=false, columnDefinition="boolean default false")
+	private Boolean aprobada = false;
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "solicitud_organizador", nullable = false, columnDefinition = "varchar(30) default 'SIN_SOLICITUD'")
+    private EstadoSolicitudOrganizador solicitudOrganizador = EstadoSolicitudOrganizador.SIN_SOLICITUD;
 	@OneToMany(mappedBy = "autenticacion", cascade = CascadeType.ALL,
 			orphanRemoval = true)
 	private List<AutenticacionRol> autenticacionRoles = new ArrayList<>();

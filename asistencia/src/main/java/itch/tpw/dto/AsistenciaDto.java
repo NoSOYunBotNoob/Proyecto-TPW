@@ -20,6 +20,10 @@ public class AsistenciaDto {
     private Long idEstudiante;
     private LocalDate fechaAsistencia;
     private LocalDateTime fechaHoraEntrada;
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    private LocalDateTime fechaRegistro;
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    private Long registradoPor;
     private MetodoValidacion metodoValidacion;
     private Boolean asistio;
     private Integer estatus;
